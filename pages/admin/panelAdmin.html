@@ -18,6 +18,16 @@
                         <label for="nombre-libro" class="form-label">Nombre del libro</label>
                         <input type="text" class="form-control" id="nombre-libro" name="nombreLibro" required>
                     </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="autor-libro" class="form-label">Autor</label>
+                            <input type="text" class="form-control" id="autor-libro" name="autor" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="editorial-libro" class="form-label">Editorial</label>
+                            <input type="text" class="form-control" id="editorial-libro" name="editorial" required>
+                        </div>
+                    </div>
                     <!-- categoria y region de clasificacion -->
                     <!-- categoria -->
                     <div class="mb-3">
@@ -41,6 +51,24 @@
                             <option value="orinoquia">Orinoquía</option>
                             <option value="amazonia">Amazonía</option>
                         </select>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label for="anio-libro" class="form-label">Año de publicación</label>
+                            <input type="number" class="form-control" id="anio-libro" name="anio" min="0" max="2100" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="formato-libro" class="form-label">Formato</label>
+                            <input type="text" class="form-control" id="formato-libro" name="formato" placeholder="Ej. Tapa blanda" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="paginas-libro" class="form-label">Páginas</label>
+                            <input type="number" class="form-control" id="paginas-libro" name="paginas" min="1" step="1" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="idioma-libro" class="form-label">Idioma</label>
+                        <input type="text" class="form-control" id="idioma-libro" name="idioma" placeholder="Ej. Español" required>
                     </div>
                     <!-- descripcion del contenido del libro -->
                     <!-- descripcion -->
