@@ -757,3 +757,24 @@ body:has(#main .inicio-hero) #main {
     .login-marca { right: 28px; }
     .login-tarjeta h1 { font-size: 24px; }
 }
+
+@media (max-width: 767.98px) {
+    .detalle-compra { padding: 22px 16px 40px; }
+    .detalle-compra-migas { margin-bottom: 18px; }
+    .detalle-compra-layout { grid-template-columns: 1fr; gap: 24px; }
+    .detalle-compra-sinopsis-layout { grid-template-columns: 1fr; gap: 18px; }
+    .detalle-compra-panel-portada { min-height: 360px; }
+    .detalle-compra-portada { width: min(58%, 240px); max-height: 310px; }
+    .detalle-compra-informacion h1 { font-size: clamp(1.9rem, 8vw, 2.7rem); }
+    .detalle-compra-recomendados-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 480px) {
+    .detalle-compra-datos { grid-template-columns: 1fr; gap: 10px; padding: 15px; }
+    .detalle-compra-dato { grid-template-columns: 90px minmax(0, 1fr); }
+    .detalle-compra-precio { font-size: 1.7rem; }
+    .detalle-compra-cantidad button,
+    .detalle-compra-cantidad input { width: 36px; }
+    .detalle-compra-recomendados-grid { grid-template-columns: minmax(0, 1fr); }
+    .detalle-compra-recomendados-grid .catalogo-producto-card { max-width: 360px; width: 100%; margin: 0 auto; }
+}
