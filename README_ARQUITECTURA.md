@@ -44,6 +44,7 @@ COUDEX_FRONT_GROUP_6/
 ├── pages/                      # Vistas parciales del sitio y el panel
 │   ├── inicio.html             # Vista principal
 │   ├── catalogo.html           # Catálogo, filtros, diez libros base y suscripción
+│   ├── infoCompra.html         # Vista de detalle del libro
 │   ├── nosotros.html           # Presentación, equipo y FAQ
 │   ├── contactanos.html        # Formulario y canales de atención
 │   └── admin/
@@ -52,7 +53,10 @@ COUDEX_FRONT_GROUP_6/
 ├── js/                         # Lógica en JavaScript ES Modules
 │   ├── app.js                  # Arranque y navegación SPA del sitio
 │   ├── catalogo.js             # Filtros, paginación, carrusel y ajustes del catálogo
+│   ├── infoCompra.js           # Detalle de productos, favoritos y recomendaciones
 │   ├── carrito.js              # Carrito persistente y conexión de botones de compra
+│   ├── favoritosStorage.js     # Lectura y escritura de favoritos en localStorage
+│   ├── pedidosStorage.js       # Persistencia local de pedidos
 │   ├── inicio.js               # Interacción del carrusel de testimonios de Inicio
 │   ├── loadContent.js          # Carga de fragmentos y páginas del sitio
 │   ├── eventos.js              # Formulario de contacto y eventos del sitio
@@ -76,9 +80,11 @@ COUDEX_FRONT_GROUP_6/
 El sitio público y el panel tienen entradas independientes: `index.html` carga `js/app.js`, mientras que `admin.html` carga `js/admin/appAdmin.js`. Los componentes, estilos, eventos y vistas propios del panel están agrupados en sus respectivas carpetas `admin/`.
 La autenticación del sitio público se gestiona en `js/auth.js`; sus modales compartidos están en `components/modalesAuth.html`.
 
-La vista `pages/inicio.html` presenta el hero de la biblioteca con texto y botones superpuestos. “Explorar catálogo” navega al catálogo; “Ver los más vendidos” navega al catálogo y desplaza la vista hasta `#catalogo-mas-pedidos`. La sección de portadas conserva sus grupos decorativos de mariposas y la cita incluye el nombre de Gabriel García Márquez bajo su retrato.
+La vista `pages/inicio.html` presenta el hero de la biblioteca con texto y botones superpuestos. “Explorar catálogo” navega al catálogo; “Ver los más vendidos” navega al catálogo y desplaza la vista hasta `#catalogo-mas-pedidos`. “Comencemos” abre el catálogo desde la sección “Escoja su parche”. Los botones de las seis categorías también navegan al catálogo, aplican el filtro correspondiente y muestran el buscador. La sección de portadas conserva sus grupos decorativos de mariposas y la cita incluye el nombre de Gabriel García Márquez bajo su retrato.
 
-La vista `pages/catalogo.html` contiene diez productos base en su HTML, sus portadas SVG, filtros por texto, categoría, región y precio, paginación, carrusel semanal y formulario de suscripción. `js/catalogo.js` aplica los filtros, muestra productos nuevos guardados y aplica los ajustes persistidos para las tarjetas base. El formulario de suscripción envía el correo a Formspree con `fetch()`, mantiene al lector en la página y limpia el campo después de un envío exitoso. El navbar y el footer se cargan desde `components/` en el shell público.
+La vista `pages/catalogo.html` contiene diez productos base en su HTML, sus portadas, filtros por texto, categoría, región y precio, paginación de ocho productos, carrusel semanal y formulario de suscripción. `js/catalogo.js` aplica los filtros, muestra productos nuevos guardados y aplica los ajustes persistidos para las tarjetas base. Al cambiar la página del catálogo, la vista vuelve a mostrar el buscador. El selector de categorías conserva el `<select>` nativo del navegador. El formulario de suscripción envía el correo a Formspree con `fetch()`, mantiene al lector en la página y limpia el campo después de un envío exitoso. El navbar y el footer se cargan desde `components/` en el shell público.
+
+La vista `pages/infoCompra.html` se completa desde `js/infoCompra.js` con el producto seleccionado, sus datos editoriales, descripción, estado de favorito y recomendaciones. `js/favoritosStorage.js` conserva los favoritos en `localStorage`.
 
 ---
 
