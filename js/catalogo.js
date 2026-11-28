@@ -164,6 +164,22 @@ function inicializarCatalogo() {
     });
     // desplaza el carrusel una tarjeta por cada clic en sus flechas
     const carruselMasPedidos = document.querySelector('#carrusel-mas-pedidos');
+    carruselMasPedidos?.addEventListener('pointerover', (evento) => {
+        const tarjeta = evento.target.closest('.catalogo-mas-pedidos-libro');
+        if (!tarjeta || !carruselMasPedidos.contains(tarjeta)) return;
+
+        const limitesCarrusel = carruselMasPedidos.getBoundingClientRect();
+        const limitesTarjeta = tarjeta.getBoundingClientRect();
+        let origenHorizontal = 'center';
+
+        if (limitesTarjeta.left < limitesCarrusel.left + 12) {
+            origenHorizontal = 'left';
+        } else if (limitesTarjeta.right > limitesCarrusel.right - 12) {
+            origenHorizontal = 'right';
+        }
+
+        tarjeta.style.transformOrigin = `${origenHorizontal} center`;
+    });
     document.querySelectorAll('[data-carrusel-direccion]').forEach((boton) => {
         boton.addEventListener('click', () => {
             if (!carruselMasPedidos) return;

@@ -21,6 +21,11 @@ async function cargarProductosBaseCatalogo() {
                 id: tarjeta.dataset.id,
                 nombre: tarjeta.dataset.nombre || tarjeta.querySelector('.catalogo-producto-info h2')?.textContent.trim() || 'Libro sin título',
                 autor: tarjeta.dataset.autor || '',
+                editorial: tarjeta.dataset.editorial || '',
+                anio: tarjeta.dataset.anio || '',
+                formato: tarjeta.dataset.formato || '',
+                paginas: tarjeta.dataset.paginas || '',
+                idioma: tarjeta.dataset.idioma || '',
                 categoria: (tarjeta.dataset.categorias || 'otros').split(/\s+/)[0],
                 region: tarjeta.dataset.region || '',
                 descripcion: tarjeta.dataset.descripcion || '',
@@ -263,6 +268,12 @@ export async function inicializarFormularioLibros() {
     function iniciarEdicion(producto) {
         productoEnEdicion = { id: producto.id, origen: producto.origen };
         formulario.elements['nombreLibro'].value = producto.nombre;
+        formulario.elements['autor'].value = producto.autor || '';
+        formulario.elements['editorial'].value = producto.editorial || '';
+        formulario.elements['anio'].value = producto.anio || '';
+        formulario.elements['formato'].value = producto.formato || '';
+        formulario.elements['paginas'].value = producto.paginas || '';
+        formulario.elements['idioma'].value = producto.idioma || '';
         formulario.elements['categoria'].value = normalizarCategoriaAdmin(producto.categoria);
         campoRegion.value = producto.region || '';
         formulario.elements['descripcion'].value = producto.descripcion;
@@ -387,6 +398,9 @@ export async function inicializarFormularioLibros() {
                 )
                 : null;
 
+            const imagenPrincipal = archivoImagen
+                ? await leerImagenComoDataURL(archivoImagen)
+                : productoOriginal?.imagen || '';
             const nuevoProducto = {
                 id: productoOriginal
                     ? productoOriginal.id
@@ -400,10 +414,13 @@ export async function inicializarFormularioLibros() {
                 descripcion: valores.get('descripcion').toString().trim(),
                 precio: Number(valores.get('precio')),
                 stock: Number(valores.get('stock')),
-                imagen: archivoImagen
-                    ? await leerImagenComoDataURL(archivoImagen)
-                    : productoOriginal?.imagen || '',
-                autor: productoOriginal?.autor || ''
+                imagen: imagenPrincipal,
+                autor: valores.get('autor').toString().trim(),
+                editorial: valores.get('editorial').toString().trim(),
+                anio: Number(valores.get('anio')),
+                formato: valores.get('formato').toString().trim(),
+                paginas: Number(valores.get('paginas')),
+                idioma: valores.get('idioma').toString().trim()
             };
 
             if (productoEnEdicion?.origen === 'catalogo') {

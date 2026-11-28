@@ -843,6 +843,27 @@ h6,
     color: #211003;
 }
 
+@media (hover: hover) {
+    .catalogo-producto-card,
+    .inicio-popular,
+    .catalogo-mas-pedidos-libro {
+        cursor: pointer;
+        border-radius: 18px;
+        background-color: transparent;
+        transition: transform 180ms ease;
+    }
+
+    .catalogo-producto-card:hover,
+    .inicio-popular:hover,
+    .catalogo-mas-pedidos-libro:hover {
+        position: relative;
+        z-index: 2;
+        transform: scale(1.025);
+        background-color: transparent;
+        box-shadow: none;
+    }
+}
+
 .catalogo-producto-visual {
     position: relative;
     display: flex;
@@ -898,6 +919,8 @@ h6,
     position: absolute;
     z-index: 1;
     top: 12px;
+    right: 12px;
+    display: flex;
     width: 38px;
     height: 38px;
     align-items: center;
@@ -1095,7 +1118,8 @@ h6,
     grid-auto-flow: column;
     gap: clamp(18px, 3vw, 30px);
     overflow-x: auto;
-    padding: 2px 0 8px;
+    padding: 10px 8px 16px;
+    scroll-padding-inline: 8px;
     scroll-behavior: smooth;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
@@ -2265,3 +2289,339 @@ input[type="password"]::-ms-reveal { display: block; }
 
 #registro-celular:valid:not(:placeholder-shown) { border-bottom: 2px solid #198754; }
 #registro-celular:invalid:not(:placeholder-shown) { border-bottom: 2px solid #dc3545; }
+
+.detalle-compra {
+    max-width: 1240px;
+    padding-top: 30px;
+    padding-bottom: 64px;
+    color: #211003;
+}
+
+.detalle-compra-migas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+    color: #8b6d47;
+    font-family: 'Libre Baskerville', serif;
+    font-size: 0.8rem;
+}
+
+.detalle-compra-migas a { color: #8b6d47; }
+.detalle-compra-migas span:last-child { color: #211003; font-weight: 700; }
+.detalle-compra-cargando { padding: 48px 0; text-align: center; }
+
+.detalle-compra-layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
+    gap: clamp(28px, 5vw, 64px);
+}
+
+.detalle-compra-columna-portada { min-width: 0; }
+
+.detalle-compra-panel-portada {
+    position: relative;
+    display: flex;
+    min-height: clamp(350px, 38vw, 500px);
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 1px solid #8b6d47;
+    border-radius: 18px;
+    background: linear-gradient(145deg, #f8f0e2, #eee2cc);
+    box-shadow: 0 16px 32px rgba(33, 16, 3, 0.1);
+}
+
+.detalle-compra-insignia {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 6%;
+    width: 58px;
+    min-height: 54px;
+    padding: 9px 5px 14px;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+    background: #8b0000;
+    color: #fff;
+    font-size: 0.58rem;
+    font-weight: 700;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.detalle-compra-portada {
+    display: block;
+    width: min(58%, 300px);
+    max-height: 420px;
+    object-fit: contain;
+    filter: drop-shadow(12px 12px 10px rgba(33, 16, 3, 0.22));
+}
+
+.detalle-compra-portada.sin-portada { min-height: 300px; }
+
+.detalle-compra-favorito {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border: 1px solid #8b6d47;
+    border-radius: 50%;
+    background: #fbf7f6;
+    color: #5b371b;
+    font-size: 1.2rem;
+}
+
+.detalle-compra-favorito.activo { color: #8b0000; }
+
+.detalle-compra-informacion { min-width: 0; }
+
+.detalle-compra-categoria {
+    display: inline-block;
+    margin: 0 0 12px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #fbb853;
+    color: #211003;
+    font-family: 'Libre Baskerville', serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.detalle-compra-informacion h1 {
+    margin: 0 0 8px;
+    font-family: 'Libre Baskerville', serif;
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    font-weight: 700;
+    line-height: 1.12;
+}
+
+.detalle-compra-autor {
+    margin: 0 0 20px;
+    color: #8b6d47;
+    font-family: 'Libre Baskerville', serif;
+    font-size: 1.05rem;
+    font-style: italic;
+}
+
+.detalle-compra-valoracion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: -10px 0 16px;
+    color: #5b371b;
+    font-family: 'Libre Baskerville', serif;
+    font-size: 0.78rem;
+}
+
+.detalle-compra-valoracion .catalogo-estrellas { font-size: 1.1rem; }
+.detalle-compra-valoracion small { color: #5b371b; }
+
+.detalle-compra-etiquetas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 18px;
+}
+
+.detalle-compra-etiquetas span {
+    padding: 4px 11px;
+    border: 1px solid #8b6d47;
+    border-radius: 999px;
+    color: #5b371b;
+    font-family: 'Libre Baskerville', serif;
+    font-size: 0.72rem;
+}
+
+.detalle-compra-sinopsis {
+    margin: 0;
+    color: #5b371b;
+    font-family: 'Libre Baskerville', serif;
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
+
+.detalle-compra-datos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 20px;
+    margin: 0 0 22px;
+    padding: 18px;
+    border-radius: 12px;
+    background: #f3eadb;
+}
+
+.detalle-compra-dato {
+    display: grid;
+    grid-template-columns: minmax(80px, 0.8fr) minmax(0, 1.2fr);
+    gap: 8px;
+    font-family: 'Libre Baskerville', serif;
+    font-size: 0.78rem;
+}
+
+.detalle-compra-dato dt { margin: 0; color: #8b6d47; font-style: italic; }
+.detalle-compra-dato dd { margin: 0; overflow-wrap: anywhere; font-weight: 700; }
+
+.detalle-compra-acciones {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px 18px;
+    padding-top: 18px;
+    border-top: 1px solid #decdb5;
+}
+
+.detalle-compra-precio {
+    margin: 0;
+    color: #5b371b;
+    font-family: 'Libre Baskerville', serif;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.detalle-compra-precio small {
+    display: block;
+    margin-top: -2px;
+    color: #8b6d47;
+    font-family: 'Libre Baskerville', serif;
+    font-size: 0.62rem;
+    font-weight: 400;
+}
+
+.detalle-compra-cantidad {
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    border: 1px solid #8b6d47;
+    border-radius: 999px;
+}
+
+.detalle-compra-cantidad button,
+.detalle-compra-cantidad input {
+    width: 42px;
+    height: 40px;
+    border: 0;
+    background: transparent;
+    color: #5b371b;
+    text-align: center;
+}
+
+.detalle-compra-cantidad input { width: 48px; appearance: textfield; }
+.detalle-compra-cantidad input::-webkit-inner-spin-button,
+.detalle-compra-cantidad input::-webkit-outer-spin-button { margin: 0; appearance: none; }
+
+.detalle-compra-agregar {
+    grid-column: 1 / -1;
+    min-height: 48px;
+    border: 0;
+    border-radius: 999px;
+    background: #5b371b;
+    color: #fff;
+    font-weight: 700;
+}
+
+.detalle-compra-agregar:hover { background: #784c28; }
+.detalle-compra-agregar:disabled { background: #8b6d47; cursor: not-allowed; opacity: 0.7; }
+.detalle-compra-disponibilidad {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    gap: 16px;
+    margin: -4px 0 0;
+    font-size: 0.8rem;
+}
+
+.detalle-compra-disponible { color: #557b42; }
+.detalle-compra-agotado { color: #8b0000; }
+.detalle-compra-envio { color: #8b6d47; }
+
+.detalle-compra-pestanas { margin-top: 34px; }
+
+.detalle-compra-lista-pestanas {
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid #8b6d47;
+}
+
+.detalle-compra-pestana {
+    padding: 12px 22px;
+    border: 1px solid #c9ad8b;
+    border-bottom: 0;
+    border-radius: 12px 12px 0 0;
+    background: transparent;
+    color: #8b6d47;
+    font-family: 'Libre Baskerville', serif;
+    font-size: 0.85rem;
+}
+
+.detalle-compra-pestana.activa {
+    border-color: #5b371b;
+    background: #5b371b;
+    color: #fff;
+}
+
+.detalle-compra-panel {
+    min-height: 170px;
+    padding: clamp(20px, 4vw, 34px);
+    border: 1px solid #c9ad8b;
+    border-top: 0;
+    border-radius: 0 0 14px 14px;
+    background: #fff;
+}
+
+.detalle-compra-panel[hidden] { display: none; }
+
+.detalle-compra-panel h2 {
+    margin: 0 0 16px;
+    color: #211003;
+    font-family: 'Libre Baskerville', serif;
+    font-size: 1.2rem;
+}
+
+.detalle-compra-panel .detalle-compra-sinopsis { margin: 0; }
+.detalle-compra-panel .detalle-compra-datos { margin: 0; }
+.detalle-compra-sinopsis-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.95fr);
+    align-items: start;
+    gap: 28px;
+}
+
+.detalle-compra-datos-resumen { grid-template-columns: 1fr; }
+.detalle-compra-datos-resumen .detalle-compra-dato { grid-template-columns: 82px minmax(0, 1fr); }
+
+.detalle-compra-recomendados { margin-top: 34px; }
+
+.detalle-compra-recomendados-encabezado {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.detalle-compra-recomendados-encabezado h2 {
+    margin: 0;
+    color: #211003;
+    font-family: 'Libre Baskerville', serif;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+}
+
+.detalle-compra-recomendados-encabezado h2 span { color: #8b0000; }
+.detalle-compra-recomendados-encabezado p { margin: 0; color: #8b6d47; font-style: italic; }
+
+.detalle-compra-recomendados-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(16px, 3vw, 30px);
+}
+
+.detalle-compra-recomendados-grid .catalogo-producto-visual { height: clamp(190px, 22vw, 270px); }
+.detalle-compra-recomendados-grid .catalogo-producto-info h2 { min-height: 2.5em; }

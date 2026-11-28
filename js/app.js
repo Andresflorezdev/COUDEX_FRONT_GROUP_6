@@ -13,6 +13,7 @@
   import { initFormContacto, initNavCollapseOnClick } from './eventos.js';
   import { initCatalogo } from './catalogo.js';
   import { initInicio } from './inicio.js';
+  import { initInfoCompra } from './infoCompra.js';
   import { inicializarAuth } from './auth.js';
   import { mostrarModal,
     actualizarVistaCarrito,initCarrito} from './carrito.js';
@@ -25,6 +26,7 @@
     contactanos: 'contactanos', // formulario y canales de atención
     registro:    'registro',    // vista de creación de cuenta
     login:       'login',       // vista de inicio de sesión
+    infoCompra:  'infoCompra', // detalle de producto antes de comprar
   };
 
   const DEFAULT_PAGE = 'inicio';
@@ -51,11 +53,13 @@
    *  - Actualiza la URL sin recargar.
    *  - Re-inicializa los eventos que dependen del DOM inyectado.
    */
-  async function navigateTo(page) {
+  async function navigateTo(page, productoId = null) {
     if (!PAGES[page]) page = DEFAULT_PAGE;
     const file = PAGES[page];
     await loadPage(file);
-    history.pushState({ page }, '', `?page=${page}`);
+    const parametros = new URLSearchParams({ page });
+    if (productoId) parametros.set('producto', productoId);
+    history.pushState({ page, productoId }, '', `?${parametros.toString()}`);
 
     // Re-inicializa eventos que requieren elementos del DOM recién inyectado
     initPageFeatures();
@@ -67,6 +71,7 @@
     initFormContacto();
     initCatalogo();
     initInicio();
+    initInfoCompra();
     actualizarVistaCarrito();
   }
 
@@ -85,6 +90,17 @@
           document.getElementById(scrollTarget)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
       }
+    });
+  }
+
+  /** Abre la ficha del libro cuando se pulsa una tarjeta, sin interferir con sus botones. */
+  function initProductNavigation() {
+    document.addEventListener('click', (evento) => {
+      const tarjeta = evento.target.closest(
+        '.catalogo-producto-card[data-id], .inicio-popular[data-id], .catalogo-mas-pedidos-libro[data-id]'
+      );
+      if (!tarjeta || evento.target.closest('button, a, input, select, textarea')) return;
+      navigateTo('infoCompra', tarjeta.dataset.id);
     });
   }
 
@@ -113,6 +129,7 @@
 
     // 3. Registrar listeners
     initNavLinks();
+    initProductNavigation();
     initNavCollapseOnClick();
     initPageFeatures();
     mostrarModal();

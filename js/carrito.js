@@ -45,17 +45,18 @@ import { guardarPedido } from './pedidosStorage.js';
     }
 
 
-    export function agregarAlCarrito(producto) {
+    export function agregarAlCarrito(producto, cantidad = 1) {
         if (!producto || !producto.id) return;
+        const cantidadAgregar = Math.max(1, Math.floor(Number(cantidad) || 1));
         const existente = carrito.find(
             item => item.id === producto.id
         );
         if (existente) {
-            existente.cantidad++;
+            existente.cantidad += cantidadAgregar;
         } else {
             carrito.push({
                 ...producto,
-                cantidad: 1
+                cantidad: cantidadAgregar
             });
         }
         guardarCarrito();
