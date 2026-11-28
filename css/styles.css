@@ -509,6 +509,12 @@ h6,
     color: #5B371B;
     font: inherit;
     font-size: 0.9rem;
+    transition: border-left-color 160ms ease, border-left-width 160ms ease;
+}
+
+.catalogo-busqueda select:hover {
+    border-left: 2px solid #5B371B;
+    cursor: pointer;
 }
 
 .catalogo-busqueda-texto input::placeholder {
@@ -933,6 +939,7 @@ h6,
     font-size: 1.15rem;
     line-height: 1;
     cursor: pointer;
+    transition: color 180ms ease, transform 180ms ease;
 }
 
 .catalogo-producto-favorito i {
@@ -946,6 +953,11 @@ h6,
 
 .catalogo-producto-favorito.activo {
     color: #8B0000;
+}
+
+.catalogo-producto-favorito.vista-previa {
+    color: #8B0000;
+    transform: scale(1.08);
 }
 
 .catalogo-producto-favorito:focus-visible {
@@ -1011,6 +1023,11 @@ h6,
     white-space: nowrap;
 }
 
+.catalogo-producto-compra button:hover,
+.catalogo-producto-compra button:focus-visible {
+    background: #784c28;
+}
+
 .catalogo-paginacion {
     display: flex;
     flex-wrap: wrap;
@@ -1032,10 +1049,19 @@ h6,
     border-radius: 50%;
     background: transparent;
     color: #5B371B;
+    transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
 }
 
 .catalogo-pagina-flecha:disabled { opacity: 0.4; cursor: default; }
 .catalogo-pagina-numero.activa { background: #5B371B; color: #FBF7F6; }
+.catalogo-pagina-flecha:not(:disabled):hover,
+.catalogo-pagina-numero:not(:disabled):hover,
+.catalogo-pagina-flecha:focus-visible,
+.catalogo-pagina-numero:focus-visible {
+    background: #FBB853;
+    color: #5B371B;
+    transform: translateY(-2px);
+}
 
 .catalogo-pagina-estado {
     flex-basis: 100%;
@@ -1182,6 +1208,11 @@ h6,
     white-space: nowrap;
 }
 
+.catalogo-mas-pedidos-carrito:hover,
+.catalogo-mas-pedidos-carrito:focus-visible {
+    background: var(--amarillo);
+}
+
 /* tarjeta de suscripcion con decoracion de mariposas */
 .catalogo-unirse {
     padding: 36px 0 48px;
@@ -1277,6 +1308,12 @@ h6,
     color: #211003;
     font-size: 0.72rem;
     font-weight: 700;
+    transition: background-color 180ms ease;
+}
+
+.catalogo-unirse-formulario button:not(:disabled):hover,
+.catalogo-unirse-formulario button:not(:disabled):focus-visible {
+    background: #e9a13d;
 }
 
 .catalogo-unirse-formulario button:disabled { opacity: 0.65; cursor: wait; }
@@ -2374,9 +2411,14 @@ input[type="password"]::-ms-reveal { display: block; }
     background: #fbf7f6;
     color: #5b371b;
     font-size: 1.2rem;
+    transition: color 180ms ease, transform 180ms ease;
 }
 
 .detalle-compra-favorito.activo { color: #8b0000; }
+.detalle-compra-favorito.vista-previa {
+    color: #8b0000;
+    transform: scale(1.08);
+}
 
 .detalle-compra-informacion { min-width: 0; }
 

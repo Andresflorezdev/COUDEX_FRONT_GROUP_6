@@ -13,13 +13,15 @@ Ratón de Biblioteca es una propuesta de plataforma digital para descubrir y ace
 ## ✨ ¿Qué encontrarás?
 
 - **Una presentación del proyecto:** propósito, historia, misión y visión.
-- **Una portada para Inicio:** imagen de biblioteca con el título, descripción y botones para explorar el catálogo o ir directamente a los libros más pedidos.
+- **Una portada para Inicio:** imagen de biblioteca con el título, descripción y botones para explorar el catálogo o ir directamente a los libros más pedidos. La sección final permite abrir el catálogo desde “Escoja su parche”.
+- **Acceso al catálogo por categorías:** los botones de categorías en Inicio abren el catálogo con el filtro correspondiente y muestran el buscador y los resultados.
 - **Libros destacados conectados al carrito:** los productos de Inicio comparten los identificadores del catálogo y se agregan al mismo carrito.
 - **Detalles editoriales en Inicio:** sección “Un viaje a través de la historia”, grupos decorativos de mariposas y una cita ilustrada de Gabriel García Márquez.
 - **Un diseño adaptable:** páginas maquetadas para distintos tamaños de pantalla.
 - **Una identidad visual cálida:** tonos café y crema, tipografías editoriales e ilustraciones propias.
 - **Una página de contacto:** formulario con validación y envío mediante Formspree.
-- **Un catálogo interactivo:** diez libros base con portadas, búsqueda, filtros por categoría, región y precio, paginación y carrusel de más pedidos.
+- **Un catálogo interactivo:** diez libros base con portadas, búsqueda, filtros por categoría, región y precio, paginación de ocho libros por página y carrusel de más pedidos. Al cambiar de página, la vista vuelve a mostrar el buscador.
+- **Fichas de libros:** cada producto abre su detalle con información editorial, descripción, favoritos y recomendaciones relacionadas.
 - **Un panel conectado al catálogo:** permite crear productos, editar y eliminar los libros base del HTML, asignar regiones y ver una vista previa de las portadas.
 - **Una experiencia interactiva:** navegación adaptable, acordeón de preguntas frecuentes y componentes de Bootstrap.
 - **Inicio de sesión de usuarios:** permite crear una cuenta y validar el acceso con correo y contraseña guardados en `localStorage`; al ingresar, el navbar muestra el menú de cuenta.
@@ -58,6 +60,9 @@ COUDEX_FRONT_GROUP_6/
 ├── js/
 │   ├── app.js                 # Punto de entrada ES Module — orquesta todo el arranque
 │   ├── catalogo.js            # Filtros, paginación, carrusel y ajustes de productos
+│   ├── infoCompra.js          # Detalles de libros, favoritos y recomendaciones
+│   ├── favoritosStorage.js    # Favoritos persistidos en localStorage
+│   ├── pedidosStorage.js      # Pedidos locales
 │   ├── carrito.js             # Carrito persistente y conexión de botones de compra
 │   ├── inicio.js              # Carrusel de testimonios de Inicio
 │   ├── loadContent.js         # fetch + inyección de components/ y pages/ en el DOM
@@ -78,6 +83,7 @@ COUDEX_FRONT_GROUP_6/
 ├── pages/
 │   ├── inicio.html            # Portada principal (Home) con imagen de la biblioteca
 │   ├── catalogo.html          # Catálogo, filtros, diez libros base y suscripción
+│   ├── infoCompra.html        # Detalle del producto seleccionado
 │   ├── nosotros.html          # Hero, ¿Quiénes somos?, FAQ, Equipo (sin nav/footer)
 │   ├── contactanos.html       # Formulario y canales de contacto (sin nav/footer)
 │   └── admin/
@@ -94,9 +100,9 @@ COUDEX_FRONT_GROUP_6/
         └── Mariposa2.svg       # Mariposa superior de la tarjeta de suscripción
 ```
 
-El catálogo muestra nueve libros por página y actualiza los conteos regionales según los productos disponibles. El panel muestra diez libros por página; al agregar un producto abre la página donde queda listado. Los cambios hechos a libros base se guardan en `ratonBiblioteca_ajustesCatalogo`; los productos nuevos se guardan en `ratonBiblioteca_productos`.
+El catálogo muestra ocho libros por página y actualiza los conteos regionales según los productos disponibles. El panel muestra diez libros por página; al agregar un producto abre la página donde queda listado. Los cambios hechos a libros base se guardan en `ratonBiblioteca_ajustesCatalogo`; los productos nuevos se guardan en `ratonBiblioteca_productos`.
 
-El hero de Inicio usa los botones “Explorar catálogo” y “Ver los más vendidos”; el segundo abre la sección de más pedidos dentro del catálogo. Los libros destacados de Inicio comparten los IDs y metadatos del catálogo para que se agreguen al mismo carrito. `js/carrito.js` centraliza la conexión de botones de ambas vistas y conserva los productos en `localStorage`. El hero, los grupos de mariposas y las tarjetas se adaptan a pantallas móviles.
+El hero de Inicio usa los botones “Explorar catálogo” y “Ver los más vendidos”; el segundo abre la sección de más pedidos dentro del catálogo. “Comencemos” abre el catálogo desde “Escoja su parche”. Cada botón de categoría en Inicio abre el catálogo con ese filtro aplicado. Los libros destacados de Inicio comparten los IDs y metadatos del catálogo para que se agreguen al mismo carrito. `js/carrito.js` centraliza la conexión de botones de ambas vistas y conserva los productos en `localStorage`. Las fichas se abren desde las tarjetas del catálogo y contienen los datos del libro y recomendaciones. El hero, los grupos de mariposas y las tarjetas se adaptan a pantallas móviles.
 
 ## 📖 Documentación técnica
 

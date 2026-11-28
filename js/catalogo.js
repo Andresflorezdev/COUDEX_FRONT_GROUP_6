@@ -152,6 +152,8 @@ function inicializarCatalogo() {
         const tarjeta = boton.closest('.catalogo-producto-card[data-id]');
         if (!tarjeta) return;
 
+        mostrarVistaPreviaFavorito(boton, false);
+
         const resultado = alternarFavorito({
             id: tarjeta.dataset.id,
             nombre: tarjeta.dataset.nombre,
@@ -161,6 +163,34 @@ function inicializarCatalogo() {
         if (resultado.correcto) {
             actualizarBotonFavorito(boton, resultado.guardado, tarjeta.dataset.nombre);
         }
+    });
+
+    function mostrarVistaPreviaFavorito(boton, mostrar) {
+        if (boton.classList.contains('activo')) return;
+        const icono = boton.querySelector('i');
+        if (!icono) return;
+        boton.classList.toggle('vista-previa', mostrar);
+        icono.classList.toggle('bi-heart-fill', mostrar);
+        icono.classList.toggle('bi-heart', !mostrar);
+    }
+
+    grid.addEventListener('pointerover', (evento) => {
+        const boton = evento.target.closest('.catalogo-producto-favorito');
+        if (!boton || boton.contains(evento.relatedTarget)) return;
+        mostrarVistaPreviaFavorito(boton, true);
+    });
+    grid.addEventListener('pointerout', (evento) => {
+        const boton = evento.target.closest('.catalogo-producto-favorito');
+        if (!boton || boton.contains(evento.relatedTarget)) return;
+        mostrarVistaPreviaFavorito(boton, false);
+    });
+    grid.addEventListener('focusin', (evento) => {
+        const boton = evento.target.closest('.catalogo-producto-favorito');
+        if (boton) mostrarVistaPreviaFavorito(boton, true);
+    });
+    grid.addEventListener('focusout', (evento) => {
+        const boton = evento.target.closest('.catalogo-producto-favorito');
+        if (boton) mostrarVistaPreviaFavorito(boton, false);
     });
     // desplaza el carrusel una tarjeta por cada clic en sus flechas
     const carruselMasPedidos = document.querySelector('#carrusel-mas-pedidos');
@@ -278,6 +308,12 @@ function inicializarCatalogo() {
     const maximoTexto = document.querySelector('#precio-maximo-valor');
     let paginaActual = 1;
 
+    // permite abrir el catalogo con una categoria elegida desde otra vista
+    const categoriaInicial = new URLSearchParams(window.location.search).get('categoria');
+    if (categoriaInicial && [...categoriaSelect.options].some((opcion) => opcion.value === categoriaInicial)) {
+        categoriaSelect.value = categoriaInicial;
+    }
+
     // ajusta el rango para incluir todos los libros, también los agregados desde admin
     function ajustarRangoPrecios() {
         const precios = tarjetas
@@ -383,7 +419,11 @@ function inicializarCatalogo() {
         if (flecha?.dataset.pagina === 'anterior') paginaActual -= 1;
         if (flecha?.dataset.pagina === 'siguiente') paginaActual += 1;
         renderizar();
-        document.querySelector('.catalogo-resultados').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const buscador = document.querySelector('#catalogo-busqueda-wrap');
+        if (buscador) {
+            const posicion = buscador.getBoundingClientRect().top + window.scrollY - 120;
+            window.scrollTo({ top: posicion, behavior: 'smooth' });
+        }
     });
 
     // sincroniza los productos cuando otra pestana los guarda en localstorage
@@ -405,7 +445,3 @@ function inicializarCatalogo() {
 export function initCatalogo() {
     inicializarCatalogo();
 }
-// const collection = document.getElementsByTagName("li");
-//     collection.addEventListener("click",(e)=>{
-//         console.log(e.textContent);
-//     })

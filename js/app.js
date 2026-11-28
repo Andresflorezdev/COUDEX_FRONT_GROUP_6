@@ -53,13 +53,14 @@
    *  - Actualiza la URL sin recargar.
    *  - Re-inicializa los eventos que dependen del DOM inyectado.
    */
-  async function navigateTo(page, productoId = null) {
+  async function navigateTo(page, productoId = null, categoria = null) {
     if (!PAGES[page]) page = DEFAULT_PAGE;
     const file = PAGES[page];
     await loadPage(file);
     const parametros = new URLSearchParams({ page });
     if (productoId) parametros.set('producto', productoId);
-    history.pushState({ page, productoId }, '', `?${parametros.toString()}`);
+    if (categoria) parametros.set('categoria', categoria);
+    history.pushState({ page, productoId, categoria }, '', `?${parametros.toString()}`);
 
     // Re-inicializa eventos que requieren elementos del DOM recién inyectado
     initPageFeatures();
@@ -83,11 +84,15 @@
       const page = link.dataset.page;
       if (!page) return;
       e.preventDefault();
-      await navigateTo(page);
+      await navigateTo(page, null, link.dataset.filterCategory || null);
       const scrollTarget = link.dataset.scrollTarget;
       if (scrollTarget) {
         requestAnimationFrame(() => {
-          document.getElementById(scrollTarget)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          const destino = document.getElementById(scrollTarget);
+          if (!destino) return;
+          const margenSuperior = Number(link.dataset.scrollOffset) || 0;
+          const posicion = destino.getBoundingClientRect().top + window.scrollY - margenSuperior;
+          window.scrollTo({ top: posicion, behavior: 'smooth' });
         });
       }
     });
