@@ -1,7 +1,7 @@
 <!-- vista parcial: index.html inyecta el header y el footer compartidos. -->
 <div class="catalogo-contenido container-xxl">
     <!-- tarjetas de acceso a los parches literarios -->
-    <section class="catalogo-parches" aria-labelledby="titulo-parches">
+    <section id="catalogo-parches" class="catalogo-parches" aria-labelledby="titulo-parches">
         <div class="catalogo-parches-encabezado">
             <h1 id="titulo-parches">ESCOJA SU <span>PARCHE</span></h1>
             <p>Toque un territorio y deje que la lectura lo lleve.</p>
@@ -36,7 +36,7 @@
     </section>
 
     <!-- buscador del catalogo -->
-    <div class="catalogo-busqueda-wrap">
+    <div id="catalogo-busqueda-wrap" class="catalogo-busqueda-wrap">
         <div class="catalogo-busqueda" role="search" aria-label="Buscar libros en el catálogo">
             <label class="visually-hidden" for="busqueda-catalogo">Buscar por título o autor</label>
             <div class="catalogo-busqueda-texto">
@@ -63,7 +63,7 @@
     <section class="catalogo-resultados-layout" aria-label="Libros del catálogo">
         <!-- tarjetas base del catalogo y productos guardados -->
         <div class="catalogo-resultados">
-            <div class="catalogo-resultados-toolbar">
+            <div id="catalogo-resultados-toolbar" class="catalogo-resultados-toolbar">
                 <p id="conteo-libros" class="catalogo-conteo-libros" aria-live="polite">Mostrando 1–9 de 10 libros</p>
                 <img class="catalogo-mariposas" src="img/vistaCatalogo/mariposa-1.png" alt="" aria-hidden="true">
                 <div class="catalogo-precio-filtro">
