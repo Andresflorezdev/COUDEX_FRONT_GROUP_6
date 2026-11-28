@@ -109,6 +109,23 @@ function actualizarEstadoFavorito(boton, producto, esFavorito) {
     icono?.classList.toggle('bi-heart-fill', esFavorito);
 }
 
+function conectarVistaPreviaFavorito(boton) {
+    function mostrar(marcado) {
+        if (boton.classList.contains('activo')) return;
+        const icono = boton.querySelector('i');
+        if (!icono) return;
+        boton.classList.toggle('vista-previa', marcado);
+        icono.classList.toggle('bi-heart-fill', marcado);
+        icono.classList.toggle('bi-heart', !marcado);
+    }
+
+    boton.addEventListener('pointerenter', () => mostrar(true));
+    boton.addEventListener('pointerleave', () => mostrar(false));
+    boton.addEventListener('focus', () => mostrar(true));
+    boton.addEventListener('blur', () => mostrar(false));
+    boton.addEventListener('click', () => mostrar(false));
+}
+
 function crearTarjetaRecomendacion(producto) {
     const tarjeta = document.createElement('article');
     tarjeta.className = 'catalogo-producto-card';
@@ -132,6 +149,7 @@ function crearTarjetaRecomendacion(producto) {
     favorito.innerHTML = '<i class="bi bi-heart" aria-hidden="true"></i>';
     const esFavorito = obtenerFavoritos().some((item) => item.id === String(producto.id));
     actualizarEstadoFavorito(favorito, producto, esFavorito);
+    conectarVistaPreviaFavorito(favorito);
     favorito.addEventListener('click', () => {
         const resultado = alternarFavorito(producto);
         if (resultado.correcto) actualizarEstadoFavorito(favorito, producto, resultado.guardado);
@@ -234,6 +252,7 @@ function mostrarProducto(contenedor, producto, productosDisponibles) {
         producto,
         sesionFavoritos.some((favorito) => favorito.id === String(producto.id))
     );
+    conectarVistaPreviaFavorito(botonFavorito);
     botonFavorito.addEventListener('click', () => {
         const resultado = alternarFavorito(producto);
         if (resultado.correcto) actualizarEstadoFavorito(botonFavorito, producto, resultado.guardado);
@@ -370,23 +389,16 @@ function mostrarProducto(contenedor, producto, productosDisponibles) {
     pestanas.className = 'detalle-compra-pestanas';
     const listaPestanas = document.createElement('div');
     listaPestanas.className = 'detalle-compra-lista-pestanas';
-    listaPestanas.setAttribute('role', 'tablist');
-    listaPestanas.setAttribute('aria-label', 'Información del libro');
 
-    const botonDetalles = document.createElement('button');
-    botonDetalles.type = 'button';
-    botonDetalles.className = 'detalle-compra-pestana activa';
-    botonDetalles.id = 'pestana-detalles';
-    botonDetalles.setAttribute('role', 'tab');
-    botonDetalles.setAttribute('aria-selected', 'true');
-    botonDetalles.setAttribute('aria-controls', 'panel-detalles');
-    botonDetalles.textContent = 'Detalles del libro';
+    const etiquetaDetalles = document.createElement('span');
+    etiquetaDetalles.className = 'detalle-compra-pestana activa';
+    etiquetaDetalles.id = 'pestana-detalles';
+    etiquetaDetalles.textContent = 'Detalles del libro';
 
     const panelDetalles = document.createElement('section');
     panelDetalles.className = 'detalle-compra-panel';
     panelDetalles.id = 'panel-detalles';
-    panelDetalles.setAttribute('role', 'tabpanel');
-    panelDetalles.setAttribute('aria-labelledby', botonDetalles.id);
+    panelDetalles.setAttribute('aria-labelledby', etiquetaDetalles.id);
     const tituloSinopsis = document.createElement('h2');
     tituloSinopsis.textContent = 'Descripción';
     const textoSinopsis = document.createElement('p');
@@ -400,7 +412,7 @@ function mostrarProducto(contenedor, producto, productosDisponibles) {
     resumenDatos.classList.add('detalle-compra-datos-resumen');
     contenidoSinopsis.append(columnaSinopsis, resumenDatos);
     panelDetalles.appendChild(contenidoSinopsis);
-    listaPestanas.appendChild(botonDetalles);
+    listaPestanas.appendChild(etiquetaDetalles);
     pestanas.append(listaPestanas, panelDetalles);
     contenedor.append(distribucion, pestanas);
     mostrarRecomendaciones(contenedor, producto, productosDisponibles);
