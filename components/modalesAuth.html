@@ -14,6 +14,23 @@
     </div>
 </div>
 
+<!-- Confirmación para vaciar el carrito -->
+<div class="modal fade modal-auth" id="modal-vaciar-carrito" tabindex="-1" aria-labelledby="modal-vaciar-carrito-titulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="modal-vaciar-carrito-titulo">Vaciar carrito</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">¿Estás seguro de que quieres quitar todos los productos de tu carrito?</div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-auth-primary" id="modal-vaciar-carrito-confirmar">Vaciar carrito</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Modal que solicita autenticación antes de confirmar una compra -->
 <div class="modal fade modal-auth" id="modal-auth-requiere-sesion" tabindex="-1" aria-labelledby="modal-auth-requiere-sesion-titulo" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
