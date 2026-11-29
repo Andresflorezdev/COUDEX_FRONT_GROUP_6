@@ -112,6 +112,15 @@ h6,
     z-index: 1055;
 }
 
+/* Los modales compartidos deben quedar por encima del carrito abierto. */
+.modal-backdrop {
+    z-index: 1065;
+}
+
+.modal-auth {
+    z-index: 1070;
+}
+
 #tituloCarrito i {
     margin-right: 8px;
     padding: 8px;
