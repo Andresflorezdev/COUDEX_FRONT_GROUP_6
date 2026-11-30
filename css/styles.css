@@ -336,14 +336,1139 @@ h6,
     text-decoration: none;
 }
 
-/* ---------- Fotos del equipo (Nosotros) ---------- */
-.foto-equipo {
+/* ==========================================================================
+   Página Contáctanos
+   ========================================================================== */
+.contactanos {
+    --contactanos-rojo: #830002;
+    --contactanos-campo: rgba(217, 217, 217, .49);
+    padding-bottom: 7.0625rem;
+    color: #000;
+    font-family: 'Baskervville', 'Libre Baskerville', Georgia, serif;
+}
+
+.contactanos h1,
+.contactanos h2 {
+    margin: 0;
+    font-family: 'Baskervville', 'Libre Baskerville', Georgia, serif;
+    font-weight: 700;
+}
+
+.contactanos p {
+    margin: 0;
+}
+
+.contactanos-principal {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 25rem;
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+        "texto formulario"
+        "parcero formulario";
+    column-gap: 1rem;
+    width: min(72rem, 100% - 3rem);
+    min-height: 83.5rem;
+    margin-inline: auto;
+}
+
+/* ---------- Título e ilustración ---------- */
+.contactanos-texto {
+    grid-area: texto;
+    padding-top: 5.6875rem;
+}
+
+.contactanos-migas {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-left: .5625rem;
+    font: 400 .875rem/1.0625rem 'Inter', system-ui, sans-serif;
+}
+
+.contactanos-migas a {
+    color: var(--cafe);
+    text-decoration: underline;
+    text-underline-offset: .1875rem;
+}
+
+.contactanos-migas span[aria-hidden] {
+    color: var(--cafe-claro);
+}
+
+.contactanos-migas span[aria-current] {
+    color: var(--contactanos-rojo);
+    font-weight: 700;
+}
+
+.contactanos .contactanos-texto h1 {
+    margin: 2rem 0 0 .25rem;
+    font-size: 3.25rem;
+    line-height: 4.1875rem;
+    text-transform: uppercase;
+}
+
+.contactanos-texto h1 span {
+    display: block;
+    color: var(--contactanos-rojo);
+}
+
+.contactanos .contactanos-texto p {
+    margin: 3.15625rem 0 0 .625rem;
+    font-size: 1.375rem;
+    line-height: 1.765625rem;
+}
+
+.contactanos-parcero {
+    grid-area: parcero;
+    align-self: start;
+    width: 24.75rem;
+    max-width: 100%;
+    height: auto;
+    margin: 4.0625rem 0 0 -.0625rem;
+}
+
+/* ---------- Formulario ---------- */
+.contactanos-formulario {
+    grid-area: formulario;
+    padding-top: 19.0625rem;
+    margin: 0 -.1875rem 0 .1875rem;
+}
+
+.contactanos-encabezado {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 1.4375rem;
+    height: 6.3125rem;
+    padding-left: .125rem;
+}
+
+/* línea bajo el encabezado */
+.contactanos-encabezado::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: .75rem;
+    border-bottom: 1px solid var(--cafe);
+}
+
+.contactanos-sobre {
+    position: relative;
+    flex-shrink: 0;
+    width: 3.5625rem;
+    height: 3.5625rem;
+    border-radius: 50%;
+    background: var(--cafe);
+}
+
+.contactanos-sobre img {
+    position: absolute;
+    top: .625rem;
+    left: .65625rem;
+    width: 2.28rem;
+    height: 2.28rem;
+}
+
+.contactanos .contactanos-encabezado h2 {
+    margin-top: .1875rem;
+    color: var(--cafe);
+    font-size: 2rem;
+    line-height: 2.5rem;
+    white-space: nowrap;
+}
+
+.contactanos .contactanos-encabezado p {
+    font-size: .883rem;
+    line-height: 1rem;
+}
+
+.contactanos-campo label {
+    display: block;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+    text-transform: uppercase;
+}
+
+.contactanos-campo label span {
+    color: #FF383C;
+}
+
+.contactanos .contactanos-campo .form-control {
+    height: 2.8125rem;
+    padding: 0 .4375rem;
+    border: 0;
+    border-bottom: 3px solid #000;
+    border-radius: .375rem .375rem 0 0;
+    background-color: var(--contactanos-campo);
+    color: #000;
+    font: 400 .9375rem/1.375rem 'Inter', system-ui, sans-serif;
+}
+
+.contactanos .contactanos-campo .form-control::placeholder {
+    color: #6B6B6B;
+    opacity: 1;
+}
+
+.contactanos .contactanos-campo-nombre { margin-top: 3.9375rem; }
+.contactanos .contactanos-campo-nombre .form-control { height: 2.9375rem; margin-top: .625rem; }
+.contactanos .contactanos-campo-nombre .form-control::placeholder { color: #8E8E8E; }
+
+.contactanos-campo-correo { margin-top: 5.5625rem; }
+.contactanos .contactanos-campo-correo .form-control { margin-top: .6875rem; padding-inline: .75rem; }
+
+.contactanos-campo-asunto { margin-top: 2.625rem; }
+
+.contactanos .contactanos-campo .form-select {
+    --bs-form-select-bg-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1261.9 928.9 22.2 12.7'%3E%3Cpath fill='%237E7E7E' d='M1273 938H1271.5V940H1273H1274.5V938H1273ZM1271.94 941.061C1272.53 941.646 1273.47 941.646 1274.06 941.061L1283.61 931.515C1284.19 930.929 1284.19 929.979 1283.61 929.393C1283.02 928.808 1282.07 928.808 1281.49 929.393L1273 937.879L1264.51 929.393C1263.93 928.808 1262.98 928.808 1262.39 929.393C1261.81 929.979 1261.81 930.929 1262.39 931.515L1271.94 941.061Z'/%3E%3C/svg%3E");
+    width: calc(100% + .75rem);
+    height: 4.0625rem;
+    margin: 1rem 0 0 -.75rem;
+    padding: 0 3.5rem .25rem 1.1875rem;
+    border: 0;
+    border-radius: 2.03125rem;
+    background-color: rgba(217, 217, 217, .36);
+    background-position: right .9375rem center;
+    background-size: 1.3875rem .8rem;
+    box-shadow: 0 4px 4px rgba(0, 0, 0, .25);
+    color: #000;
+    font: 400 .9375rem/1.375rem 'Inter', system-ui, sans-serif;
+    cursor: pointer;
+}
+
+/* mientras no se elige nada, se ve como texto de ayuda */
+.contactanos .contactanos-campo .form-select:has(option[value=""]:checked) { color: #6B6B6B; }
+.contactanos-campo .form-select option { color: #000; }
+
+.contactanos-campo-mensaje { margin-top: 3.5625rem; }
+.contactanos-campo-mensaje label { padding-left: .4375rem; }
+
+.contactanos .contactanos-campo textarea.form-control {
+    height: auto;
+    min-height: 2.8125rem;
+    max-height: 18rem;
+    margin-top: .75rem;
+    padding-block: .625rem;
+    resize: vertical;
+    field-sizing: content; /* crece con el texto donde el navegador lo permite */
+}
+
+.contactanos .contactanos-campo .form-control:focus {
+    background-color: var(--contactanos-campo);
+    border-bottom-color: var(--cafe-claro);
+    box-shadow: 0 0 0 .2rem rgba(139, 109, 71, .35);
+}
+
+.contactanos .contactanos-campo .form-select:focus {
+    box-shadow: 0 0 0 .2rem rgba(139, 109, 71, .55), 0 4px 4px rgba(0, 0, 0, .25);
+}
+
+.contactanos .was-validated .contactanos-campo .form-control:invalid { border-bottom-color: var(--bs-form-invalid-border-color); }
+.contactanos .was-validated .contactanos-campo .form-control:valid { border-bottom-color: var(--bs-form-valid-border-color); }
+.contactanos .was-validated .contactanos-campo .form-select:invalid { outline: 2px solid var(--bs-form-invalid-border-color); }
+
+/* ---------- Botones ---------- */
+.contactanos-boton {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    height: 3.9375rem;
+    border: 0;
+    border-radius: 1.96875rem;
+    background: var(--cafe);
+    box-shadow: 0 4px 4px rgba(0, 0, 0, .25);
+    font: 600 1.125rem/1.375rem 'Inter', system-ui, sans-serif;
+    text-decoration: none;
+    transition: background-color .2s;
+}
+
+.contactanos-boton:hover {
+    background: var(--cafe-claro);
+}
+
+.contactanos-boton:focus-visible {
+    outline: 3px solid var(--amarillo);
+    outline-offset: 2px;
+}
+
+.contactanos-boton:disabled {
+    opacity: .65;
+}
+
+.contactanos-enviar {
+    gap: .875rem;
+    width: 13.0625rem;
+    margin: 3.875rem 0 0 1.8125rem;
+    padding-left: 1.25rem;
+    color: #F5EFE6;
+}
+
+.contactanos #aviso {
+    margin: 1.5rem 0 0;
+    font: 400 .9375rem/1.375rem 'Inter', system-ui, sans-serif;
+}
+
+/* ---------- Aviso de preguntas frecuentes ---------- */
+.contactanos-preguntas {
+    display: flex;
+    align-items: center;
+    width: min(85.75rem, 100% - 2rem);
+    min-height: 11.75rem;
+    margin-inline: auto;
+    padding: 1rem 3.4375rem 1rem 2.3125rem;
+    border: 3px solid var(--cafe);
+    border-radius: 2rem;
+}
+
+.contactanos-signo {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 4.375rem;
+    height: 4.375rem;
+    padding-bottom: .25rem;
+    border: 5px solid var(--amarillo);
+    border-radius: 50%;
+    background: var(--cafe);
+}
+
+.contactanos-signo svg {
+    width: .9125rem;
+    height: 1.625rem;
+    fill: #fff;
+}
+
+.contactanos-preguntas-texto {
+    flex: 1;
+    min-width: 0;
+    margin: 0 1.5rem 0 3.875rem;
+    padding-top: .6875rem;
+}
+
+.contactanos .contactanos-preguntas h2 {
+    color: var(--cafe);
+    font-size: 1.5625rem;
+    line-height: 1.5625rem;
+}
+
+.contactanos .contactanos-preguntas p {
+    margin-top: 1.375rem;
+    font-size: 1.3845rem;
+    line-height: 1.375rem;
+}
+
+.contactanos-ver {
+    width: 18.625rem;
+    margin-top: .5rem;
+    color: #fff;
+    font-weight: 700;
+}
+
+.contactanos-ver:hover {
+    color: #fff;
+}
+
+/* Desfase propio del diseño: la caja va un poco a la derecha */
+@media (min-width: 1440px) {
+    .contactanos-preguntas { translate: 10px 0; }
+}
+
+/* ==========================================================================
+   Página ¿Quiénes somos? (Nosotros)
+   ========================================================================== */
+
+/* Pesos que solo usa esta página; con nombre propio para no afectar a las demás */
+@font-face {
+    font-family: 'Libre Baskerville Nosotros';
+    src: url('../fonts/libre-baskerville-latin-600-normal.woff2') format('woff2');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Libre Baskerville Nosotros';
+    src: url('../fonts/libre-baskerville-latin-700-italic.woff2') format('woff2');
+    font-weight: 700;
+    font-style: italic;
+    font-display: swap;
+}
+
+.nosotros {
+    --nosotros-texto: #211003;
+    --nosotros-rojo: #830002;
+    --nosotros-fondo: #FBF7F6;
+    color: var(--nosotros-texto);
+    font-family: 'Baskervville', 'Libre Baskerville', Georgia, serif;
+}
+
+.nosotros h1,
+.nosotros h2,
+.nosotros h3 {
+    margin: 0;
+    font-family: 'Baskervville', 'Libre Baskerville', Georgia, serif;
+    font-weight: 700;
+}
+
+.nosotros p,
+.nosotros ol,
+.nosotros figure {
+    margin: 0;
+    padding: 0;
+}
+
+.nosotros-contenedor {
+    position: relative;
+    width: min(76.25rem, 100% - 3rem);
+    margin-inline: auto;
+}
+
+/* ---------- Hero ---------- */
+.nosotros-hero {
+    min-height: 54.0625rem;
+    padding-top: 4.5625rem;
+}
+
+.nosotros-hero-texto {
+    position: relative;
+    z-index: 1;
+    width: 58%;
+}
+
+.nosotros-migas {
+    display: flex;
+    align-items: center;
+    font: 400 .875rem/1.0625rem 'Inter', system-ui, sans-serif;
+}
+
+.nosotros-migas a {
+    color: var(--cafe);
+    text-decoration: underline;
+    text-underline-offset: .25rem;
+}
+
+.nosotros-migas-separador {
+    margin: 0 .75rem 0 .9375rem;
+    color: var(--cafe-claro);
+}
+
+.nosotros-migas-actual {
+    color: var(--nosotros-rojo);
+    font-weight: 700;
+}
+
+.nosotros .nosotros-hero h1 {
+    margin-top: 1.1875rem;
+    font-size: clamp(2rem, 3.2vw, 2.875rem);
+    line-height: 1.3043;
+    text-transform: uppercase;
+}
+
+.nosotros-hero h1 span {
+    color: var(--nosotros-rojo);
+}
+
+.nosotros .nosotros-lema {
+    margin: 1rem 0 0 4.875rem;
+    color: var(--nosotros-rojo);
+    font-size: clamp(1.125rem, 1.81vw, 1.625rem);
+    font-weight: 600;
+    line-height: 2.125rem;
+    text-transform: uppercase;
+}
+
+.nosotros .nosotros-intro {
+    margin-top: 1.8125rem;
+    font-size: 1.25rem;
+    line-height: 1.5;
+}
+
+.nosotros-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 2.9375rem 0 0 2.125rem;
+}
+
+.nosotros-boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.0625rem;
+    width: 13.25rem;
+    height: 3.75rem;
+    border-radius: 1rem;
+    font: 700 1rem/1.25rem 'Inter', system-ui, sans-serif;
+    text-decoration: none;
+    transition: background-color .2s, color .2s, transform .2s;
+}
+
+.nosotros-boton:hover {
+    transform: translateY(-2px);
+}
+
+.nosotros-boton-lleno {
+    background: var(--cafe);
+    color: var(--nosotros-fondo);
+}
+
+.nosotros-boton-lleno:hover {
+    background: var(--cafe-claro);
+    color: #fff;
+}
+
+.nosotros-boton-borde {
+    width: 13.4375rem;
+    height: 3.9375rem;
+    margin-block: -.09375rem;
+    border: 3px solid var(--cafe);
+    color: var(--cafe);
+}
+
+.nosotros-boton-borde:hover {
+    background: var(--cafe);
+    color: var(--nosotros-fondo);
+}
+
+.nosotros-mapa {
+    position: absolute;
+    top: 4.25rem;
+    right: max(-4rem, calc((100% - 100vw) / 2 + .5rem));
+    width: 40.98%;
+    height: auto;
+}
+
+/* ---------- Así soñamos: misión y visión ---------- */
+.nosotros .nosotros-suenos h2 {
+    margin-left: .75rem;
+    font-size: clamp(1.375rem, 1.875vw, 1.6875rem);
+    line-height: 2.25rem;
+    text-transform: uppercase;
+}
+
+.nosotros-suenos h2 span,
+.nosotros-rojo {
+    color: var(--nosotros-rojo);
+}
+
+.nosotros-tarjetas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.875rem;
+    margin-top: 4.9375rem;
+}
+
+.nosotros-tarjeta {
+    min-height: 22.0625rem;
+    padding: 2.125rem 2rem 2.125rem 2.125rem;
+    border: 3px solid var(--cafe);
+    border-radius: 1.75rem / 2.0625rem;
+}
+
+.nosotros-tarjeta-mision {
+    background: var(--cafe);
+    color: var(--nosotros-fondo);
+}
+
+.nosotros-tarjeta-encabezado {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin: -3px 0 0 -3px;
+}
+
+.nosotros-tarjeta-encabezado svg {
+    flex-shrink: 0;
+}
+
+.nosotros .nosotros-tarjeta h3 {
+    color: #000;
+    font-family: 'Libre Baskerville Nosotros', 'Libre Baskerville', Georgia, serif;
+    font-size: 2rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.nosotros .nosotros-tarjeta-mision h3 {
+    color: var(--amarillo);
+}
+
+.nosotros .nosotros-tarjeta p {
+    margin: 1.8125rem 0 0 .1875rem;
+    font-size: 1.25rem;
+    line-height: 1.9375rem;
+}
+
+/* ---------- Cómo funciona: tres pasos ---------- */
+.nosotros-pasos {
+    margin-top: 9.875rem;
+}
+
+.nosotros-pasos ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 95.08%;
+    margin-left: 1.31%;
+    list-style: none;
+}
+
+.nosotros-paso {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Línea que une cada círculo con el siguiente */
+.nosotros-paso:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: calc(2.9375rem - 1.5px);
+    left: 50%;
     width: 100%;
-    aspect-ratio: 3 / 4;
-    object-fit: cover;
-    border: 2px solid var(--cafe);
-    border-radius: .6rem;
+    border-top: 3px solid var(--cafe);
+}
+
+.nosotros-paso-numero {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    width: 5.875rem;
+    height: 5.875rem;
+    place-items: center;
+    padding-bottom: .625rem;
+    border: 6px solid var(--cafe);
+    border-radius: 50%;
+    background: var(--nosotros-fondo);
+    color: var(--cafe);
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.nosotros .nosotros-paso h3 {
+    margin: 1.875rem 0 0 -.4375rem;
+    color: #000;
+    font-size: 1.375rem;
+    line-height: 1.75rem;
+    text-align: center;
+}
+
+.nosotros .nosotros-paso p {
+    margin-top: 1.5625rem;
+    padding-inline: .5rem;
+    color: #000;
+    font-size: 1.375rem;
+    line-height: 1.75rem;
+}
+
+/* ---------- ¿Qué ofrecemos? ---------- */
+.nosotros-ofrecemos {
+    margin-top: 12.4375rem;
+    padding: 7.5rem 0 7.8125rem;
+    border-radius: 3.125rem 3.125rem 0 0 / 5.3125rem 5.3125rem 0 0;
+    background: var(--cafe);
+    color: var(--nosotros-fondo);
+}
+
+.nosotros-ofrecemos-encabezado {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-left: 3.75rem;
+}
+
+.nosotros .nosotros-ofrecemos h2 {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-size: clamp(1.625rem, 2.5vw, 2.25rem);
+    line-height: 3.5rem;
+    text-transform: uppercase;
+}
+
+.nosotros-ofrecemos h2 span {
+    color: var(--amarillo);
+}
+
+.nosotros-ofrecemos-encabezado p {
+    margin-right: -.5rem !important;
+    font-size: 1.1875rem;
+    font-style: italic;
+    font-weight: 500;
+}
+
+.nosotros-beneficios {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 548fr) minmax(0, 547fr);
+    column-gap: 11.05%;
+    row-gap: 2.875rem;
+    margin: 5.875rem max(-2.1875rem, calc((100% - 100vw) / 2 + 1rem)) 0 1.5rem;
+}
+
+/* Línea punteada que separa las dos columnas */
+.nosotros-beneficios::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(48.13% - 1.5px);
+    width: 3px;
+    background: repeating-linear-gradient(to bottom,
+        var(--amarillo) 0 7.5px,
+        transparent 7.5px 22.5px,
+        var(--amarillo) 22.5px 30px);
+}
+
+.nosotros-beneficio {
+    display: grid;
+    grid-template-columns: 6.25rem minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
+    align-content: start;
+    min-height: 16.375rem;
+    padding-top: 3.25rem;
+}
+
+.nosotros .nosotros-beneficio h3 {
+    grid-column: 1 / -1;
+    color: var(--amarillo);
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-size: 1.375rem;
+    line-height: 2rem;
+}
+
+.nosotros-beneficio-icono {
+    display: grid;
+    width: 6.25rem;
+    height: 6.25rem;
+    place-items: center;
+    margin-top: 2.9375rem;
+    border-radius: 50%;
     background: #fff;
+}
+
+.nosotros-beneficio-icono img {
+    width: 3.75rem;
+    height: 3.75rem;
+    object-fit: contain;
+}
+
+.nosotros .nosotros-beneficio p {
+    margin: 2.4375rem 0 0 4.25rem;
+    font-size: 1.375rem;
+    line-height: 1.75rem;
+}
+
+.nosotros-beneficio-numero {
+    align-self: start;
+    margin-top: 4.5rem;
+    color: var(--amarillo);
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-size: 3.25rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.nosotros-beneficios .nosotros-beneficio:nth-child(n+3) {
+    min-height: 18.25rem;
+}
+
+/* Desfases propios del diseño: solo en escritorio y sin mover el resto */
+@media (min-width: 1200px) {
+    .nosotros-paso:nth-child(2) h3 { translate: 7px 0; }
+    .nosotros-paso:nth-child(2) p { translate: 10px 3px; }
+    .nosotros-paso:nth-child(3) h3 { translate: 20px -5px; }
+    .nosotros-paso:nth-child(3) p { translate: 12px -15px; }
+
+    .nosotros-ofrecemos h2 { translate: 0 6px; }
+
+    .nosotros-beneficio-catalogo h3 { translate: 20px 0; }
+    .nosotros-beneficio-catalogo p { translate: 0 -3px; }
+    .nosotros-beneficio-catalogo .nosotros-beneficio-numero { translate: -4px 6px; }
+
+    .nosotros-beneficio-diseno .nosotros-beneficio-icono { translate: 0 -8px; }
+    .nosotros-beneficio-diseno p { translate: -4px -10px; }
+
+    .nosotros-beneficio-carrito .nosotros-beneficio-icono { translate: 0 -17px; }
+    .nosotros-beneficio-carrito p { translate: -3px -17px; }
+    .nosotros-beneficio-carrito .nosotros-beneficio-numero { translate: -10px -12px; }
+
+    .nosotros-beneficio-admin h3 { translate: 0 -4px; }
+    .nosotros-beneficio-admin .nosotros-beneficio-icono { translate: 0 -19px; }
+    .nosotros-beneficio-admin p { translate: 0 -22px; }
+    .nosotros-beneficio-admin .nosotros-beneficio-numero { translate: 0 -12px; }
+}
+
+/* ---------- Preguntas frecuentes ---------- */
+.nosotros .nosotros-faq h2 {
+    padding: 10.8125rem 1rem 0;
+    color: #000;
+    font-size: clamp(1.875rem, 3.62vw, 3.25rem);
+    line-height: 4.25rem;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.nosotros .nosotros-faq h2 span {
+    color: var(--nosotros-rojo);
+}
+
+.nosotros-faq-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(32.5rem, auto);
+    margin-top: 12rem;
+}
+
+/* --x desplaza cada bloque respecto al centro de su celda, como en el diseño */
+.nosotros-faq-item {
+    --x: 6.875rem;
+    --fondo: var(--nosotros-fondo);
+    position: relative;
+    padding: var(--arriba) 1rem 3rem max(1.5rem, calc(50% - 22.5rem + var(--x)));
+    background: var(--fondo);
+    color: #000;
+}
+
+.nosotros-faq-pedido,
+.nosotros-faq-envios {
+    --fondo: var(--cafe);
+    color: var(--nosotros-fondo);
+}
+
+.nosotros-faq-dano { --arriba: 5.625rem; --x: 7.125rem; }
+.nosotros-faq-pedido { --arriba: 6.25rem; --x: 7.9375rem; }
+.nosotros-faq-envios { --arriba: 6.4375rem; --x: 6.625rem; }
+.nosotros-faq-pagos { --arriba: 6.4375rem; --x: 8.1875rem; }
+
+.nosotros .nosotros-faq-item h3 {
+    font-size: clamp(1.625rem, 2.43vw, 2.1875rem);
+    font-style: italic;
+    font-weight: 600;
+    line-height: 2.8125rem;
+}
+
+.nosotros .nosotros-faq-pedido h3,
+.nosotros .nosotros-faq-envios h3 {
+    color: var(--amarillo);
+}
+
+.nosotros .nosotros-faq-item p {
+    font-family: 'Merriweather', Georgia, serif;
+    font-size: clamp(1rem, 1.67vw, 1.5rem);
+    font-weight: 300;
+    line-height: 1.875rem;
+}
+
+.nosotros .nosotros-faq-dano p { margin: 3.1875rem 0 0; }
+.nosotros .nosotros-faq-pedido p { margin: 3.375rem 0 0 .4375rem; }
+.nosotros .nosotros-faq-envios p { margin: 6.25rem 0 0 .125rem; }
+.nosotros .nosotros-faq-pagos p { margin: 6.25rem 0 0 .25rem; }
+
+/* Puntas triangulares entre las cuatro respuestas */
+.nosotros-faq-dano::after,
+.nosotros-faq-pedido::before,
+.nosotros-faq-envios::after,
+.nosotros-faq-pagos::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    background: var(--fondo);
+}
+
+.nosotros-faq-dano::after {
+    top: 100%;
+    left: calc(50% - 51px);
+    width: 65.5px;
+    height: 32.4px;
+    clip-path: polygon(0 0, 100% 0, 58.5% 100%);
+}
+
+.nosotros-faq-pedido::before {
+    top: 235px;
+    right: 100%;
+    width: 26px;
+    height: 53px;
+    clip-path: polygon(100% 0, 100% 100%, 0 58.7%);
+}
+
+.nosotros-faq-envios::after {
+    top: 232px;
+    left: 100%;
+    width: 33.4px;
+    height: 65px;
+    clip-path: polygon(0 0, 100% 43%, 0 100%);
+}
+
+.nosotros-faq-pagos::before {
+    bottom: 100%;
+    left: calc(50% - 23px);
+    width: 65px;
+    height: 32px;
+    clip-path: polygon(0 100%, 41.2% 0, 100% 100%);
+}
+
+/* ---------- Más dudas: José Asunción Silva ---------- */
+.nosotros-dudas {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 2rem;
+    padding-top: 7.1875rem;
+}
+
+.nosotros-dudas-texto {
+    min-width: 0;
+    padding: 1.0625rem 0 0 5.125rem;
+}
+
+.nosotros .nosotros-dudas h2 {
+    width: 48.3125rem;
+    max-width: 100%;
+    color: #130901;
+    font-size: clamp(1.875rem, 3.62vw, 3.25rem);
+    font-style: italic;
+    font-weight: 600;
+    line-height: 4.1875rem;
+}
+
+.nosotros-dudas-linea {
+    display: block;
+    text-align-last: justify;
+}
+
+.nosotros-dudas-boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24.5625rem;
+    max-width: 100%;
+    min-height: 4.375rem;
+    margin: 4.375rem 0 0 -2.9375rem;
+    padding: .5rem 1rem;
+    border-radius: 999px;
+    background: var(--cafe);
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, .25);
+    color: var(--nosotros-fondo);
+    font: 600 1.5625rem/2rem 'Inter', system-ui, sans-serif;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color .2s, transform .2s;
+}
+
+.nosotros-dudas-boton:hover {
+    background: var(--cafe-claro);
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+.nosotros .nosotros-billete {
+    flex: 0 0 16.1875rem;
+    margin-right: .4375rem;
+    text-align: center;
+}
+
+.nosotros-billete img {
+    width: 100%;
+    height: auto;
+}
+
+.nosotros-billete figcaption {
+    margin-top: .8125rem;
+    padding-left: 1.25rem;
+    color: var(--cafe);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.625rem;
+}
+
+/* ---------- Equipo de desarrollo ---------- */
+.nosotros-equipo {
+    padding-top: 11.8125rem;
+}
+
+.nosotros-equipo-encabezado {
+    width: fit-content;
+    max-width: 100%;
+    padding-left: 4rem;
+}
+
+.nosotros .nosotros-equipo h2 {
+    color: #000;
+    font-size: clamp(1.875rem, 3.62vw, 3.25rem);
+    line-height: 3.5rem;
+    text-transform: uppercase;
+}
+
+.nosotros .nosotros-equipo-encabezado p {
+    margin-left: 24.75rem;
+    color: var(--nosotros-rojo);
+    font-size: clamp(1.125rem, 2.08vw, 1.875rem);
+    font-weight: 600;
+    line-height: 2.25rem;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.nosotros-collage {
+    position: relative;
+    width: min(68.125rem, 100%);
+    margin: 5.875rem auto 0;
+}
+
+.nosotros-fotos {
+    position: relative;
+    aspect-ratio: 764 / 835;
+}
+
+.nosotros-cuerdas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.nosotros-polaroid {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    /* gira desde el gancho, como una foto colgada */
+    transform-origin: 50% 8%;
+    transition: transform .25s;
+}
+
+.nosotros-polaroid img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.nosotros-polaroid:hover,
+.nosotros-polaroid:focus-visible {
+    z-index: 1;
+    transform: rotate(2deg) scale(1.02);
+}
+
+.nosotros-polaroid:focus-visible {
+    outline: 3px solid var(--amarillo);
+}
+
+.nosotros-polaroid-ortiz { top: 2.395%; left: 16.623%; width: 32.068%; }
+.nosotros-polaroid-florez { top: 2.395%; left: 51.963%; width: 32.33%; }
+.nosotros-polaroid-santiago { top: 46.826%; left: 17.016%; width: 31.152%; }
+.nosotros-polaroid-jenssen { top: 46.707%; left: 51.963%; width: 31.675%; }
+
+/* Globo "Dele click a la foto" */
+.nosotros-nota {
+    position: absolute;
+    z-index: 2;
+    top: 81.2%;
+    /* nunca se sale por el borde derecho de la pantalla */
+    left: min(84.6%, calc(50% + 50vw - 19.9375rem));
+    width: 18.6875rem;
+    height: 9.6875rem;
+    border: 3px solid #444;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.nosotros .nosotros-nota p {
+    padding: 1.4375rem 0 0 3.8125rem;
+    color: #000;
+    font-family: 'Libre Baskerville Nosotros', 'Libre Baskerville', Georgia, serif;
+    font-size: 1.375rem;
+    font-style: italic;
+    font-weight: 700;
+    line-height: 1.6875rem;
+    white-space: nowrap;
+}
+
+.nosotros-nota span {
+    color: var(--nosotros-rojo);
+}
+
+.nosotros-nota img {
+    position: absolute;
+    top: 6.1875rem;
+    left: -3.9375rem;
+    width: 6.25rem;
+    height: 6.25rem;
+}
+
+/* Ficha de cada integrante */
+.nosotros-ficha {
+    width: min(22rem, 100% - 2rem);
+    max-height: calc(100dvh - 2rem);
+    padding: 2rem 1.5rem 1.5rem;
+    border: 3px solid var(--cafe);
+    border-radius: 1.25rem;
+    background: var(--nosotros-fondo);
+    color: var(--nosotros-texto);
+    text-align: center;
+}
+
+.nosotros-ficha::backdrop {
+    background: rgba(33, 16, 3, .65);
+}
+
+.nosotros-ficha-cerrar {
+    position: absolute;
+    top: .75rem;
+    right: .75rem;
+}
+
+.nosotros-ficha-foto {
+    width: 9rem;
+    height: 9rem;
+    margin-bottom: 1rem;
+    border: 3px solid var(--cafe);
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center 25%;
+}
+
+.nosotros .nosotros-ficha h3 {
+    font-size: 1.625rem;
+}
+
+.nosotros .nosotros-ficha p {
+    font-size: 1.125rem;
+    line-height: 1.5;
+}
+
+.nosotros .nosotros-ficha .nosotros-ficha-rol {
+    margin: .25rem 0 .75rem;
+    color: var(--nosotros-rojo);
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+/* ---------- Coudex y Generation ---------- */
+.nosotros-aliados {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem 8.03%;
+    padding: 4.0625rem 0 8.5625rem;
+}
+
+.nosotros-aliados img {
+    height: auto;
+}
+
+.nosotros-logo-coudex {
+    width: min(33.4375rem, 100%);
+}
+
+.nosotros-logo-generation {
+    width: min(31rem, 100%);
 }
 
 /* ---------- Página de Inicio (Home) ---------- */

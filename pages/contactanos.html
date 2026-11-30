@@ -1,112 +1,80 @@
-<!-- ============ TÍTULO ============ -->
-<section class="container-xxl text-center py-5">
-    <h1 class="display-6 mb-3">Estamos aquí para escucharte</h1>
-    <p class="small mx-auto" style="max-width:640px">¿Tienes dudas sobre un pedido, sugerencias o eres un autor independiente interesado en publicar en nuestra plataforma? Escríbenos y con gusto te atenderemos.</p>
-</section>
+<div class="contactanos">
 
-<!-- ============ FORMULARIO + CANALES ============ -->
-<section class="bg-beige py-5">
-    <div class="container-xxl">
-        <div class="row g-4">
+<div class="contactanos-principal">
 
-            <!-- Formulario -->
-            <div class="col-lg-7">
-                <div class="borde-cafe bg-crema p-4 h-100">
-                    <div class="d-flex align-items-center gap-3 border-bottom pb-3 mb-4">
-                        <div class="circulo circulo-cafe icono-sm"><i class="bi bi-envelope"></i></div>
-                        <div>
-                            <h4 class="mb-0 fs-5">Envíanos un mensaje</h4>
-                            <small>Respondemos a la mayor brevedad posible</small>
-                        </div>
-                    </div>
-
-                    <div id="aviso" class="alert alert-success d-none" role="alert">
-                        ¡Gracias! Recibimos tu mensaje y te responderemos pronto.
-                    </div>
-
-                    <form id="form-contacto" action="https://formspree.io/f/xjyyypgb" method="POST">
-                        <div class="mb-3">
-                            <label for="nombre" class="form-label etiqueta">Nombre completo <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="nombre" name="nombre" placeholder="Ej. Gabriel García Márquez" required>
-                            <div class="invalid-feedback">Escribe tu nombre.</div>
-                        </div>
-                        <div class="mb-3">
-                            <label for="correo" class="form-label etiqueta">Correo electrónico <span class="text-danger">*</span></label>
-                            <input type="email" class="form-control" id="correo" name="email" placeholder="tucorreo@correo.com" required>
-                            <div class="invalid-feedback">Escribe un correo válido.</div>
-                        </div>
-                        <div class="mb-3">
-                            <label for="asunto" class="form-label etiqueta">Asunto <span class="text-danger">*</span></label>
-                            <select class="form-select" id="asunto" name="asunto" required>
-                                <option value="" selected disabled>Selecciona una opción...</option>
-                                <option>Pedido o envío</option>
-                                <option>Sugerencia</option>
-                                <option>Quiero publicar mi libro</option>
-                                <option>Otro</option>
-                            </select>
-                            <div class="invalid-feedback">Elige un asunto.</div>
-                        </div>
-                        <div class="mb-4">
-                            <label for="mensaje" class="form-label etiqueta">Mensaje <span class="text-danger">*</span></label>
-                            <textarea class="form-control" id="mensaje" name="message" rows="4" placeholder="Escribe aquí tu comentario detalladamente..." required></textarea>
-                            <div class="invalid-feedback">Escribe tu mensaje.</div>
-                        </div>
-                        <button type="submit" class="btn btn-cafe px-4 text-uppercase small">
-                            Enviar mensaje <i class="bi bi-send ms-1"></i>
-                        </button>
-                    </form>
-                </div>
-            </div>
-
-            <!-- Columna derecha -->
-            <div class="col-lg-5 d-flex flex-column gap-4">
-
-                <div class="borde-cafe bg-crema p-4">
-                    <h5 class="mb-3"><i class="bi bi-headset me-2"></i>Canales directos</h5>
-                    <div class="canal"><i class="bi bi-envelope-at"></i>
-                        <div><small class="etiqueta d-block">Correo electrónico</small><small>contacto@ratondebiblioteca.co</small></div>
-                    </div>
-                    <div class="canal"><i class="bi bi-whatsapp"></i>
-                        <div><small class="etiqueta d-block">WhatsApp / Línea de atención</small><small>+57 (300) 123-4567</small></div>
-                    </div>
-                    <div class="canal mb-0"><i class="bi bi-clock"></i>
-                        <div><small class="etiqueta d-block">Horario de respuesta</small><small>Lunes a Viernes 8:00 AM - 6:00 PM</small></div>
-                    </div>
-                </div>
-
-                <div class="borde-cafe bg-crema p-4">
-                    <h5>Redes sociales</h5>
-                    <p class="small">Síguenos para enterarte de novedades literarias, eventos y lanzamientos de autores colombianos.</p>
-                    <div class="row g-2">
-                        <div class="col-6"><a href="#" class="red"><i class="bi bi-instagram"></i> Instagram</a></div>
-                        <div class="col-6"><a href="#" class="red"><i class="bi bi-facebook"></i> Facebook</a></div>
-                        <div class="col-6"><a href="#" class="red"><i class="bi bi-twitter-x"></i> X</a></div>
-                        <div class="col-6"><a href="#" class="red"><i class="bi bi-youtube"></i> YouTube</a></div>
-                    </div>
-                </div>
-
-                <div class="bg-cafe text-crema rounded-4 p-4">
-                    <span class="badge insignia mb-2">COMUNIDAD LITERARIA</span>
-                    <h5>¿Eres autor independiente?</h5>
-                    <p class="small">Queremos promocionar tu talento. Únete a nuestra vitrina de literatura colombiana y llega a miles de lectores.</p>
-                    <a href="#" class="btn btn-crema btn-sm">Publicar mi libro <i class="bi bi-arrow-right ms-1"></i></a>
-                </div>
-            </div>
-        </div>
+    <!-- ============ TÍTULO ============ -->
+    <div class="contactanos-texto">
+        <nav class="contactanos-migas" aria-label="Ruta de navegación">
+            <a href="index.html" data-page="inicio">Inicio</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Contactanos</span>
+        </nav>
+        <h1>Parchese... y&nbsp;echemos <span>rulo.</span></h1>
+        <p>¿Tiene dudas con un pedido, nos quiere echar una <br class="contactanos-salto">felicitación, es autor independiente buscando <br class="contactanos-salto">publicar, o simplemente quiere hablar de libros? <br class="contactanos-salto">Échemos un rulo, escríbanos y de una le <br class="contactanos-salto">atendemos.</p>
     </div>
-</section>
 
-<!-- ============ AVISO FAQ ============ -->
-<section class="container-xxl py-5">
-    <div class="borde-cafe bg-crema p-3 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
-        <div class="d-flex align-items-center gap-3">
-            <div class="circulo circulo-cafe icono-sm"><i class="bi bi-question-lg"></i></div>
+    <!-- ============ ILUSTRACIÓN ============ -->
+    <img class="contactanos-parcero" src="img/contactanos/parcero.webp" width="570" height="976"
+        alt="Ilustración de un joven de pelo largo y gafas que ofrece una botella">
+
+    <!-- ============ FORMULARIO ============ -->
+    <section class="contactanos-formulario" aria-labelledby="contactanos-form-titulo">
+        <div class="contactanos-encabezado">
+            <span class="contactanos-sobre"><img src="img/contactanos/sobre.webp" alt=""></span>
             <div>
-                <strong class="d-block">¿Tienes dudas sobre los envíos o medios de pago?</strong>
-                <small>Revisa nuestra sección de preguntas frecuentes para obtener respuestas inmediatas.</small>
+                <h2 id="contactanos-form-titulo">Mándenos un mensaje</h2>
+                <p>Le contestamos volando, sin tanto rodeo</p>
             </div>
         </div>
-        <a href="index.html#faq" class="btn btn-cafe btn-sm text-uppercase text-nowrap">Ver preguntas frecuentes</a>
+
+        <form id="form-contacto" action="https://formspree.io/f/xjyyypgb" method="POST">
+            <div class="contactanos-campo contactanos-campo-nombre">
+                <label for="nombre">Nombre completo <span aria-hidden="true">*</span></label>
+                <input type="text" class="form-control" id="nombre" name="nombre" placeholder="Ej. Gabriel García Márquez" autocomplete="name" required>
+                <div class="invalid-feedback">Escriba su nombre.</div>
+            </div>
+            <div class="contactanos-campo contactanos-campo-correo">
+                <label for="correo">Correo electrónico <span aria-hidden="true">*</span></label>
+                <input type="email" class="form-control" id="correo" name="email" placeholder="ejemplo@correo.com" autocomplete="email" required>
+                <div class="invalid-feedback">Escriba un correo válido.</div>
+            </div>
+            <div class="contactanos-campo contactanos-campo-asunto">
+                <label for="asunto">Asunto <span aria-hidden="true">*</span></label>
+                <select class="form-select" id="asunto" name="asunto" required>
+                    <option value="" selected disabled>Seleccione una opción...</option>
+                    <option>Pedido o envío</option>
+                    <option>Sugerencia</option>
+                    <option>Quiero publicar mi libro</option>
+                    <option>Otro</option>
+                </select>
+                <div class="invalid-feedback">Elija un asunto.</div>
+            </div>
+            <div class="contactanos-campo contactanos-campo-mensaje">
+                <label for="mensaje">Mensaje <span aria-hidden="true">*</span></label>
+                <textarea class="form-control" id="mensaje" name="message" rows="1" placeholder="Eche acá el cuento completo..." required></textarea>
+                <div class="invalid-feedback">Escriba su mensaje.</div>
+            </div>
+            <button type="submit" class="contactanos-boton contactanos-enviar">
+                Enviar razón <img src="img/contactanos/enviar.webp" width="24" height="24" alt="">
+            </button>
+        </form>
+
+        <div id="aviso" class="alert alert-success d-none" role="alert">
+            ¡Gracias! Recibimos tu mensaje y te responderemos pronto.
+        </div>
+    </section>
+</div>
+
+<!-- ============ AVISO PREGUNTAS FRECUENTES ============ -->
+<section class="contactanos-preguntas" aria-labelledby="contactanos-preguntas-titulo">
+    <span class="contactanos-signo" aria-hidden="true">
+        <svg viewBox="111.4 1528.2 14.6 26"><path d="M116.513 1546.84V1546.69C116.529 1545.11 116.695 1543.85 117.01 1542.91C117.325 1541.98 117.772 1541.22 118.352 1540.64C118.932 1540.06 119.628 1539.52 120.44 1539.04C120.929 1538.74 121.368 1538.39 121.758 1537.98C122.147 1537.56 122.454 1537.09 122.678 1536.55C122.91 1536.01 123.026 1535.41 123.026 1534.76C123.026 1533.95 122.835 1533.24 122.454 1532.65C122.073 1532.05 121.563 1531.59 120.925 1531.27C120.287 1530.94 119.579 1530.78 118.8 1530.78C118.12 1530.78 117.466 1530.92 116.836 1531.21C116.206 1531.49 115.68 1531.93 115.257 1532.54C114.835 1533.14 114.59 1533.93 114.524 1534.91H111.392C111.458 1533.5 111.823 1532.29 112.486 1531.29C113.157 1530.29 114.039 1529.52 115.133 1528.99C116.235 1528.46 117.457 1528.2 118.8 1528.2C120.258 1528.2 121.526 1528.49 122.603 1529.07C123.688 1529.65 124.525 1530.44 125.114 1531.45C125.71 1532.46 126.009 1533.62 126.009 1534.91C126.009 1535.82 125.868 1536.65 125.586 1537.38C125.312 1538.12 124.915 1538.78 124.393 1539.36C123.879 1539.94 123.258 1540.45 122.528 1540.9C121.799 1541.36 121.215 1541.84 120.776 1542.34C120.337 1542.84 120.018 1543.43 119.819 1544.12C119.62 1544.81 119.512 1545.66 119.496 1546.69V1546.84H116.513ZM118.104 1554.2C117.491 1554.2 116.964 1553.98 116.525 1553.54C116.086 1553.1 115.866 1552.57 115.866 1551.96C115.866 1551.35 116.086 1550.82 116.525 1550.38C116.964 1549.94 117.491 1549.72 118.104 1549.72C118.717 1549.72 119.243 1549.94 119.682 1550.38C120.121 1550.82 120.341 1551.35 120.341 1551.96C120.341 1552.37 120.237 1552.74 120.03 1553.08C119.831 1553.42 119.562 1553.69 119.222 1553.9C118.891 1554.1 118.518 1554.2 118.104 1554.2Z"/></svg>
+    </span>
+    <div class="contactanos-preguntas-texto">
+        <h2 id="contactanos-preguntas-titulo">¿Le quedó sonando algo de envíos o cómo <br class="contactanos-salto">pagar?</h2>
+        <p>Échele un ojo a las preguntas frecuentes y salga de la duda de <br class="contactanos-salto">una, sin tanto enredo.</p>
     </div>
+    <a class="contactanos-boton contactanos-ver" href="index.html" data-page="nosotros" data-scroll-target="nosotros-faq">Ver Preguntas Frecuentes</a>
 </section>
 
+</div>

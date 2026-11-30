@@ -778,3 +778,473 @@ body:has(#main .inicio-hero) #main {
     .detalle-compra-recomendados-grid { grid-template-columns: minmax(0, 1fr); }
     .detalle-compra-recomendados-grid .catalogo-producto-card { max-width: 360px; width: 100%; margin: 0 auto; }
 }
+
+
+/* ==========================================================================
+   PÁGINA ¿QUIÉNES SOMOS? (NOSOTROS)
+   ========================================================================== */
+
+/* Los saltos de línea del diseño solo aplican en escritorio */
+@media (max-width: 1199.98px) {
+    .nosotros-salto {
+        display: none;
+    }
+
+    .nosotros .nosotros-intro,
+    .nosotros .nosotros-tarjeta p {
+        font-size: 1.125rem;
+    }
+
+    .nosotros .nosotros-paso p,
+    .nosotros .nosotros-beneficio p {
+        font-size: 1.125rem;
+        line-height: 1.5rem;
+    }
+
+    .nosotros-beneficios {
+        margin-inline: 0;
+        column-gap: 8%;
+    }
+
+    .nosotros-beneficios::before {
+        left: calc(50% - 1.5px);
+    }
+
+    .nosotros .nosotros-beneficio p {
+        margin-inline: 1.25rem .75rem;
+    }
+
+    .nosotros-beneficio-numero {
+        font-size: 2.25rem;
+    }
+
+    .nosotros-ofrecemos-encabezado {
+        padding-left: 0;
+    }
+
+    .nosotros-ofrecemos-encabezado p {
+        margin-right: 0 !important;
+    }
+
+    .nosotros-faq-item {
+        padding-inline: 2rem;
+    }
+
+    .nosotros-dudas-texto {
+        padding-left: 1rem;
+    }
+
+    .nosotros-dudas-boton {
+        margin-left: 0;
+    }
+
+    .nosotros-dudas-linea {
+        text-align-last: auto;
+        display: inline;
+    }
+
+    .nosotros-equipo-encabezado {
+        padding-left: 0;
+    }
+
+    .nosotros .nosotros-equipo-encabezado p {
+        margin-left: 0;
+        text-align: right;
+        white-space: normal;
+    }
+}
+
+/* El globo baja debajo de las fotos cuando ya no cabe a un lado */
+@media (max-width: 1339.98px) {
+    .nosotros-nota {
+        position: relative;
+        top: auto;
+        left: auto;
+        margin: -1rem 0 0 auto;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .nosotros-hero {
+        min-height: 0;
+        /* deja libre la cinta del logo que cuelga del navbar */
+        padding-top: 4rem;
+    }
+
+    .nosotros-hero-texto {
+        width: 100%;
+    }
+
+    .nosotros-mapa {
+        position: static;
+        display: block;
+        width: min(28rem, 100%);
+        margin: 2.5rem auto 0;
+    }
+
+    .nosotros-suenos {
+        margin-top: 4rem;
+    }
+
+    .nosotros-tarjetas,
+    .nosotros-beneficios {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .nosotros-tarjetas {
+        margin-top: 2.5rem;
+    }
+
+    .nosotros-tarjeta {
+        min-height: 0;
+    }
+
+    .nosotros-pasos {
+        margin-top: 5rem;
+    }
+
+    .nosotros-ofrecemos {
+        margin-top: 5rem;
+        padding: 4rem 0;
+    }
+
+    .nosotros-beneficios {
+        margin-top: 1rem;
+        row-gap: 0;
+    }
+
+    .nosotros-beneficios::before {
+        display: none;
+    }
+
+    .nosotros .nosotros-beneficios .nosotros-beneficio {
+        min-height: 0;
+    }
+
+    .nosotros-beneficio-icono {
+        margin-top: 1.5rem;
+    }
+
+    .nosotros .nosotros-beneficio p {
+        margin-top: 1.5rem;
+    }
+
+    .nosotros-beneficio-numero {
+        margin-top: 2.75rem;
+    }
+
+    .nosotros .nosotros-faq h2 {
+        padding-top: 4rem;
+        line-height: 1.3;
+    }
+
+    .nosotros .nosotros-faq-item h3 {
+        line-height: 1.35;
+    }
+
+    .nosotros-faq-grid {
+        margin-top: 3rem;
+        grid-auto-rows: auto;
+    }
+
+    .nosotros-faq-item {
+        padding-block: 3.5rem;
+    }
+
+    .nosotros .nosotros-faq-item p {
+        margin: 1.5rem 0 0;
+    }
+
+    .nosotros-dudas {
+        flex-direction: column;
+        align-items: center;
+        padding-top: 4rem;
+        text-align: center;
+    }
+
+    .nosotros-dudas-texto {
+        width: 100%;
+        padding: 0;
+    }
+
+    .nosotros .nosotros-dudas h2 {
+        width: 100%;
+        line-height: 1.3;
+    }
+
+    .nosotros-dudas-boton {
+        margin-top: 2rem;
+    }
+
+    .nosotros .nosotros-billete {
+        flex-basis: auto;
+        width: 16.1875rem;
+        margin: 0;
+    }
+
+    .nosotros-equipo {
+        padding-top: 4rem;
+    }
+
+    .nosotros-equipo-encabezado {
+        width: 100%;
+        text-align: center;
+    }
+
+    .nosotros .nosotros-equipo-encabezado p {
+        text-align: center;
+    }
+
+    .nosotros-collage {
+        margin-top: 2rem;
+    }
+
+    .nosotros-aliados {
+        padding-block: 3rem 4rem;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .nosotros .nosotros-lema {
+        margin-left: 0;
+        line-height: 1.4;
+    }
+
+    .nosotros .nosotros-suenos h2,
+    .nosotros .nosotros-equipo h2 {
+        line-height: 1.3;
+    }
+
+    .nosotros-acciones {
+        justify-content: center;
+        margin: 2rem 0 0;
+    }
+
+    .nosotros .nosotros-suenos h2 {
+        margin-left: 0;
+    }
+
+    .nosotros-tarjeta {
+        padding: 1.5rem;
+    }
+
+    .nosotros-pasos ol {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 2.5rem;
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .nosotros-paso:not(:last-child)::after {
+        display: none;
+    }
+
+    .nosotros .nosotros-paso h3 {
+        margin: 1rem 0 0;
+    }
+
+    .nosotros .nosotros-paso p {
+        margin-top: .5rem;
+        max-width: 22rem;
+        text-align: center;
+    }
+
+    .nosotros-beneficio {
+        grid-template-columns: 4.5rem minmax(0, 1fr);
+    }
+
+    .nosotros-beneficio-icono {
+        width: 4.5rem;
+        height: 4.5rem;
+    }
+
+    .nosotros-beneficio-icono img {
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+
+    .nosotros .nosotros-beneficio p {
+        margin-right: 0;
+    }
+
+    .nosotros-beneficio-numero {
+        display: none;
+    }
+
+    .nosotros-faq-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* En una sola columna se intercalan fondos claros y oscuros */
+    .nosotros-faq-pagos {
+        order: 1;
+    }
+
+    .nosotros-faq-envios {
+        order: 2;
+    }
+
+    .nosotros-faq-item::before,
+    .nosotros-faq-item::after {
+        display: none;
+    }
+
+    .nosotros-nota {
+        width: min(15.5rem, 100% - 2.5rem);
+        height: 8.5rem;
+        margin: 1rem 0 0 auto;
+    }
+
+    .nosotros .nosotros-nota p {
+        padding: 1rem 0 0 2.75rem;
+        font-size: 1.0625rem;
+        line-height: 1.5rem;
+    }
+
+    .nosotros-nota img {
+        top: 5rem;
+        left: -2.25rem;
+        width: 4.5rem;
+        height: 4.5rem;
+    }
+}
+
+/* ==========================================================================
+   PÁGINA CONTÁCTANOS
+   ========================================================================== */
+@media (max-width: 1199.98px) {
+    .contactanos .contactanos-texto h1 {
+        font-size: clamp(2rem, calc(6.9vw - 2.1rem), 3.25rem);
+        line-height: 1.3;
+    }
+
+    .contactanos-salto {
+        display: none;
+    }
+
+    .contactanos .contactanos-texto p {
+        max-width: 34rem;
+    }
+
+    .contactanos-preguntas-texto {
+        margin-left: 1.5rem;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .contactanos {
+        padding-bottom: 4rem;
+    }
+
+    .contactanos-principal {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+        grid-template-areas:
+            "texto"
+            "formulario"
+            "parcero";
+        min-height: 0;
+    }
+
+    /* deja libre la cinta del logo que cuelga del navbar */
+    .contactanos-texto {
+        padding-top: 4rem;
+    }
+
+    .contactanos-migas,
+    .contactanos .contactanos-texto h1,
+    .contactanos .contactanos-texto p {
+        margin-left: 0;
+    }
+
+    .contactanos .contactanos-texto h1 {
+        font-size: clamp(2rem, 7vw, 3.25rem);
+    }
+
+    .contactanos .contactanos-texto p {
+        margin-top: 1.5rem;
+        font-size: 1.1875rem;
+        line-height: 1.6;
+    }
+
+    .contactanos-formulario {
+        justify-self: center;
+        width: min(25rem, 100%);
+        margin-right: 0;
+        padding-top: 3.5rem;
+    }
+
+    .contactanos .contactanos-campo-nombre,
+    .contactanos-campo-correo,
+    .contactanos-campo-asunto,
+    .contactanos-campo-mensaje {
+        margin-top: 2rem;
+    }
+
+    .contactanos .contactanos-campo .form-control,
+    .contactanos .contactanos-campo .form-select {
+        font-size: 1rem; /* evita el zoom automático en celulares */
+    }
+
+    .contactanos .contactanos-campo .form-select {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .contactanos-campo-mensaje label {
+        padding-left: 0;
+    }
+
+    .contactanos-enviar {
+        display: flex;
+        margin: 2.5rem auto 0;
+    }
+
+    .contactanos-parcero {
+        justify-self: center;
+        width: min(20rem, 80%);
+        margin: 3rem 0;
+    }
+
+    .contactanos-preguntas {
+        flex-direction: column;
+        gap: 1.5rem;
+        padding: 2rem 1.25rem;
+        text-align: center;
+    }
+
+    .contactanos-preguntas-texto {
+        margin: 0;
+        padding-top: 0;
+    }
+
+    .contactanos .contactanos-preguntas h2 {
+        font-size: 1.375rem;
+        line-height: 1.35;
+    }
+
+    .contactanos .contactanos-preguntas p {
+        margin-top: .75rem;
+        font-size: 1.125rem;
+        line-height: 1.5;
+    }
+
+    .contactanos-ver {
+        max-width: 100%;
+        margin-top: 0;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .contactanos-encabezado {
+        gap: 1rem;
+        height: auto;
+        padding-bottom: 1.25rem;
+    }
+
+    .contactanos .contactanos-encabezado h2 {
+        font-size: 1.5rem;
+        line-height: 1.3;
+        white-space: normal;
+    }
+}
