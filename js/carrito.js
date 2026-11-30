@@ -30,17 +30,19 @@ import { guardarPedido } from './pedidosStorage.js';
         // Actualizar productos del Offcanvas
         renderizarCarrito();
         // Actualizar contador del carrito (si existe)
-        const contador = document.querySelector('#contador-carrito');
-        if (contador) {
+        const contadores = document.querySelectorAll('.contador-carrito');
+        if (contadores.length) {
             const cantidadTotal = carrito.reduce(
                 (total, producto) => total + producto.cantidad,
                 0
             );
-            contador.textContent = cantidadTotal;
-            contador.classList.toggle(
-                'd-none',
-                cantidadTotal === 0
-            );
+            contadores.forEach((contador) => {
+                contador.textContent = cantidadTotal;
+                contador.classList.toggle(
+                    'd-none',
+                    cantidadTotal === 0
+                );
+            });
         }
     }
 
@@ -272,15 +274,17 @@ import { guardarPedido } from './pedidosStorage.js';
             manejadorBotonesCarritoConectado = true;
         }
         const botonVaciar = document.getElementById("btn-vaciar");
-        botonVaciar.addEventListener("click", () => {
+        botonVaciar?.addEventListener("click", () => {
             if (carrito.length === 0) return;
-            
-            const confirmado = confirm("¿Estás seguro de eliminar tu lista de deseos?");
-            
-            if (confirmado) {
-                vaciarCarrito();
-    }
-});
+            const modal = document.getElementById('modal-vaciar-carrito');
+            if (modal) bootstrap.Modal.getOrCreateInstance(modal).show();
+        });
+        const confirmarVaciado = document.getElementById('modal-vaciar-carrito-confirmar');
+        confirmarVaciado?.addEventListener('click', () => {
+            vaciarCarrito();
+            const modal = document.getElementById('modal-vaciar-carrito');
+            if (modal) bootstrap.Modal.getOrCreateInstance(modal).hide();
+        });
         renderizarCarrito();
     }
 

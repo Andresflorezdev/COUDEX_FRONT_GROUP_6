@@ -112,6 +112,15 @@ h6,
     z-index: 1055;
 }
 
+/* Los modales compartidos deben quedar por encima del carrito abierto. */
+.modal-backdrop {
+    z-index: 1065;
+}
+
+.modal-auth {
+    z-index: 1070;
+}
+
 #tituloCarrito i {
     margin-right: 8px;
     padding: 8px;
@@ -1752,6 +1761,22 @@ h6,
     background: #FBF7F6;
 }
 
+.catalogo-parche {
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.catalogo-parche:hover,
+.catalogo-parche:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(33, 16, 3, 0.3);
+}
+
+.catalogo-parche.activo {
+    border-color: #F9B550;
+    box-shadow: 0 0 0 3px rgba(249, 181, 80, 0.55);
+}
+
 .catalogo-parche::after {
     position: absolute;
     right: 0;
@@ -1942,7 +1967,10 @@ h6,
     left: 0;
     height: 4px;
     border-radius: 4px;
-    background: var(--crema);
+    background: linear-gradient(to right,
+        rgba(251, 247, 246, 0.35) 0 var(--rango-inicio, 0%),
+        var(--crema) var(--rango-inicio, 0%) var(--rango-fin, 100%),
+        rgba(251, 247, 246, 0.35) var(--rango-fin, 100%) 100%);
 }
 
 .catalogo-rango-precio input[type="range"] {
