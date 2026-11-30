@@ -30,17 +30,19 @@ import { guardarPedido } from './pedidosStorage.js';
         // Actualizar productos del Offcanvas
         renderizarCarrito();
         // Actualizar contador del carrito (si existe)
-        const contador = document.querySelector('#contador-carrito');
-        if (contador) {
+        const contadores = document.querySelectorAll('.contador-carrito');
+        if (contadores.length) {
             const cantidadTotal = carrito.reduce(
                 (total, producto) => total + producto.cantidad,
                 0
             );
-            contador.textContent = cantidadTotal;
-            contador.classList.toggle(
-                'd-none',
-                cantidadTotal === 0
-            );
+            contadores.forEach((contador) => {
+                contador.textContent = cantidadTotal;
+                contador.classList.toggle(
+                    'd-none',
+                    cantidadTotal === 0
+                );
+            });
         }
     }
 
