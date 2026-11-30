@@ -314,6 +314,53 @@ function inicializarCatalogo() {
         categoriaSelect.value = categoriaInicial;
     }
 
+    const parches = [...document.querySelectorAll('.catalogo-parche[data-categoria]')];
+    const nombresCategorias = {};
+    [...categoriaSelect.options].forEach((opcion) => {
+        if (opcion.value) nombresCategorias[opcion.value] = opcion.textContent.trim();
+    });
+
+    // muestra cuantos libros hay en cada categoria segun lo que existe en el catalogo
+    function actualizarConteoCategorias() {
+        [...categoriaSelect.options].forEach((opcion) => {
+            if (!opcion.value) return;
+            const total = tarjetas.filter((tarjeta) => tarjeta.dataset.categorias.split(/\s+/).includes(opcion.value)).length;
+            opcion.textContent = `${nombresCategorias[opcion.value]} (${total})`;
+        });
+    }
+
+    // resalta el parche que coincide con la categoria elegida
+    function marcarParche() {
+        parches.forEach((parche) => {
+            const activo = parche.dataset.categoria === categoriaSelect.value;
+            parche.classList.toggle('activo', activo);
+            parche.setAttribute('aria-pressed', String(activo));
+        });
+    }
+
+    // al pulsar un parche se filtra por su categoria; pulsarlo de nuevo la quita
+    function elegirParche(parche) {
+        const categoria = parche.dataset.categoria;
+        categoriaSelect.value = categoriaSelect.value === categoria ? '' : categoria;
+        aplicarFiltros();
+        const buscador = document.querySelector('#catalogo-busqueda-wrap');
+        if (buscador) {
+            const posicion = buscador.getBoundingClientRect().top + window.scrollY - 120;
+            window.scrollTo({ top: posicion, behavior: 'smooth' });
+        }
+    }
+
+    parches.forEach((parche) => {
+        parche.tabIndex = 0;
+        parche.setAttribute('role', 'button');
+        parche.addEventListener('click', () => elegirParche(parche));
+        parche.addEventListener('keydown', (evento) => {
+            if (evento.key !== 'Enter' && evento.key !== ' ') return;
+            evento.preventDefault();
+            elegirParche(parche);
+        });
+    });
+
     // ajusta el rango para incluir todos los libros, también los agregados desde admin
     function ajustarRangoPrecios() {
         const precios = tarjetas
@@ -331,9 +378,10 @@ function inicializarCatalogo() {
         minimo.value = String(limiteMinimo);
         maximo.value = String(limiteMaximo);
         actualizarTextoPrecio();
+        actualizarConteoCategorias();
     }
 
-    // filtra libros por titulo, autor y precio
+    // filtra libros por titulo, autor, editorial, categoria y precio
     function obtenerFiltradas() {
         const consulta = normalizarTexto(buscar.value);
         const categoriaSeleccionada = categoriaSelect.value;
@@ -341,7 +389,7 @@ function inicializarCatalogo() {
         const precioMaximo = Number(maximo.value);
 
         return tarjetas.filter((tarjeta) => {
-            const texto = normalizarTexto(`${tarjeta.dataset.nombre} ${tarjeta.dataset.autor}`);
+            const texto = normalizarTexto(`${tarjeta.dataset.nombre} ${tarjeta.dataset.autor} ${tarjeta.dataset.editorial ?? ''}`);
             const categoriasLibro = tarjeta.dataset.categorias.split(/\s+/).filter(Boolean);
             const precio = Number(tarjeta.dataset.precio);
             return (!consulta || texto.includes(consulta))
@@ -352,6 +400,10 @@ function inicializarCatalogo() {
 
     // actualiza los valores visibles del rango de precio
     function actualizarTextoPrecio() {
+        const pista = document.querySelector('.catalogo-rango-pista');
+        const limite = Number(maximo.max) - Number(minimo.min) || 1;
+        pista?.style.setProperty('--rango-inicio', `${((Number(minimo.value) - Number(minimo.min)) / limite) * 100}%`);
+        pista?.style.setProperty('--rango-fin', `${((Number(maximo.value) - Number(minimo.min)) / limite) * 100}%`);
         minimoTexto.textContent = `$${Number(minimo.value).toLocaleString('es-CO')}`;
         maximoTexto.textContent = `$${Number(maximo.value).toLocaleString('es-CO')}`;
     }
@@ -389,10 +441,15 @@ function inicializarCatalogo() {
         if (filtradas.length === 0) {
             const mensaje = document.createElement('p');
             mensaje.className = 'catalogo-sin-resultados';
-            mensaje.textContent = 'No se encontraron libros con esos filtros.';
+            const categoriaVacia = categoriaSelect.value
+                && !tarjetas.some((tarjeta) => tarjeta.dataset.categorias.split(/\s+/).includes(categoriaSelect.value));
+            mensaje.textContent = categoriaVacia
+                ? `Aún no tenemos libros en «${nombresCategorias[categoriaSelect.value]}». ¡Pronto llegarán nuevos títulos a este parche!`
+                : 'No se encontraron libros con esos filtros.';
             grid.appendChild(mensaje);
         }
         dibujarPaginacion(totalPaginas);
+        marcarParche();
     }
 
     // vuelve a la primera pagina despues de cambiar un filtro
