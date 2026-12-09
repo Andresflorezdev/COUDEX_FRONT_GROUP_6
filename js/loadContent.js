@@ -26,6 +26,8 @@ export async function loadFragment(url, selector) {
  */
 export async function loadPage(page) {
   await loadFragment(`pages/${page}.html`, '#main');
+  // cada sección nueva se muestra desde su inicio y no donde quedó la anterior
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   setActiveNav(page);
 }
 

@@ -7,13 +7,6 @@
    1. PANTALLAS GRANDES Y ESCRITORIO
    ========================================================================== */
 
-/* Ajuste del logo en escritorio */
-@media (min-width: 768px) {
-    .raton-logo {
-        transform: translate(-6px, 0px);
-    }
-}
-
 /* Banner de inicio: cubre la altura visible sin franjas cortadas */
 @media (min-width: 992px) {
     .banner-biblioteca {
@@ -118,6 +111,21 @@ body:has(#main .inicio-hero) #main {
         padding-top: 75px;
     }
 }
+/* cabecera de escritorio de 104px: el contenido empieza justo debajo */
+@media (min-width: 1200px) {
+    #main {
+        padding-top: 112px;
+    }
+
+    body:has(#main .inicio-hero) #main {
+        padding-top: 104px;
+    }
+
+    .banner-biblioteca {
+        height: calc(100vh - 104px);
+    }
+}
+
 /* ==========================================================================
    2. LAPTOPS Y PANTALLAS INTERMEDIAS (≤ 1199px)
    ========================================================================== */
@@ -389,21 +397,39 @@ body:has(#main .inicio-hero) #main {
    ========================================================================== */
 
 @media (max-width: 1199.98px) {
-    /* activa el menu compacto solo en pantallas menores al escritorio */
-    header .navbar .navbar-toggler {
-        display: block !important;
-    }
-
-    header .navbar .cart-header {
-        display: flex !important;
-    }
-
     header {
         z-index: 1030;
     }
 
-    .navbar {
+    .sitio-nav {
         position: relative;
+        height: auto;
+        min-height: 4.75rem;
+        padding: .5rem 1rem .5rem .75rem;
+        flex-wrap: wrap;
+    }
+
+    /* la cinta y el logo del diseño, a escala para pantallas pequeñas */
+    .sitio-marca {
+        min-height: 3.75rem;
+        padding-left: 5.75rem;
+    }
+
+    .cinta {
+        left: .75rem;
+        width: 4.625rem;
+        height: 7.375rem;
+    }
+
+    .raton-logo {
+        top: .75rem;
+        left: 1rem;
+        width: 4.1875rem;
+        height: 3.5625rem;
+    }
+
+    .sitio-marca-texto {
+        font-size: 1.05rem;
     }
 
     .cart-header {
@@ -420,54 +446,69 @@ body:has(#main .inicio-hero) #main {
         text-decoration: none;
     }
 
-    .navbar-collapse {
+    .sitio-nav .navbar-collapse {
         position: absolute;
         top: 100%;
         left: 0;
         width: 100%;
         padding: .8rem .9rem 1rem;
-        background: #000;
+        border-top: 1px solid rgba(245, 239, 230, .18);
+        background: #5B371B;
+        box-shadow: 0 .75rem 1rem rgba(0, 0, 0, .25);
         z-index: 1030;
     }
 
-    .navbar-nav {
-        gap: .55rem;
+    .sitio-enlaces {
+        flex-direction: column;
+        align-items: stretch;
+        gap: .5rem;
+        margin: 0;
     }
 
-    .navbar-nav .nav-link,
-    .navbar-nav .btn {
+    .sitio-nav .sitio-enlaces .nav-link {
         display: block;
-        width: 100%;
         padding: .7rem 1rem;
-        border-radius: 2rem;
-        text-align: center;
+        border-radius: .5rem;
+        background: rgba(255, 255, 255, .07);
+        text-decoration: none;
     }
 
-    .navbar-nav .nav-link {
-        background: #050505;
-        color: var(--crema);
+    .sitio-enlaces .nav-link:hover,
+    .sitio-enlaces .nav-link.active {
+        background: rgba(255, 255, 255, .14);
     }
 
-    .navbar-nav .nav-link:hover,
-    .navbar-nav .nav-link.active {
-        background: #171717;
-        color: #fff;
+    .sitio-acciones {
+        flex-direction: column;
+        align-items: stretch;
+        gap: .5rem;
+        margin-top: .75rem;
     }
 
-    .navbar-nav .nav-item:has(.bi-cart3) {
+    /* en el menú desplegable el carrito ya está arriba, junto al botón del menú */
+    .sitio-acciones .sitio-carrito {
         display: none;
     }
 
-    .navbar-nav .btn-cafe,
-    .navbar-nav .btn-crema {
-        margin-top: .1rem;
+    .sitio-boton-sesion {
+        width: 100%;
     }
 
+    #nav-cuenta {
+        margin-right: 0;
+    }
+
+    .sitio-boton-cuenta {
+        width: 100%;
+        max-width: none;
+    }
+
+    #nav-cuenta .dropdown-menu {
+        width: 100%;
+    }
 }
 
 @media (min-width: 1200px) and (max-width: 1440px) {
-    header .navbar.container-xxl,
-    .sitio-footer > .container-xxl,
     .catalogo-contenido,
     .catalogo-mas-pedidos-contenedor,
     .catalogo-unirse-contenedor {
@@ -577,11 +618,48 @@ body:has(#main .inicio-hero) #main {
     }
 }
 
+/* Pie de página compacto */
+@media (max-width: 991.98px) {
+    .footer-cuadricula {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.25rem 1.5rem;
+    }
+
+    .footer-marca {
+        grid-column: 1 / -1;
+        padding-left: 0;
+    }
+
+    .sitio-footer .footer-copy {
+        margin-left: 0;
+    }
+}
+
 @media (max-width: 767.98px) {
-    .sitio-footer .footer-correo {
-        display: block;
-        font-size: 0.78rem;
-        line-height: 1.4;
+    .footer-cuadricula {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .footer-cuadricula > .footer-columna:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .sitio-footer .footer-contacto {
+        max-width: none;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .sitio-footer {
+        padding-top: 1.5rem;
+    }
+
+    .sitio-footer .footer-titulo {
+        font-size: 1.05rem;
+    }
+
+    .sitio-footer .footer-copy {
+        text-align: left;
     }
 }
 
