@@ -134,7 +134,6 @@ Proyecto colaborativo del **Grupo 6**, desarrollado como proyecto integrador del
 - Santiago López
 - Felipe Ortiz Gamboa
 - Jenssen Quintero
-- Manuel Ramírez
 
 ## 🎯 Propósito
 
