@@ -14,6 +14,7 @@
   import { initCatalogo } from './catalogo.js';
   import { initInicio } from './inicio.js';
   import { initInfoCompra } from './infoCompra.js';
+  import { initPerfil } from './perfil.js';
   import { inicializarAuth } from './auth.js';
   import { mostrarModal,
     actualizarVistaCarrito,initCarrito} from './carrito.js';
@@ -27,6 +28,7 @@
     registro:    'registro',    // vista de creación de cuenta
     login:       'login',       // vista de inicio de sesión
     infoCompra:  'infoCompra', // detalle de producto antes de comprar
+    perfil:      'perfil',     // datos de la cuenta y libros favoritos
   };
 
   const DEFAULT_PAGE = 'inicio';
@@ -73,6 +75,7 @@
     initCatalogo();
     initInicio();
     initInfoCompra();
+    initPerfil();
     actualizarVistaCarrito();
   }
 

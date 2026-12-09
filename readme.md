@@ -68,6 +68,7 @@ COUDEX_FRONT_GROUP_6/
 │   ├── loadContent.js         # fetch + inyección de components/ y pages/ en el DOM
 │   ├── eventos.js             # Formulario de contacto y eventos del sitio
 │   ├── auth.js                # Registro e inicio/cierre de sesión
+│   ├── perfil.js              # Panel de cliente: pedidos, perfil editable y lista de favoritos
 │   ├── productosStorage.js    # Productos nuevos y ajustes del catálogo en localStorage
 │   └── admin/
 │       ├── appAdmin.js         # Arranque y navegación del panel
@@ -86,6 +87,7 @@ COUDEX_FRONT_GROUP_6/
 │   ├── infoCompra.html        # Detalle del producto seleccionado
 │   ├── nosotros.html          # Hero, ¿Quiénes somos?, FAQ, Equipo (sin nav/footer)
 │   ├── contactanos.html       # Formulario y canales de contacto (sin nav/footer)
+│   ├── perfil.html            # Panel de cliente: Mis pedidos, Mi perfil y Mis favoritos (sin nav/footer)
 │   └── admin/
 │       └── panelAdmin.html    # Formulario y tabla de gestión de libros
 └── img/
