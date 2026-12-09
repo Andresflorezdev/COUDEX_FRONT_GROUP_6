@@ -52,6 +52,13 @@ export function guardarPedido(carrito, sesion) {
         correoUsuario: sesion.correo,
         fechaCreacion: new Date().toISOString(),
         estado: 'pendiente',
+        // datos de entrega de la cuenta en el momento de la compra (pueden estar vacíos)
+        envio: {
+            nombre: [sesion.nombre, sesion.apellido].filter(Boolean).join(' '),
+            direccion: sesion.direccion || '',
+            ciudad: sesion.ciudad || '',
+            celular: sesion.celular || ''
+        },
         productos: productos,
         total: productos.reduce(
             (suma, producto) => suma + producto.precio * producto.cantidad,
@@ -67,4 +74,4 @@ export function guardarPedido(carrito, sesion) {
         console.error('No se pudo guardar el pedido:', error);
         return { correcto: false, mensaje: 'No se pudo guardar el pedido en este navegador.' };
     }
-}
+}

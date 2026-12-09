@@ -51,7 +51,7 @@ function convertirTarjetaAProducto(tarjeta) {
     };
 }
 
-async function obtenerProductosDisponibles() {
+export async function obtenerProductosDisponibles() {
     const respuesta = await fetch('./pages/catalogo.html');
     if (!respuesta.ok) {
         throw new Error('No se pudo cargar la información del catálogo.');

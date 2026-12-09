@@ -57,7 +57,7 @@ export function initFormContacto() {
  */
 export function initNavCollapseOnClick() {
   document.addEventListener('click', (e) => {
-    const enlaceNavegacion = e.target.closest('#menu [data-page]');
+    const enlaceNavegacion = e.target.closest('#menu [data-page], #menu [data-auth-perfil]');
     if (!enlaceNavegacion) return;
     const collapse = document.querySelector('#menu');
     if (collapse && collapse.classList.contains('show')) {
