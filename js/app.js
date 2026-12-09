@@ -33,6 +33,9 @@
 
   const DEFAULT_PAGE = 'inicio';
 
+  // el scroll lo controla la app: cada sección empieza arriba, también con Atrás/Adelante
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
   /**
    * Devuelve el nombre de la página solicitada en la URL.
    * Soporta ?page=contactanos y el hash #contactanos.

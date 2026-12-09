@@ -192,7 +192,7 @@ export function actualizarNavegacionAuth() {
         if (sesion.nombre) {
             nombreCuenta.textContent = sesion.nombre;
         } else {
-            nombreCuenta.textContent = 'Mi cuenta';
+            nombreCuenta.textContent = 'lector';
         }
     }
 }
