@@ -74,6 +74,63 @@ export function registrarUsuario(datos) {
     }
 }
 
+// datos del usuario que se copian a la sesión (nunca la contraseña)
+function crearSesion(usuario) {
+    return {
+        id: usuario.id,
+        nombre: usuario.nombre,
+        apellido: usuario.apellido,
+        correo: usuario.correo,
+        celular: usuario.celular,
+        ciudad: usuario.ciudad || '',
+        direccion: usuario.direccion || '',
+        preferencias: Array.isArray(usuario.preferencias) ? usuario.preferencias : []
+    };
+}
+
+// guarda los cambios hechos desde la página Mi perfil en la cuenta y en la sesión activa
+export function actualizarPerfil(cambios) {
+    const sesion = obtenerSesion();
+    if (!sesion) {
+        return { correcto: false, mensaje: 'Inicie sesión para guardar los cambios.' };
+    }
+
+    const usuarios = obtenerUsuarios();
+    const indice = usuarios.findIndex((usuario) => usuario.id === sesion.id);
+    if (indice === -1) {
+        return { correcto: false, mensaje: 'No encontramos su cuenta en este navegador.' };
+    }
+
+    const correo = normalizarCorreo(cambios.correo);
+    if (usuarios.some((usuario, posicion) => posicion !== indice && normalizarCorreo(usuario.correo) === correo)) {
+        return { correcto: false, campo: 'correo', mensaje: 'Ya existe una cuenta registrada con ese correo.' };
+    }
+
+    const usuario = {
+        ...usuarios[indice],
+        nombre: String(cambios.nombre || '').trim(),
+        apellido: String(cambios.apellido || '').trim(),
+        correo: correo,
+        celular: String(cambios.celular || '').trim(),
+        ciudad: String(cambios.ciudad || '').trim(),
+        direccion: String(cambios.direccion || '').trim(),
+        preferencias: Array.isArray(cambios.preferencias) ? cambios.preferencias.map(String) : []
+    };
+
+    try {
+        const actualizados = [...usuarios];
+        actualizados[indice] = usuario;
+        localStorage.setItem(CLAVE_USUARIOS, JSON.stringify(actualizados));
+        localStorage.setItem(CLAVE_SESION, JSON.stringify(crearSesion(usuario)));
+    } catch (error) {
+        console.error('No se pudo guardar el perfil:', error);
+        return { correcto: false, mensaje: 'No se pudieron guardar los cambios en este navegador.' };
+    }
+
+    actualizarNavegacionAuth();
+    return { correcto: true, usuario: crearSesion(usuario) };
+}
+
 export function iniciarSesion(correo, contrasena) {
     const correoNormalizado = normalizarCorreo(correo);
     const usuario = obtenerUsuarios().find((item) => (
@@ -85,13 +142,7 @@ export function iniciarSesion(correo, contrasena) {
         return { correcto: false, mensaje: 'Correo o contraseña inválidos.' };
     }
 
-    const sesion = {
-        id: usuario.id,
-        nombre: usuario.nombre,
-        apellido: usuario.apellido,
-        correo: usuario.correo,
-        celular: usuario.celular
-    };
+    const sesion = crearSesion(usuario);
 
     try {
         localStorage.setItem(CLAVE_SESION, JSON.stringify(sesion));
@@ -190,19 +241,43 @@ export function mostrarModalRequiereSesion(navegar) {
 
     bootstrap.Modal.getOrCreateInstance(modalElemento).show();
 }
-function mostrarModalPerfil() {
-    const sesion = obtenerSesion();
-    if (!sesion) {
+// espera a que perfil.js termine de dibujar la página para que el desplazamiento llegue al sitio correcto
+function esperarPerfilListo() {
+    return new Promise((resolver) => {
+        const raiz = document.querySelector('#perfil');
+        if (!raiz || raiz.dataset.listo) {
+            resolver();
+            return;
+        }
+
+        const terminar = () => {
+            clearTimeout(limite);
+            document.removeEventListener('perfil:listo', terminar);
+            resolver();
+        };
+        const limite = setTimeout(terminar, 3000);
+        document.addEventListener('perfil:listo', terminar);
+    });
+}
+
+// abre la página de la cuenta; con "pedidos", "perfil" o "favoritos" muestra esa pestaña
+async function irAPerfil(navegar, pestana) {
+    if (typeof navegar !== 'function') {
+        window.location.href = 'index.html?page=perfil';
         return;
     }
 
-    document.querySelector('#perfil-auth-nombre').textContent = sesion.nombre || '—';
-    document.querySelector('#perfil-auth-apellido').textContent = sesion.apellido || '—';
-    document.querySelector('#perfil-auth-correo').textContent = sesion.correo || '—';
-    document.querySelector('#perfil-auth-celular').textContent = sesion.celular || '—';
-    const modalPerfil = document.querySelector('#modal-auth-perfil');
-    if (modalPerfil) {
-        bootstrap.Modal.getOrCreateInstance(modalPerfil).show();
+    await navegar('perfil');
+    await esperarPerfilListo();
+    if (pestana) {
+        document.dispatchEvent(new CustomEvent('perfil:pestana', { detail: { pestana } }));
+    }
+
+    const destino = pestana ? document.getElementById('panel-barra') : null;
+    if (destino) {
+        destino.scrollIntoView({ behavior: 'smooth' });
+    } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 }
 
@@ -360,9 +435,11 @@ export function inicializarAuth(navegar) {
         if (evento.target.closest('[data-auth-cerrar]')) {
             cerrarSesion();
             actualizarNavegacionAuth();
+            document.dispatchEvent(new CustomEvent('auth:sesion-cambio'));
         }
-        if (evento.target.closest('[data-auth-perfil]')) {
-            mostrarModalPerfil();
+        const enlacePerfil = evento.target.closest('[data-auth-perfil]');
+        if (enlacePerfil) {
+            irAPerfil(navegar, enlacePerfil.dataset.authPerfil);
         }
     });
 
