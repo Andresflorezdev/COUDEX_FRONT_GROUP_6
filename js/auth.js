@@ -1,6 +1,19 @@
 // Autenticación simulada con localStorage para el prototipo del sitio.
 const CLAVE_USUARIOS = 'ratonBiblioteca_usuarios';
 const CLAVE_SESION = 'ratonBiblioteca_sesion';
+
+// roles disponibles: todo registro público nace como "usuario"
+export const ROL_USUARIO = 'usuario';
+export const ROL_ADMIN = 'administrador';
+
+// cuenta de administrador de prueba (el prototipo no tiene backend; cambie estos datos antes de entregar)
+const ADMIN_INICIAL = {
+    nombre: 'Administrador',
+    apellido: 'Ratón de Biblioteca',
+    correo: 'admin@ratondebiblioteca.co',
+    celular: '',
+    contrasena: 'Admin123*'
+};
 let eventosGlobalesConectados = false;
 
 function leerJSON(clave, valorInicial) {
@@ -41,7 +54,42 @@ function normalizarCorreo(correo) {
     return String(correo || '').trim().toLocaleLowerCase('es');
 }
 
+function normalizarRol(rol) {
+    if (rol === ROL_ADMIN) {
+        return ROL_ADMIN;
+    }
+
+    return ROL_USUARIO;
+}
+
+// crea la cuenta de administrador si todavía no existe ninguna
+export function asegurarAdministrador() {
+    const usuarios = obtenerUsuarios();
+    if (usuarios.some((usuario) => usuario.rol === ROL_ADMIN)) {
+        return;
+    }
+
+    const correo = normalizarCorreo(ADMIN_INICIAL.correo);
+    if (usuarios.some((usuario) => normalizarCorreo(usuario.correo) === correo)) {
+        return;
+    }
+
+    const administrador = {
+        id: 'administrador-inicial',
+        ...ADMIN_INICIAL,
+        correo: correo,
+        rol: ROL_ADMIN
+    };
+
+    try {
+        localStorage.setItem(CLAVE_USUARIOS, JSON.stringify([...usuarios, administrador]));
+    } catch (error) {
+        console.error('No se pudo crear la cuenta de administrador:', error);
+    }
+}
+
 export function registrarUsuario(datos) {
+    asegurarAdministrador();
     const usuarios = obtenerUsuarios();
     const correo = normalizarCorreo(datos.correo);
 
@@ -62,7 +110,8 @@ export function registrarUsuario(datos) {
         apellido: String(datos.apellido || '').trim(),
         correo: correo,
         celular: String(datos.celular || '').trim(),
-        contrasena: String(datos.contrasena || '')
+        contrasena: String(datos.contrasena || ''),
+        rol: ROL_USUARIO
     };
 
     try {
@@ -84,8 +133,19 @@ function crearSesion(usuario) {
         celular: usuario.celular,
         ciudad: usuario.ciudad || '',
         direccion: usuario.direccion || '',
-        preferencias: Array.isArray(usuario.preferencias) ? usuario.preferencias : []
+        preferencias: Array.isArray(usuario.preferencias) ? usuario.preferencias : [],
+        rol: normalizarRol(usuario.rol)
     };
+}
+
+// true solo si la sesión es de administrador y la cuenta guardada sigue teniendo ese rol
+export function esAdministrador() {
+    const sesion = obtenerSesion();
+    if (!sesion || sesion.rol !== ROL_ADMIN) {
+        return false;
+    }
+
+    return obtenerUsuarios().some((usuario) => usuario.id === sesion.id && usuario.rol === ROL_ADMIN);
 }
 
 // guarda los cambios hechos desde la página Mi perfil en la cuenta y en la sesión activa
@@ -132,6 +192,7 @@ export function actualizarPerfil(cambios) {
 }
 
 export function iniciarSesion(correo, contrasena) {
+    asegurarAdministrador();
     const correoNormalizado = normalizarCorreo(correo);
     const usuario = obtenerUsuarios().find((item) => (
         normalizarCorreo(item.correo) === correoNormalizado
@@ -163,6 +224,17 @@ export function actualizarNavegacionAuth() {
     const enlaceLogin = document.querySelector('#nav-login');
     const menuCuenta = document.querySelector('#nav-cuenta');
     const nombreCuenta = document.querySelector('#nav-cuenta-nombre');
+    const opcionesUsuario = document.querySelectorAll('[data-rol-usuario]');
+    const opcionesAdmin = document.querySelectorAll('[data-rol-admin]');
+    const sesionAdmin = Boolean(sesion) && esAdministrador();
+
+    // las opciones del menú de cuenta cambian según el rol
+    opcionesUsuario.forEach((opcion) => {
+        opcion.classList.toggle('d-none', sesionAdmin);
+    });
+    opcionesAdmin.forEach((opcion) => {
+        opcion.classList.toggle('d-none', !sesionAdmin);
+    });
 
     if (enlaceRegistro) {
         if (sesion) {
@@ -415,6 +487,18 @@ function conectarFormularioLogin(navegar) {
         }
 
         actualizarNavegacionAuth();
+
+        // el administrador entra a su panel; el usuario normal sigue en el sitio
+        if (resultado.usuario.rol === ROL_ADMIN) {
+            mostrarModalMensaje(
+                'Sesión iniciada',
+                `¡Bienvenido/a, ${resultado.usuario.nombre}! Le llevamos al panel de administración.`,
+                'success',
+                () => { window.location.href = 'admin.html?page=panelAdmin'; }
+            );
+            return;
+        }
+
         mostrarModalMensaje(
             'Sesión iniciada',
             `¡Bienvenido/a, ${resultado.usuario.nombre}!`,
