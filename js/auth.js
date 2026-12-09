@@ -1,34 +1,12 @@
-// Autenticación simulada con localStorage para el prototipo del sitio.
-const CLAVE_USUARIOS = 'ratonBiblioteca_usuarios';
+import { pedir, guardarToken, hayToken } from './api.js';
+
+// Perfil visible en la interfaz; las credenciales se validan en el backend.
 const CLAVE_SESION = 'ratonBiblioteca_sesion';
 let eventosGlobalesConectados = false;
 
-function leerJSON(clave, valorInicial) {
-    try {
-        const valor = localStorage.getItem(clave);
-        if (valor) {
-            return JSON.parse(valor);
-        }
-
-        return valorInicial;
-    } catch (error) {
-        console.error(`No se pudo leer ${clave} de localStorage:`, error);
-        return valorInicial;
-    }
-}
-
-export function obtenerUsuarios() {
-    const usuarios = leerJSON(CLAVE_USUARIOS, []);
-
-    if (Array.isArray(usuarios)) {
-        return usuarios;
-    }
-
-    return [];
-}
-
 export function obtenerSesion() {
-    const sesion = leerJSON(CLAVE_SESION, null);
+    let sesion = null;
+    try { sesion = JSON.parse(localStorage.getItem(CLAVE_SESION)); } catch { /* sesión inválida */ }
 
     if (sesion && typeof sesion === 'object') {
         return sesion;
@@ -42,67 +20,31 @@ function normalizarCorreo(correo) {
 }
 
 export function registrarUsuario(datos) {
-    const usuarios = obtenerUsuarios();
-    const correo = normalizarCorreo(datos.correo);
-
-    if (usuarios.some((usuario) => normalizarCorreo(usuario.correo) === correo)) {
-        return { correcto: false, mensaje: 'Ya existe una cuenta registrada con ese correo.' };
-    }
-
-    let id;
-    if (globalThis.crypto && globalThis.crypto.randomUUID) {
-        id = globalThis.crypto.randomUUID();
-    } else {
-        id = `usuario-${Date.now()}`;
-    }
-
-    const usuario = {
-        id: id,
-        nombre: String(datos.nombre || '').trim(),
-        apellido: String(datos.apellido || '').trim(),
-        correo: correo,
-        celular: String(datos.celular || '').trim(),
-        contrasena: String(datos.contrasena || '')
-    };
-
-    try {
-        localStorage.setItem(CLAVE_USUARIOS, JSON.stringify([...usuarios, usuario]));
-        return { correcto: true, usuario };
-    } catch (error) {
-        console.error('No se pudo guardar el usuario:', error);
-        return { correcto: false, mensaje: 'No se pudo guardar la cuenta en este navegador.' };
-    }
+    return pedir('/api/auth/registro', { metodo: 'POST', cuerpo: {
+        nombres: datos.nombre, apellidos: datos.apellido, correo: normalizarCorreo(datos.correo),
+        telefono: datos.celular, password: datos.contrasena
+    } });
 }
 
-export function iniciarSesion(correo, contrasena) {
-    const correoNormalizado = normalizarCorreo(correo);
-    const usuario = obtenerUsuarios().find((item) => (
-        normalizarCorreo(item.correo) === correoNormalizado
-        && item.contrasena === String(contrasena || '')
-    ));
-
-    if (!usuario) {
-        return { correcto: false, mensaje: 'Correo o contraseña inválidos.' };
-    }
-
-    const sesion = {
-        id: usuario.id,
-        nombre: usuario.nombre,
-        apellido: usuario.apellido,
-        correo: usuario.correo,
-        celular: usuario.celular
-    };
-
+export async function iniciarSesion(correo, contrasena) {
+    const { token } = await pedir('/api/auth/login', { metodo: 'POST', cuerpo: {
+        correo: normalizarCorreo(correo), password: contrasena
+    } });
+    guardarToken(token);
     try {
+        const perfil = await pedir('/api/auth/me');
+        const sesion = { id: perfil.idUsuario, nombre: perfil.nombres, apellido: perfil.apellidos,
+            correo: perfil.correo, celular: perfil.telefono, rol: perfil.rol };
         localStorage.setItem(CLAVE_SESION, JSON.stringify(sesion));
         return { correcto: true, usuario: sesion };
     } catch (error) {
-        console.error('No se pudo guardar la sesión:', error);
-        return { correcto: false, mensaje: 'No se pudo iniciar sesión en este navegador.' };
+        guardarToken(null);
+        throw error;
     }
 }
 
 export function cerrarSesion() {
+    guardarToken(null);
     localStorage.removeItem(CLAVE_SESION);
 }
 
@@ -291,18 +233,14 @@ function conectarFormularioRegistro(navegar) {
         }
         if (!formulario.reportValidity()) return;
 
-        const resultado = registrarUsuario({
+        try {
+        await registrarUsuario({
             nombre: formulario.elements.nombre.value,
             apellido: formulario.elements.apellido.value,
             correo: formulario.elements.correo.value,
             celular: formulario.elements.celular.value,
             contrasena: campoContrasena.value
         });
-
-        if (!resultado.correcto) {
-            mostrarModalMensaje('No se pudo crear la cuenta', resultado.mensaje, 'error');
-            return;
-        }
 
         formulario.reset();
         mostrarModalMensaje(
@@ -311,6 +249,9 @@ function conectarFormularioRegistro(navegar) {
             'success',
             () => navegar('login')
         );
+        } catch (error) {
+            mostrarModalMensaje('No se pudo crear la cuenta', error.message, 'error');
+        }
     });
 }
 
@@ -330,15 +271,11 @@ function conectarFormularioLogin(navegar) {
         evento.preventDefault();
         if (!formulario.reportValidity()) return;
 
-        const resultado = iniciarSesion(
+        try {
+        const resultado = await iniciarSesion(
             formulario.elements.correo.value,
             formulario.elements.contrasena.value
         );
-        if (!resultado.correcto) {
-            mostrarModalMensaje('No se pudo iniciar sesión', resultado.mensaje, 'error');
-            return;
-        }
-
         actualizarNavegacionAuth();
         mostrarModalMensaje(
             'Sesión iniciada',
@@ -346,10 +283,14 @@ function conectarFormularioLogin(navegar) {
             'success',
             () => navegar('inicio')
         );
+        } catch (error) {
+            mostrarModalMensaje('No se pudo iniciar sesión', error.message, 'error');
+        }
     });
 }
 
 export function inicializarAuth(navegar) {
+    if (!hayToken()) localStorage.removeItem(CLAVE_SESION);
     actualizarNavegacionAuth();
     conectarFormularioRegistro(navegar);
     conectarFormularioLogin(navegar);
@@ -360,6 +301,8 @@ export function inicializarAuth(navegar) {
         if (evento.target.closest('[data-auth-cerrar]')) {
             cerrarSesion();
             actualizarNavegacionAuth();
+            if (typeof navegar === 'function') navegar('inicio');
+            else window.location.replace('index.html?page=inicio');
         }
         if (evento.target.closest('[data-auth-perfil]')) {
             mostrarModalPerfil();
@@ -367,8 +310,12 @@ export function inicializarAuth(navegar) {
     });
 
     window.addEventListener('storage', (evento) => {
-        if (evento.key === CLAVE_SESION || evento.key === CLAVE_USUARIOS) {
+        if (evento.key === CLAVE_SESION) {
             actualizarNavegacionAuth();
         }
+    });
+    window.addEventListener('raton:sesion-expirada', () => {
+        cerrarSesion();
+        actualizarNavegacionAuth();
     });
 }

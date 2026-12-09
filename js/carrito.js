@@ -1,5 +1,5 @@
 import { obtenerSesion, mostrarModalMensaje, mostrarModalRequiereSesion } from './auth.js';
-import { guardarPedido } from './pedidosStorage.js';
+import { pedir } from './api.js';
 
     const CLAVE_CARRITO = 'carritoBiblioteca';
     let carrito = cargarCarrito();
@@ -211,7 +211,7 @@ import { guardarPedido } from './pedidosStorage.js';
         comprar.type = 'button';
         comprar.className = 'btn btn-success w-100';
         comprar.textContent = 'Comprar';
-        comprar.addEventListener('click', () => {
+        comprar.addEventListener('click', async () => {
             const sesion = obtenerSesion();
             if (!sesion) {
                 const panelCarrito = document.getElementById('panelCarrito');
@@ -224,24 +224,24 @@ import { guardarPedido } from './pedidosStorage.js';
                 mostrarModalRequiereSesion(navegarA);
                 return;
             }
-            const resultado = guardarPedido(carrito, sesion);
-            if (!resultado.correcto) {
-                mostrarModalMensaje('No se guardó el pedido', resultado.mensaje, 'error');
-                return;
-            }
-            vaciarCarrito();
-            const panelCarrito = document.getElementById('panelCarrito');
-            if (panelCarrito) {
-                const panelAbierto = bootstrap.Offcanvas.getInstance(panelCarrito);
-                if (panelAbierto) {
-                    panelAbierto.hide();
+            comprar.disabled = true;
+            try {
+                await pedir('/api/pedidos', { metodo: 'POST', cuerpo: {
+                    productos: carrito.map((producto) => ({ id_libro: String(producto.id), cantidad: producto.cantidad }))
+                } });
+                vaciarCarrito();
+                const panelCarrito = document.getElementById('panelCarrito');
+                if (panelCarrito) bootstrap.Offcanvas.getInstance(panelCarrito)?.hide();
+                mostrarModalMensaje(
+                    'Pedido recibido',
+                    'Gracias por realizar tu compra. Nos pondremos en contacto contigo.',
+                    'success'
+                );
+            } catch (error) {
+                mostrarModalMensaje('No se guardó el pedido', error.message, 'error');
+            } finally {
+                comprar.disabled = false;
                 }
-            }
-            mostrarModalMensaje(
-                'Pedido recibido',
-                'Gracias por realizar tu compra. Nos pondremos en contacto contigo.',
-                'success'
-            );
         });
         contenedorCompra.appendChild(comprar);
         lista.appendChild(contenedorCompra);

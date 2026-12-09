@@ -1,0 +1,51 @@
+const API_BASE_URL = window.BIBLIOTECA_API_URL || 'http://localhost:8080';
+const TOKEN_KEY = 'ratonBiblioteca_token';
+
+export class ErrorApi extends Error {
+    constructor(message, status = 0, data = null) {
+        super(message);
+        this.name = 'ErrorApi';
+        this.status = status;
+        this.data = data;
+    }
+}
+
+export async function pedir(ruta, { metodo = 'GET', cuerpo, headers = {} } = {}) {
+    const token = sessionStorage.getItem(TOKEN_KEY);
+    const opciones = { method: metodo, headers: { Accept: 'application/json', ...headers } };
+    if (cuerpo !== undefined) {
+        opciones.headers['Content-Type'] = 'application/json';
+        opciones.body = JSON.stringify(cuerpo);
+    }
+    if (token) opciones.headers.Authorization = `Bearer ${token}`;
+
+    let respuesta;
+    try {
+        respuesta = await fetch(`${API_BASE_URL}${ruta}`, opciones);
+    } catch (error) {
+        throw new ErrorApi('No se pudo conectar con el servidor. Revisa que el backend esté iniciado.', 0, error);
+    }
+    if (respuesta.status === 401 && token) {
+        sessionStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem('ratonBiblioteca_sesion');
+        window.dispatchEvent(new CustomEvent('raton:sesion-expirada'));
+    }
+    if (respuesta.status === 204) return null;
+    const texto = await respuesta.text();
+    let datos = null;
+    try { datos = texto ? JSON.parse(texto) : null; } catch { datos = texto; }
+    if (!respuesta.ok) {
+        const mensaje = datos?.message || datos?.mensaje || datos?.error || `La solicitud falló (${respuesta.status}).`;
+        throw new ErrorApi(mensaje, respuesta.status, datos);
+    }
+    return datos;
+}
+
+export function guardarToken(token) {
+    if (token) sessionStorage.setItem(TOKEN_KEY, token);
+    else sessionStorage.removeItem(TOKEN_KEY);
+}
+
+export function hayToken() {
+    return Boolean(sessionStorage.getItem(TOKEN_KEY));
+}
