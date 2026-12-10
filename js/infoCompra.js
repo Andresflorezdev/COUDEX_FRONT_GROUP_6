@@ -1,4 +1,4 @@
-import { obtenerAjustesCatalogo, obtenerProductosGuardados } from './productosStorage.js';
+import { obtenerLibrosApi } from './productosStorage.js';
 import { alternarFavorito, obtenerFavoritos } from './favoritosStorage.js';
 import { agregarAlCarrito } from './carrito.js';
 
@@ -51,39 +51,9 @@ function convertirTarjetaAProducto(tarjeta) {
     };
 }
 
-export async function obtenerProductosDisponibles() {
-    const respuesta = await fetch('./pages/catalogo.html');
-    if (!respuesta.ok) {
-        throw new Error('No se pudo cargar la información del catálogo.');
-    }
-
-    const html = await respuesta.text();
-    const documento = new DOMParser().parseFromString(html, 'text/html');
-    const ajustes = obtenerAjustesCatalogo();
-    const productosBase = [...documento.querySelectorAll('#catalogo-libros-grid .catalogo-producto-card[data-id]')]
-        .map(convertirTarjetaAProducto)
-        .map((producto) => {
-            const ajuste = ajustes[producto.id];
-            if (ajuste?.eliminado) return null;
-            if (!ajuste) return producto;
-
-            return {
-                ...producto,
-                ...ajuste,
-                id: producto.id,
-                imagen: ajuste.imagen || producto.imagen,
-                editorial: usarValorDisponible(ajuste.editorial, producto.editorial),
-                anio: usarValorDisponible(ajuste.anio, producto.anio),
-                formato: usarValorDisponible(ajuste.formato, producto.formato),
-                paginas: usarValorDisponible(ajuste.paginas, producto.paginas),
-                idioma: usarValorDisponible(ajuste.idioma, producto.idioma),
-                categoria: ajuste.categoria || producto.categoria,
-                categorias: ajuste.categorias || ajuste.categoria || producto.categorias
-            };
-        })
-        .filter(Boolean);
-
-    return [...productosBase, ...obtenerProductosGuardados()];
+async function obtenerProductosDisponibles() {
+    const libros = await obtenerLibrosApi();
+    return libros.map((libro) => ({ ...libro, categoria: libro.categoria, categorias: libro.categorias }));
 }
 
 function crearFilaDato(etiqueta, valor) {

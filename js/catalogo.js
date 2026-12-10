@@ -1,4 +1,4 @@
-import { obtenerAjustesCatalogo, obtenerProductosGuardados } from './productosStorage.js';
+import { obtenerLibrosApi } from './productosStorage.js';
 import { alternarFavorito, obtenerFavoritos } from './favoritosStorage.js';
 
 // cantidad de libros que se muestran en cada pagina del catalogo
@@ -91,59 +91,78 @@ function crearTarjetaProducto(producto, indice) {
     return tarjeta;
 }
 
-// aplica sobre las tarjetas html los cambios guardados en localstorage
-function aplicarAjustesCatalogo(grid) {
-    const ajustes = obtenerAjustesCatalogo();
-    grid.querySelectorAll('.catalogo-producto-card[data-id]').forEach((tarjeta) => {
-        const ajuste = ajustes[tarjeta.dataset.id];
-        if (!ajuste) return;
-        if (ajuste.eliminado) {
-            tarjeta.remove();
-            return;
-        }
+function crearTarjetaCarrusel(libro) {
+    const tarjeta = document.createElement('article');
+    tarjeta.className = 'catalogo-mas-pedidos-libro';
+    tarjeta.dataset.id = libro.id;
+    tarjeta.dataset.nombre = libro.nombre;
+    tarjeta.dataset.autor = libro.autor || '';
+    tarjeta.dataset.precio = String(Number(libro.precio) || 0);
+    tarjeta.dataset.categorias = libro.categoria || '';
+    tarjeta.dataset.region = normalizarTexto(libro.region || '');
 
-        const nombre = ajuste.nombre ?? tarjeta.dataset.nombre;
-        const precio = Number(ajuste.precio ?? tarjeta.dataset.precio) || 0;
-        const categorias = ajuste.categoria
-            ? normalizarCategoria(ajuste.categoria)
-            : ajuste.categorias ?? tarjeta.dataset.categorias;
-        const stock = ajuste.stock === undefined ? tarjeta.dataset.stock : String(Number(ajuste.stock) > 0);
-        tarjeta.dataset.nombre = nombre;
-        tarjeta.dataset.precio = String(precio);
-        tarjeta.dataset.categorias = categorias;
-        tarjeta.dataset.stock = stock;
-        if (ajuste.region !== undefined) tarjeta.dataset.region = ajuste.region;
+    const portada = document.createElement('img');
+    portada.className = 'catalogo-mas-pedidos-portada';
+    portada.src = libro.imagen || 'img/libro.svg';
+    portada.alt = `Portada de ${libro.nombre}`;
+    portada.loading = 'lazy';
+    portada.decoding = 'async';
 
-        const titulo = tarjeta.querySelector('.catalogo-producto-info h2');
-        if (titulo) titulo.textContent = nombre;
-        if (ajuste.autor !== undefined) {
-            const autor = tarjeta.querySelector('.catalogo-producto-autor');
-            if (autor) autor.textContent = ajuste.autor;
-            tarjeta.dataset.autor = ajuste.autor;
-        }
-        const precioElemento = tarjeta.querySelector('.catalogo-producto-compra strong');
-        if (precioElemento) precioElemento.textContent = `$${precio.toLocaleString('es-CO')}`;
+    const datos = document.createElement('div');
+    datos.className = 'catalogo-mas-pedidos-datos';
+    const titulo = document.createElement('h3');
+    titulo.textContent = libro.nombre || 'Libro sin título';
+    const precio = document.createElement('strong');
+    precio.textContent = `$${(Number(libro.precio) || 0).toLocaleString('es-CO')}`;
+    datos.append(titulo, precio);
 
-        if (ajuste.imagen) {
-            const visual = tarjeta.querySelector('.catalogo-producto-visual');
-            const portadaActual = visual?.querySelector('.catalogo-producto-portada, .catalogo-producto-portada-vacia');
-            if (visual && portadaActual) {
-                const portada = document.createElement('img');
-                portada.className = 'catalogo-producto-portada';
-                portada.src = ajuste.imagen;
-                portada.alt = `Portada de ${nombre}`;
-                portada.loading = 'lazy';
-                portadaActual.replaceWith(portada);
-            }
-        }
-    });
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'catalogo-mas-pedidos-carrito';
+    boton.innerHTML = '<i class="bi bi-cart3" aria-hidden="true"></i> Añadir al carrito';
+    tarjeta.append(portada, datos, boton);
+    return tarjeta;
 }
+
 // conecta carrusel, formulario de suscripcion, filtros y paginacion
-function inicializarCatalogo() {
+async function inicializarCatalogo() {
     const grid = document.querySelector('#catalogo-libros-grid');
     if (!grid) return;
 
-    aplicarAjustesCatalogo(grid);
+    try {
+        const libros = await obtenerLibrosApi();
+        if (!grid.isConnected) return;
+        grid.querySelectorAll('.catalogo-producto-card[data-id]').forEach((tarjeta) => tarjeta.remove());
+        const carrusel = document.querySelector('#carrusel-mas-pedidos');
+        if (carrusel) {
+            carrusel.replaceChildren();
+            libros.slice(0, 8).forEach((libro) => carrusel.appendChild(crearTarjetaCarrusel(libro)));
+        }
+        libros.forEach((libro, indice) => {
+            const tarjeta = crearTarjetaProducto(libro, indice);
+            tarjeta.dataset.nombre = libro.nombre;
+            tarjeta.dataset.autor = libro.autor || '';
+            tarjeta.dataset.editorial = libro.editorial || '';
+            tarjeta.dataset.anio = libro.anio || '';
+            tarjeta.dataset.formato = libro.formato || '';
+            tarjeta.dataset.paginas = libro.paginas || '';
+            tarjeta.dataset.idioma = libro.idioma || '';
+            tarjeta.dataset.descripcion = libro.descripcion || '';
+            tarjeta.dataset.stock = String(Number(libro.stock) > 0);
+            tarjeta.dataset.categorias = libro.categoria;
+            tarjeta.dataset.region = normalizarTexto(libro.region || '');
+            tarjeta.dataset.precio = String(libro.precio || 0);
+            tarjeta.querySelector('.catalogo-producto-portada')?.setAttribute('src', libro.imagen || 'img/libro.svg');
+            grid.appendChild(tarjeta);
+        });
+    } catch (error) {
+        console.error('No se pudo cargar el catálogo del servidor:', error);
+        const estado = document.createElement('p');
+        estado.className = 'catalogo-sin-resultados';
+        estado.textContent = error.message;
+        grid.replaceChildren(estado);
+        return;
+    }
 
     grid.addEventListener('click', (evento) => {
         const boton = evento.target.closest('.catalogo-producto-favorito');
@@ -258,13 +277,6 @@ function inicializarCatalogo() {
         });
     }
 
-    // agrega al listado los productos nuevos guardados por el administrador
-    obtenerProductosGuardados().forEach((producto, indice) => {
-        const tarjeta = crearTarjetaProducto(producto, indice);
-        tarjeta.dataset.productoGuardado = 'true';
-        grid.appendChild(tarjeta);
-    });
-
     function sincronizarEstadoFavoritos() {
         const favoritosActuales = obtenerFavoritos();
         grid.querySelectorAll('.catalogo-producto-card[data-id]').forEach((tarjeta) => {
@@ -279,20 +291,6 @@ function inicializarCatalogo() {
     }
 
     sincronizarEstadoFavoritos();
-
-    function actualizarProductosGuardados() {
-        grid.querySelectorAll('[data-producto-guardado="true"]').forEach((tarjeta) => tarjeta.remove());
-        obtenerProductosGuardados().forEach((producto, indice) => {
-            const tarjeta = crearTarjetaProducto(producto, indice);
-            tarjeta.dataset.productoGuardado = 'true';
-            grid.appendChild(tarjeta);
-        });
-        sincronizarEstadoFavoritos();
-        tarjetas = [...grid.querySelectorAll('.catalogo-producto-card')];
-        ajustarRangoPrecios();
-        paginaActual = 1;
-        renderizar();
-    }
 
     let tarjetas = [...grid.querySelectorAll('.catalogo-producto-card')];
     const conteo = document.querySelector('#conteo-libros');
@@ -484,21 +482,11 @@ function inicializarCatalogo() {
     });
 
     // sincroniza los productos cuando otra pestana los guarda en localstorage
-    const sincronizarProductosGuardados = (evento) => {
-        if (!grid.isConnected) {
-            window.removeEventListener('storage', sincronizarProductosGuardados);
-            return;
-        }
-        if (evento.key !== 'ratonBiblioteca_productos') return;
-        actualizarProductosGuardados();
-    };
-    window.addEventListener('storage', sincronizarProductosGuardados);
-
     ajustarRangoPrecios();
     renderizar();
 }
 
 // inicializa el catalogo despues de cargar su fragmento html
 export function initCatalogo() {
-    inicializarCatalogo();
+    return inicializarCatalogo();
 }

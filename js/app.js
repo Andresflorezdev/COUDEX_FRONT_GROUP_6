@@ -14,7 +14,7 @@
   import { initCatalogo } from './catalogo.js';
   import { initInicio } from './inicio.js';
   import { initInfoCompra } from './infoCompra.js';
-  import { initPerfil } from './perfil.js';
+  import { initPerfilApi } from './perfilApi.js';
   import { inicializarAuth } from './auth.js';
   import { mostrarModal,
     actualizarVistaCarrito,initCarrito} from './carrito.js';
@@ -32,6 +32,26 @@
   };
 
   const DEFAULT_PAGE = 'inicio';
+  let eventosFichasEquipoConectados = false;
+
+  function initFichasEquipo() {
+    if (eventosFichasEquipoConectados) return;
+    eventosFichasEquipoConectados = true;
+    document.addEventListener('click', (evento) => {
+      const control = evento.target.closest('[popovertarget]');
+      if (!control) return;
+      const ficha = document.getElementById(control.getAttribute('popovertarget'));
+      if (!ficha) return;
+
+      evento.preventDefault();
+      const accion = control.getAttribute('popovertargetaction');
+      if (accion === 'hide') {
+        if (ficha.matches(':popover-open')) ficha.hidePopover();
+      } else if (!ficha.matches(':popover-open')) {
+        ficha.showPopover();
+      }
+    });
+  }
 
   // el scroll lo controla la app: cada sección empieza arriba, también con Atrás/Adelante
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -78,7 +98,7 @@
     initCatalogo();
     initInicio();
     initInfoCompra();
-    initPerfil();
+    initPerfilApi();
     actualizarVistaCarrito();
   }
 
@@ -142,6 +162,7 @@
     initNavLinks();
     initProductNavigation();
     initNavCollapseOnClick();
+    initFichasEquipo();
     initPageFeatures();
     mostrarModal();
     initCarrito(navigateTo);

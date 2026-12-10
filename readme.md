@@ -13,22 +13,21 @@ Ratón de Biblioteca es una propuesta de plataforma digital para descubrir y ace
 ## ✨ ¿Qué encontrarás?
 
 - **Una presentación del proyecto:** propósito, historia, misión y visión.
-- **Una portada para Inicio:** imagen de biblioteca con el título, descripción y botones para explorar el catálogo o ir directamente a los libros más pedidos. La sección final permite abrir el catálogo desde “Escoja su parche”.
+- **Una portada para Inicio:** imagen de biblioteca con el título, descripción y botones para explorar el catálogo y sus libros destacados. La sección final permite abrir el catálogo desde “Escoja su parche”.
 - **Acceso al catálogo por categorías:** los botones de categorías en Inicio abren el catálogo con el filtro correspondiente y muestran el buscador y los resultados.
 - **Libros destacados conectados al carrito:** los productos de Inicio comparten los identificadores del catálogo y se agregan al mismo carrito.
 - **Detalles editoriales en Inicio:** sección “Un viaje a través de la historia”, grupos decorativos de mariposas y una cita ilustrada de Gabriel García Márquez.
 - **Un diseño adaptable:** páginas maquetadas para distintos tamaños de pantalla.
 - **Una identidad visual cálida:** tonos café y crema, tipografías editoriales e ilustraciones propias.
 - **Una página de contacto:** formulario con validación y envío mediante Formspree.
-- **Un catálogo interactivo:** diez libros base con portadas, búsqueda, filtros por categoría, región y precio, paginación de ocho libros por página y carrusel de más pedidos. Al cambiar de página, la vista vuelve a mostrar el buscador.
+- **Un catálogo interactivo:** carga los libros desde la API y ofrece búsqueda, filtros por categoría, región y precio, paginación de ocho libros por página y destacados de la colección.
 - **Fichas de libros:** cada producto abre su detalle con información editorial, descripción, favoritos y recomendaciones relacionadas.
-- **Un panel conectado al catálogo:** permite crear productos, editar y eliminar los libros base del HTML, asignar regiones y ver una vista previa de las portadas.
+- **Un panel de administración:** permite crear, editar y desactivar libros. La integración del panel está pendiente de validación.
 - **Una experiencia interactiva:** navegación adaptable, acordeón de preguntas frecuentes y componentes de Bootstrap.
-- **Inicio de sesión de usuarios:** permite crear una cuenta y validar el acceso con correo y contraseña guardados en `localStorage`; al ingresar, el navbar muestra el menú de cuenta.
+- **Autenticación de usuarios:** registro e inicio de sesión conectados al backend; el JWT se guarda en `sessionStorage` y el perfil de interfaz en `localStorage`.
 - **Una mirada al equipo:** presentación de Coudex y del proyecto integrador de Generation.
 
-> **Alcance de esta entrega:** este repositorio contiene el frontend. El catálogo mantiene diez productos base en su HTML. El panel los carga al abrirse y permite editar o eliminar sus datos mediante ajustes en `localStorage`, sin reescribir el HTML. Los productos nuevos también se guardan en `localStorage`. El panel imprime en consola el JSON combinado, y las imágenes cargadas desde el formulario se guardan como Data URL. La información persiste solo en ese navegador y no se envía a una base de datos.
-La autenticación guarda los usuarios y la sesión como JSON en `ratonBiblioteca_usuarios` y `ratonBiblioteca_sesion` de `localStorage`.
+> **Alcance de esta entrega:** la experiencia de usuario consulta libros y crea pedidos en el backend, y usa la API para registro e inicio de sesión. El JWT vive en `sessionStorage`; el perfil de interfaz se conserva en `ratonBiblioteca_sesion` de `localStorage`. La integración del panel de administración queda pendiente de validación. Los libros locales de demostración se conservan aparte en `data/libros-locales-para-api.json` para una futura migración.
 
 ## 🖥️ Tecnologías
 
@@ -51,6 +50,9 @@ COUDEX_FRONT_GROUP_6/
 ├── admin.html                 # Shell independiente del panel administrativo
 ├── readme.md                  # Descripción general del proyecto
 ├── README_ARQUITECTURA.md     # Guía detallada de la nueva arquitectura modular SPA
+├── README_CONEXION_API_USUARIO.md # Conexión de API para la experiencia de usuario
+├── data/
+│   └── libros-locales-para-api.json # Datos locales de demostración para futura migración
 ├── css/
 │   ├── styles.css              # Estilos globales y diseño base
 │   ├── responsive.css          # Adaptaciones responsivas del sitio
@@ -68,8 +70,8 @@ COUDEX_FRONT_GROUP_6/
 │   ├── loadContent.js         # fetch + inyección de components/ y pages/ en el DOM
 │   ├── eventos.js             # Formulario de contacto y eventos del sitio
 │   ├── auth.js                # Registro e inicio/cierre de sesión
-│   ├── perfil.js              # Panel de cliente: pedidos, perfil editable y lista de favoritos
-│   ├── productosStorage.js    # Productos nuevos y ajustes del catálogo en localStorage
+│   ├── api.js                 # Cliente HTTP y manejo de JWT/errores de API
+│   ├── productosStorage.js    # Consulta/adaptación de libros API y helpers locales heredados
 │   └── admin/
 │       ├── appAdmin.js         # Arranque y navegación del panel
 │       ├── loadContentAdmin.js # Carga de fragmentos y vistas del administrador
@@ -87,7 +89,6 @@ COUDEX_FRONT_GROUP_6/
 │   ├── infoCompra.html        # Detalle del producto seleccionado
 │   ├── nosotros.html          # Hero, ¿Quiénes somos?, FAQ, Equipo (sin nav/footer)
 │   ├── contactanos.html       # Formulario y canales de contacto (sin nav/footer)
-│   ├── perfil.html            # Panel de cliente: Mis pedidos, Mi perfil y Mis favoritos (sin nav/footer)
 │   └── admin/
 │       └── panelAdmin.html    # Formulario y tabla de gestión de libros
 └── img/
@@ -102,13 +103,17 @@ COUDEX_FRONT_GROUP_6/
         └── Mariposa2.svg       # Mariposa superior de la tarjeta de suscripción
 ```
 
-El catálogo muestra ocho libros por página y actualiza los conteos regionales según los productos disponibles. El panel muestra diez libros por página; al agregar un producto abre la página donde queda listado. Los cambios hechos a libros base se guardan en `ratonBiblioteca_ajustesCatalogo`; los productos nuevos se guardan en `ratonBiblioteca_productos`.
+El catálogo obtiene los libros desde la API, muestra ocho por página y actualiza los conteos regionales según los productos disponibles. El panel muestra diez libros por página; su integración se documentará después de validarla.
 
-El hero de Inicio usa los botones “Explorar catálogo” y “Ver los más vendidos”; el segundo abre la sección de más pedidos dentro del catálogo. “Comencemos” abre el catálogo desde “Escoja su parche”. Cada botón de categoría en Inicio abre el catálogo con ese filtro aplicado. Los libros destacados de Inicio comparten los IDs y metadatos del catálogo para que se agreguen al mismo carrito. `js/carrito.js` centraliza la conexión de botones de ambas vistas y conserva los productos en `localStorage`. Las fichas se abren desde las tarjetas del catálogo y contienen los datos del libro y recomendaciones. El hero, los grupos de mariposas y las tarjetas se adaptan a pantallas móviles.
+El hero de Inicio usa los botones “Explorar catálogo” y “Ver los más vendidos”; el segundo abre la sección de libros del catálogo. “Comencemos” abre el catálogo desde “Escoja su parche”. Cada botón de categoría en Inicio abre el catálogo con ese filtro aplicado. Los libros destacados de Inicio usan identificadores y datos de la API. `js/carrito.js` centraliza los botones de compra, conserva el carrito en `localStorage` y envía el pedido a la API al confirmar. Las fichas se abren desde las tarjetas del catálogo y muestran los datos del libro y recomendaciones. El hero, los grupos de mariposas y las tarjetas se adaptan a pantallas móviles.
 
 ## 📖 Documentación técnica
 
-Para conocer en detalle la arquitectura del proyecto, la organización de los módulos, el funcionamiento de la navegación SPA y la carga dinámica de componentes, consulta la siguiente guía:
+Para conocer las conexiones actuales de la experiencia de usuario —autenticación, catálogo y creación de pedidos— consulta esta guía:
+
+➡️ [**README_CONEXION_API_USUARIO.md – Conexión con la API para usuarios**](README_CONEXION_API_USUARIO.md)
+
+Para conocer la arquitectura del proyecto, la organización de los módulos, la navegación SPA y la carga dinámica de componentes, consulta:
 
 ➡️ [**README_ARQUITECTURA.md – Guía de arquitectura**](README_ARQUITECTURA.md)
 
@@ -129,7 +134,6 @@ Proyecto colaborativo del **Grupo 6**, desarrollado como proyecto integrador del
 - Santiago López
 - Felipe Ortiz Gamboa
 - Jenssen Quintero
-- Manuel Ramírez
 
 ## 🎯 Propósito
 
