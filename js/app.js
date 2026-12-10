@@ -14,13 +14,8 @@
   import { initCatalogo } from './catalogo.js';
   import { initInicio } from './inicio.js';
   import { initInfoCompra } from './infoCompra.js';
-<<<<<<< HEAD
-  import { initPerfil } from './perfil.js';
-  import { inicializarAuth, obtenerSesion, limpiarEstadoAuth } from './auth.js';
-=======
   import { initPerfilApi } from './perfilApi.js';
-  import { inicializarAuth } from './auth.js';
->>>>>>> origin/main
+  import { inicializarAuth, obtenerSesion, limpiarEstadoAuth } from './auth.js';
   import { mostrarModal,
     actualizarVistaCarrito,initCarrito} from './carrito.js';
 

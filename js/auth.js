@@ -8,21 +8,6 @@ let eventosGlobalesConectados = false;
 // correo escrito en login o registro, para no pedirlo de nuevo al cambiar de pestaña
 let correoTemporal = '';
 
-<<<<<<< HEAD
-function leerJSON(clave, valorInicial) {
-    try {
-        const valor = localStorage.getItem(clave);
-        if (valor) {
-            return JSON.parse(valor);
-        }
-
-        return valorInicial;
-    } catch (error) {
-        console.error(`No se pudo leer ${clave} de localStorage:`, error);
-        return valorInicial;
-    }
-}
-
 // ---------- volver al punto de compra ----------
 
 // anota en qué parte de la tienda estaba la persona cuando se le pidió iniciar sesión
@@ -83,18 +68,6 @@ async function volverAlDestino(navegar, destino) {
     }
 }
 
-export function obtenerUsuarios() {
-    const usuarios = leerJSON(CLAVE_USUARIOS, []);
-
-    if (Array.isArray(usuarios)) {
-        return usuarios;
-    }
-
-    return [];
-}
-
-=======
->>>>>>> origin/main
 export function obtenerSesion() {
     let sesion = null;
     try { sesion = JSON.parse(localStorage.getItem(CLAVE_SESION)); } catch { /* sesión inválida */ }
@@ -424,16 +397,8 @@ function conectarFormularioRegistro(navegar) {
             contrasena: campoContrasena.value
         });
 
-<<<<<<< HEAD
-        if (!resultado.correcto) {
-            mostrarModalMensaje('No se pudo crear la cuenta', resultado.mensaje, 'error');
-            return;
-        }
-
         // el login se abre con el correo ya escrito
-        correoTemporal = resultado.usuario.correo;
-=======
->>>>>>> origin/main
+        correoTemporal = formulario.elements.correo.value.trim();
         formulario.reset();
         mostrarModalMensaje(
             'Cuenta creada',
@@ -471,13 +436,15 @@ function conectarFormularioLogin(navegar) {
             formulario.elements.contrasena.value
         );
         actualizarNavegacionAuth();
-<<<<<<< HEAD
         correoTemporal = '';
 
         // si venía a comprar, vuelve a ese punto con el carrito abierto
         const destino = tomarDestinoRetorno();
+        const esAdmin = esRolAdministrador(resultado.usuario.rol);
         let mensaje = `¡Bienvenido/a, ${resultado.usuario.nombre}!`;
-        if (destino) {
+        if (esAdmin) {
+            mensaje += ' Le llevamos al panel de administración.';
+        } else if (destino) {
             mensaje += ' Te llevamos de vuelta a tu compra.';
         }
 
@@ -486,23 +453,13 @@ function conectarFormularioLogin(navegar) {
             mensaje,
             'success',
             () => {
-                if (destino) {
+                if (esAdmin) {
+                    window.location.assign('admin.html?page=panelAdmin');
+                } else if (destino) {
                     volverAlDestino(navegar, destino);
                 } else {
                     navegar('inicio');
                 }
-=======
-        const esAdmin = esRolAdministrador(resultado.usuario.rol);
-        mostrarModalMensaje(
-            'Sesión iniciada',
-            esAdmin
-                ? `¡Bienvenido/a, ${resultado.usuario.nombre}! Le llevamos al panel de administración.`
-                : `¡Bienvenido/a, ${resultado.usuario.nombre}!`,
-            'success',
-            () => {
-                if (esAdmin) window.location.assign('admin.html?page=panelAdmin');
-                else navegar('inicio');
->>>>>>> origin/main
             }
         );
         } catch (error) {
