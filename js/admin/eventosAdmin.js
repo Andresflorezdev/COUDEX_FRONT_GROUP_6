@@ -1,43 +1,73 @@
-import {
-    guardarAjustesCatalogo,
-    guardarProductos,
-    obtenerAjustesCatalogo,
-    obtenerProductosGuardados
-} from '../productosStorage.js';
+import { obtenerLibrosApi } from '../productosStorage.js';
+import { pedir } from '../api.js';
 
 const PRODUCTOS_POR_PAGINA = 10;
 
-// lee las tarjetas base del html para mostrarlas en el administrador
+// obtiene desde la API los libros disponibles para administrar
 async function cargarProductosBaseCatalogo() {
-    try {
-        const respuesta = await fetch('./pages/catalogo.html');
-        if (!respuesta.ok) throw new Error(`No se pudo cargar el catálogo (${respuesta.status})`);
-        const html = await respuesta.text();
-        const documento = new DOMParser().parseFromString(html, 'text/html');
+    return obtenerLibrosApi({ incluirInactivos: true });
+}
 
-        return [...documento.querySelectorAll('.catalogo-producto-card[data-id]')].map((tarjeta) => {
-            const portada = tarjeta.querySelector('.catalogo-producto-portada');
-            return {
-                id: tarjeta.dataset.id,
-                nombre: tarjeta.dataset.nombre || tarjeta.querySelector('.catalogo-producto-info h2')?.textContent.trim() || 'Libro sin título',
-                autor: tarjeta.dataset.autor || '',
-                editorial: tarjeta.dataset.editorial || '',
-                anio: tarjeta.dataset.anio || '',
-                formato: tarjeta.dataset.formato || '',
-                paginas: tarjeta.dataset.paginas || '',
-                idioma: tarjeta.dataset.idioma || '',
-                categoria: (tarjeta.dataset.categorias || 'otros').split(/\s+/)[0],
-                region: tarjeta.dataset.region || '',
-                descripcion: tarjeta.dataset.descripcion || '',
-                precio: Number(tarjeta.dataset.precio) || 0,
-                stock: tarjeta.dataset.stock === 'true' ? 1 : 0,
-                imagen: portada?.getAttribute('src') || ''
-            };
-        });
-    } catch (error) {
-        console.error('No se pudieron cargar los libros base del catálogo:', error);
-        return [];
+function listaDe(respuesta) {
+    if (Array.isArray(respuesta)) return respuesta;
+    if (Array.isArray(respuesta?.content)) return respuesta.content;
+    if (Array.isArray(respuesta?.pedidos)) return respuesta.pedidos;
+    if (Array.isArray(respuesta?.detalles)) return respuesta.detalles;
+    return [];
+}
+
+function idLibroDe(detalle) {
+    const libro = detalle.libro || detalle.producto || {};
+    return detalle.idLibro ?? detalle.id_libro ?? detalle.libroId ?? detalle.libro_id
+        ?? libro.idLibro ?? libro.id_libro ?? libro.id;
+}
+
+function productoEstaActivo(producto) {
+    if (typeof producto.activo === 'boolean') return producto.activo;
+    const estado = String(producto.estado || '').toLocaleLowerCase('es');
+    return !['inactivo', 'desactivado', 'inactive', 'false'].includes(estado);
+}
+
+async function consultarLibrosConPedidos() {
+    const ids = new Set();
+    let verificado = true;
+    const primeraPagina = await pedir('/api/pedidos');
+    const pedidos = listaDe(primeraPagina);
+    if (Number(primeraPagina?.totalPages) > 1) {
+        const paginas = await Promise.all(Array.from(
+            { length: Number(primeraPagina.totalPages) - 1 },
+            (_, indice) => {
+                const query = new URLSearchParams({ pagina: String(indice + 1), tamano: '100' });
+                return pedir(`/api/pedidos?${query}`);
+            }
+        ));
+        paginas.forEach((pagina) => pedidos.push(...listaDe(pagina)));
     }
+
+    for (const pedido of pedidos) {
+        let detalles = listaDe(pedido.detalles || pedido.productos);
+        if (!detalles.length) {
+            const idPedido = pedido.idPedido ?? pedido.id;
+            if (idPedido === undefined || idPedido === null) {
+                verificado = false;
+                continue;
+            }
+            try {
+                detalles = listaDe(await pedir(`/api/pedidos/${encodeURIComponent(idPedido)}/detalles`));
+            } catch (error) {
+                console.error(`No se pudieron verificar los detalles del pedido ${idPedido}:`, error);
+                verificado = false;
+                continue;
+            }
+        }
+        if (detalles.length === 0) verificado = false;
+        detalles.forEach((detalle) => {
+            const idLibro = idLibroDe(detalle);
+            if (idLibro === undefined || idLibro === null) verificado = false;
+            else ids.add(String(idLibro));
+        });
+    }
+    return { ids, verificado };
 }
 
 // convierte la imagen elegida en datos que se pueden guardar en localstorage
@@ -84,12 +114,34 @@ export async function inicializarFormularioLibros() {
         return;
     }
 
-    const datos = await cargarProductosBaseCatalogo();
-    let productosGuardados = obtenerProductosGuardados();
-    let ajustesCatalogo = obtenerAjustesCatalogo();
+    let datos = [];
+    let errorCarga = '';
+    try {
+        datos = await cargarProductosBaseCatalogo();
+    } catch (error) {
+        errorCarga = error.message || 'No se pudieron cargar los libros desde la API.';
+        console.error(errorCarga, error);
+    }
+    let { ids: idsLibrosConPedidos, verificado: historialPedidosVerificado } = {
+        ids: new Set(),
+        verificado: false
+    };
+    try {
+        ({ ids: idsLibrosConPedidos, verificado: historialPedidosVerificado } = await consultarLibrosConPedidos());
+    } catch (error) {
+        console.error('No se pudo verificar qué libros tienen pedidos:', error);
+    }
     let terminoBusqueda = '';
     let productoEnEdicion = null;
     let paginaActual = 1;
+    const categoriasApi = {
+        clasica: 'literatura_colombiana',
+        poesia: 'poesía_colombiana',
+        historia: 'historia_y_crónicas_de_colombia',
+        infantil: 'literatura_infantil_y_juvenil_colombiana',
+        contemporanea: 'literatura_contemporánea',
+        'realismo-magico': 'realismo_mágico'
+    };
 
     const botonEnviar = formulario.querySelector('button[type="submit"]');
     const botonReset = formulario.querySelector('button[type="reset"]');
@@ -115,27 +167,28 @@ export async function inicializarFormularioLibros() {
         previewImagen.appendChild(imagen);
     }
 
-    // combina libros base del html con productos y ajustes guardados
+    // muestra los libros del backend en la tabla del administrador
     function obtenerProductosVisibles() {
-        return [
-            ...datos
-                .map((producto) => ({ ...producto, ...(ajustesCatalogo[producto.id] || {}), id: producto.id, origen: 'catalogo' }))
-                .filter((producto) => !producto.eliminado),
-            ...productosGuardados.map((producto) => ({ ...producto, origen: 'guardado' }))
-        ];
+        return datos.map((producto) => ({ ...producto, origen: 'api' }));
     }
 
-    // crea el boton de edicion o eliminacion de una fila
-    function crearBotonAccion(texto, accion, producto) {
+    // crea los botones de administración de una fila
+    function crearBotonAccion(texto, accion, producto, { disabled = false, title = '' } = {}) {
         const boton = document.createElement('button');
         boton.type = 'button';
-        boton.className = accion === 'editar'
-            ? 'btn btn-outline-secondary btn-sm me-2'
-            : 'btn btn-outline-danger btn-sm';
+        const clases = {
+            editar: 'btn btn-outline-secondary btn-sm',
+            desactivar: 'btn btn-outline-danger btn-sm',
+            activar: 'btn btn-outline-success btn-sm',
+            eliminar: 'btn btn-outline-danger btn-sm'
+        };
+        boton.className = clases[accion] || 'btn btn-outline-secondary btn-sm';
         boton.textContent = texto;
         boton.dataset.accionProducto = accion;
         boton.dataset.idProducto = producto.id;
         boton.dataset.origenProducto = producto.origen;
+        boton.disabled = disabled;
+        if (title) boton.title = title;
         return boton;
     }
 
@@ -186,9 +239,9 @@ export async function inicializarFormularioLibros() {
         if (productosFiltrados.length === 0) {
             const filaVacia = document.createElement('tr');
             const celdaVacia = document.createElement('td');
-            celdaVacia.colSpan = 7;
+            celdaVacia.colSpan = 8;
             celdaVacia.className = 'text-center text-muted py-4';
-            celdaVacia.textContent = 'No se encontraron productos.';
+            celdaVacia.textContent = errorCarga || 'No se encontraron productos.';
             filaVacia.appendChild(celdaVacia);
             tbody.appendChild(filaVacia);
             return;
@@ -234,11 +287,32 @@ export async function inicializarFormularioLibros() {
             };
             celdaRegion.textContent = nombresRegiones[producto.region] || '—';
 
+            const activo = productoEstaActivo(producto);
+            const celdaEstado = document.createElement('td');
+            celdaEstado.textContent = activo ? 'Activo' : 'Inactivo';
+
             const celdaAcciones = document.createElement('td');
-            celdaAcciones.append(
+            const grupoAcciones = document.createElement('div');
+            grupoAcciones.className = 'admin-table-actions d-flex gap-1 flex-wrap justify-content-center';
+            const tienePedidos = idsLibrosConPedidos.has(String(producto.id));
+            grupoAcciones.append(
                 crearBotonAccion('Editar', 'editar', producto),
-                crearBotonAccion('Eliminar', 'eliminar', producto)
+                crearBotonAccion(activo ? 'Desactivar' : 'Reactivar', activo ? 'desactivar' : 'activar', producto),
+                crearBotonAccion(
+                    'Eliminar',
+                    'eliminar',
+                    producto,
+                    {
+                        disabled: !historialPedidosVerificado || tienePedidos,
+                        title: !historialPedidosVerificado
+                            ? 'No se pudo verificar el historial de pedidos.'
+                            : tienePedidos
+                                ? 'No se puede eliminar: este libro tiene pedidos asociados.'
+                                : 'Eliminar permanentemente este libro.'
+                    }
+                )
             );
+            celdaAcciones.append(grupoAcciones);
 
             fila.append(
                 celdaId,
@@ -247,6 +321,7 @@ export async function inicializarFormularioLibros() {
                 celdaPrecio,
                 celdaStock,
                 celdaRegion,
+                celdaEstado,
                 celdaAcciones
             );
 
@@ -291,31 +366,39 @@ export async function inicializarFormularioLibros() {
         formulario.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
-    // elimina productos nuevos o marca como eliminados los libros base
-    function eliminarProducto(producto) {
-        const confirmacion = confirm(`¿Quieres eliminar "${producto.nombre}"?`);
-        if (!confirmacion) return;
-
-        if (producto.origen === 'catalogo') {
-            ajustesCatalogo = {
-                ...ajustesCatalogo,
-                [producto.id]: { ...producto, eliminado: true }
-            };
-            guardarAjustesCatalogo(ajustesCatalogo);
-        } else {
-            const productosActualizados = productosGuardados.filter((item) => String(item.id) !== String(producto.id));
-            guardarProductos(productosActualizados);
-            productosGuardados = productosActualizados;
-        }
-
-        if (productoEnEdicion?.id === producto.id && productoEnEdicion?.origen === producto.origen) {
-            formulario.reset();
-            finalizarEdicion();
-        }
-
+    async function refrescarLibros() {
+        datos = await cargarProductosBaseCatalogo();
+        errorCarga = '';
         renderizarTabla();
-        console.log('Lista de productos actualizada:');
-        console.log(JSON.stringify(obtenerProductosVisibles(), null, 2));
+    }
+
+    async function activarProducto(producto) {
+        await pedir(`/api/libros/${encodeURIComponent(producto.id)}/activar`, { metodo: 'PATCH' });
+        await refrescarLibros();
+    }
+
+    // conserva el registro y su historial, pero lo desactiva en el catálogo
+    async function desactivarProducto(producto) {
+        const confirmacion = confirm(`¿Quieres desactivar "${producto.nombre}"? Dejará de aparecer en el catálogo.`);
+        if (!confirmacion) return;
+        await pedir(`/api/libros/${encodeURIComponent(producto.id)}`, { metodo: 'DELETE' });
+        await refrescarLibros();
+        if (String(productoEnEdicion?.id) === String(producto.id)) formulario.reset();
+    }
+
+    // eliminación permanente, disponible solo cuando el libro no tiene pedidos asociados
+    async function eliminarProductoPermanente(producto) {
+        if (!historialPedidosVerificado) {
+            throw new Error('No se pudo comprobar el historial; la eliminación permanente está bloqueada.');
+        }
+        if (idsLibrosConPedidos.has(String(producto.id))) {
+            throw new Error('Este libro tiene pedidos asociados y no se puede eliminar permanentemente.');
+        }
+        const confirmacion = confirm(`¿Eliminar permanentemente "${producto.nombre}"? Esta acción no se puede deshacer.`);
+        if (!confirmacion) return;
+        await pedir(`/api/libros/${encodeURIComponent(producto.id)}/permanente`, { metodo: 'DELETE' });
+        await refrescarLibros();
+        if (String(productoEnEdicion?.id) === String(producto.id)) formulario.reset();
     }
 
     renderizarTabla();
@@ -338,7 +421,7 @@ export async function inicializarFormularioLibros() {
     });
 
     // atiende las acciones de cada fila mediante delegacion de eventos
-    tbody.addEventListener('click', (evento) => {
+    tbody.addEventListener('click', async (evento) => {
         const boton = evento.target.closest('[data-accion-producto]');
         if (!boton) return;
 
@@ -352,12 +435,26 @@ export async function inicializarFormularioLibros() {
 
         if (boton.dataset.accionProducto === 'editar') {
             iniciarEdicion(producto);
+        } else if (boton.dataset.accionProducto === 'desactivar') {
+            try {
+                await desactivarProducto(producto);
+            } catch (error) {
+                console.error('No se pudo desactivar el libro:', error);
+                alert(error.message || 'No se pudo desactivar el libro. Inténtalo de nuevo.');
+            }
+        } else if (boton.dataset.accionProducto === 'activar') {
+            try {
+                await activarProducto(producto);
+            } catch (error) {
+                console.error('No se pudo reactivar el libro:', error);
+                alert(error.message || 'No se pudo activar el libro. Inténtalo de nuevo.');
+            }
         } else if (boton.dataset.accionProducto === 'eliminar') {
             try {
-                eliminarProducto(producto);
+                await eliminarProductoPermanente(producto);
             } catch (error) {
-                console.error('No se pudo eliminar el producto guardado:', error);
-                alert('No se pudo eliminar el producto guardado. Inténtalo de nuevo.');
+                console.error('No se pudo eliminar permanentemente el libro:', error);
+                alert(error.message || 'No se pudo eliminar permanentemente. Si tiene pedidos asociados, primero debe conservarse su historial.');
             }
         }
     });
@@ -402,41 +499,30 @@ export async function inicializarFormularioLibros() {
                 ? await leerImagenComoDataURL(archivoImagen)
                 : productoOriginal?.imagen || '';
             const nuevoProducto = {
-                id: productoOriginal
-                    ? productoOriginal.id
-                    : obtenerProductosVisibles().reduce(
-                        (mayorId, producto) => Math.max(mayorId, Number(producto.id) || 0),
-                        0
-                    ) + 1,
-                nombre: valores.get('nombreLibro').toString().trim(),
-                categoria: valores.get('categoria').toString().trim(),
-                region: valores.get('region')?.toString().trim() || '',
+                titulo: valores.get('nombreLibro').toString().trim(),
+                autor: valores.get('autor').toString().trim(),
+                editorial: valores.get('editorial').toString().trim(),
+                categoria: categoriasApi[valores.get('categoria').toString()] || valores.get('categoria').toString(),
+                region: valores.get('region')?.toString().trim().toLocaleUpperCase('es') || null,
                 descripcion: valores.get('descripcion').toString().trim(),
                 precio: Number(valores.get('precio')),
                 stock: Number(valores.get('stock')),
-                imagen: imagenPrincipal,
-                autor: valores.get('autor').toString().trim(),
-                editorial: valores.get('editorial').toString().trim(),
+                imagenUrl: imagenPrincipal,
                 anio: Number(valores.get('anio')),
                 formato: valores.get('formato').toString().trim(),
                 paginas: Number(valores.get('paginas')),
                 idioma: valores.get('idioma').toString().trim()
             };
 
-            if (productoEnEdicion?.origen === 'catalogo') {
-                ajustesCatalogo = { ...ajustesCatalogo, [productoOriginal.id]: { ...nuevoProducto, eliminado: false } };
-                guardarAjustesCatalogo(ajustesCatalogo);
-            } else if (productoEnEdicion?.origen === 'guardado') {
-                const productosActualizados = productosGuardados.map((producto) => (
-                    String(producto.id) === String(productoOriginal.id) ? nuevoProducto : producto
-                ));
-                guardarProductos(productosActualizados);
-                productosGuardados = productosActualizados;
+            if (productoOriginal) {
+                await pedir(`/api/libros/${encodeURIComponent(productoOriginal.id)}`, {
+                    metodo: 'PUT', cuerpo: nuevoProducto
+                });
             } else {
-                const productosActualizados = [...productosGuardados, nuevoProducto];
-                guardarProductos(productosActualizados);
-                productosGuardados = productosActualizados;
+                await pedir('/api/libros', { metodo: 'POST', cuerpo: nuevoProducto });
             }
+            datos = await cargarProductosBaseCatalogo();
+            errorCarga = '';
 
             if (!estabaEditando) {
                 terminoBusqueda = '';
@@ -445,13 +531,11 @@ export async function inicializarFormularioLibros() {
             }
 
             renderizarTabla();
-            console.log('Lista de productos actualizada:');
-            console.log(JSON.stringify(obtenerProductosVisibles(), null, 2));
 
             formulario.reset();
         } catch (error) {
             console.error('No se pudo guardar el producto:', error);
-            alert('No se pudo guardar el producto. La imagen podría ser demasiado grande para el almacenamiento del navegador.');
+            alert(error.message || 'No se pudo guardar el producto en la API.');
         }
     });
 }

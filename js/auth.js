@@ -1,5 +1,6 @@
-// Autenticación simulada con localStorage para el prototipo del sitio.
-const CLAVE_USUARIOS = 'ratonBiblioteca_usuarios';
+import { pedir, guardarToken, hayToken } from './api.js';
+
+// Perfil visible en la interfaz; las credenciales se validan en el backend.
 const CLAVE_SESION = 'ratonBiblioteca_sesion';
 const CLAVE_RETORNO = 'ratonBiblioteca_retorno';
 const VIGENCIA_RETORNO = 30 * 60 * 1000;
@@ -7,6 +8,7 @@ let eventosGlobalesConectados = false;
 // correo escrito en login o registro, para no pedirlo de nuevo al cambiar de pestaña
 let correoTemporal = '';
 
+<<<<<<< HEAD
 function leerJSON(clave, valorInicial) {
     try {
         const valor = localStorage.getItem(clave);
@@ -91,8 +93,11 @@ export function obtenerUsuarios() {
     return [];
 }
 
+=======
+>>>>>>> origin/main
 export function obtenerSesion() {
-    const sesion = leerJSON(CLAVE_SESION, null);
+    let sesion = null;
+    try { sesion = JSON.parse(localStorage.getItem(CLAVE_SESION)); } catch { /* sesión inválida */ }
 
     if (sesion && typeof sesion === 'object') {
         return sesion;
@@ -101,132 +106,61 @@ export function obtenerSesion() {
     return null;
 }
 
+export function esRolAdministrador(rol) {
+    const valor = String(rol || '').trim().toLocaleLowerCase('es');
+    return ['admin', 'administrador', 'role_admin', 'role_administrador'].includes(valor);
+}
+
+export function esAdministrador() {
+    return esRolAdministrador(obtenerSesion()?.rol);
+}
+
 function normalizarCorreo(correo) {
     return String(correo || '').trim().toLocaleLowerCase('es');
 }
 
 export function registrarUsuario(datos) {
-    const usuarios = obtenerUsuarios();
-    const correo = normalizarCorreo(datos.correo);
-
-    if (usuarios.some((usuario) => normalizarCorreo(usuario.correo) === correo)) {
-        return { correcto: false, mensaje: 'Ya existe una cuenta registrada con ese correo.' };
-    }
-
-    let id;
-    if (globalThis.crypto && globalThis.crypto.randomUUID) {
-        id = globalThis.crypto.randomUUID();
-    } else {
-        id = `usuario-${Date.now()}`;
-    }
-
-    const usuario = {
-        id: id,
-        nombre: String(datos.nombre || '').trim(),
-        apellido: String(datos.apellido || '').trim(),
-        correo: correo,
-        celular: String(datos.celular || '').trim(),
-        contrasena: String(datos.contrasena || '')
-    };
-
-    try {
-        localStorage.setItem(CLAVE_USUARIOS, JSON.stringify([...usuarios, usuario]));
-        return { correcto: true, usuario };
-    } catch (error) {
-        console.error('No se pudo guardar el usuario:', error);
-        return { correcto: false, mensaje: 'No se pudo guardar la cuenta en este navegador.' };
-    }
+    return pedir('/api/auth/registro', { metodo: 'POST', cuerpo: {
+        nombres: datos.nombre, apellidos: datos.apellido, correo: normalizarCorreo(datos.correo),
+        telefono: datos.celular, password: datos.contrasena
+    } });
 }
 
-// datos del usuario que se copian a la sesión (nunca la contraseña)
-function crearSesion(usuario) {
-    return {
-        id: usuario.id,
-        nombre: usuario.nombre,
-        apellido: usuario.apellido,
-        correo: usuario.correo,
-        celular: usuario.celular,
-        ciudad: usuario.ciudad || '',
-        direccion: usuario.direccion || '',
-        preferencias: Array.isArray(usuario.preferencias) ? usuario.preferencias : []
-    };
-}
-
-// guarda los cambios hechos desde la página Mi perfil en la cuenta y en la sesión activa
-export function actualizarPerfil(cambios) {
-    const sesion = obtenerSesion();
-    if (!sesion) {
-        return { correcto: false, mensaje: 'Inicie sesión para guardar los cambios.' };
-    }
-
-    const usuarios = obtenerUsuarios();
-    const indice = usuarios.findIndex((usuario) => usuario.id === sesion.id);
-    if (indice === -1) {
-        return { correcto: false, mensaje: 'No encontramos su cuenta en este navegador.' };
-    }
-
-    const correo = normalizarCorreo(cambios.correo);
-    if (usuarios.some((usuario, posicion) => posicion !== indice && normalizarCorreo(usuario.correo) === correo)) {
-        return { correcto: false, campo: 'correo', mensaje: 'Ya existe una cuenta registrada con ese correo.' };
-    }
-
-    const usuario = {
-        ...usuarios[indice],
-        nombre: String(cambios.nombre || '').trim(),
-        apellido: String(cambios.apellido || '').trim(),
-        correo: correo,
-        celular: String(cambios.celular || '').trim(),
-        ciudad: String(cambios.ciudad || '').trim(),
-        direccion: String(cambios.direccion || '').trim(),
-        preferencias: Array.isArray(cambios.preferencias) ? cambios.preferencias.map(String) : []
-    };
-
+export async function iniciarSesion(correo, contrasena) {
+    const { token } = await pedir('/api/auth/login', { metodo: 'POST', cuerpo: {
+        correo: normalizarCorreo(correo), password: contrasena
+    } });
+    guardarToken(token);
     try {
-        const actualizados = [...usuarios];
-        actualizados[indice] = usuario;
-        localStorage.setItem(CLAVE_USUARIOS, JSON.stringify(actualizados));
-        localStorage.setItem(CLAVE_SESION, JSON.stringify(crearSesion(usuario)));
-    } catch (error) {
-        console.error('No se pudo guardar el perfil:', error);
-        return { correcto: false, mensaje: 'No se pudieron guardar los cambios en este navegador.' };
-    }
-
-    actualizarNavegacionAuth();
-    return { correcto: true, usuario: crearSesion(usuario) };
-}
-
-export function iniciarSesion(correo, contrasena) {
-    const correoNormalizado = normalizarCorreo(correo);
-    const usuario = obtenerUsuarios().find((item) => (
-        normalizarCorreo(item.correo) === correoNormalizado
-        && item.contrasena === String(contrasena || '')
-    ));
-
-    if (!usuario) {
-        return { correcto: false, mensaje: 'Correo o contraseña inválidos.' };
-    }
-
-    const sesion = crearSesion(usuario);
-
-    try {
+        const perfil = await pedir('/api/auth/me');
+        const sesion = { id: perfil.idUsuario, nombre: perfil.nombres, apellido: perfil.apellidos,
+            correo: perfil.correo, celular: perfil.telefono, rol: perfil.rol };
         localStorage.setItem(CLAVE_SESION, JSON.stringify(sesion));
         return { correcto: true, usuario: sesion };
     } catch (error) {
-        console.error('No se pudo guardar la sesión:', error);
-        return { correcto: false, mensaje: 'No se pudo iniciar sesión en este navegador.' };
+        guardarToken(null);
+        throw error;
     }
 }
 
 export function cerrarSesion() {
+    guardarToken(null);
     localStorage.removeItem(CLAVE_SESION);
 }
 
 export function actualizarNavegacionAuth() {
     const sesion = obtenerSesion();
+    const esAdmin = esRolAdministrador(sesion?.rol);
     const enlaceRegistro = document.querySelector('#nav-registrar');
     const enlaceLogin = document.querySelector('#nav-login');
     const menuCuenta = document.querySelector('#nav-cuenta');
     const nombreCuenta = document.querySelector('#nav-cuenta-nombre');
+    document.querySelectorAll('[data-rol-admin]').forEach((elemento) => {
+        elemento.classList.toggle('d-none', !esAdmin);
+    });
+    document.querySelectorAll('[data-rol-usuario]').forEach((elemento) => {
+        elemento.classList.toggle('d-none', esAdmin);
+    });
 
     if (enlaceRegistro) {
         if (sesion) {
@@ -256,7 +190,7 @@ export function actualizarNavegacionAuth() {
         if (sesion.nombre) {
             nombreCuenta.textContent = sesion.nombre;
         } else {
-            nombreCuenta.textContent = 'lector';
+            nombreCuenta.textContent = 'Mi cuenta';
         }
     }
 }
@@ -306,43 +240,19 @@ export function mostrarModalRequiereSesion(navegar) {
 
     bootstrap.Modal.getOrCreateInstance(modalElemento).show();
 }
-// espera a que perfil.js termine de dibujar la página para que el desplazamiento llegue al sitio correcto
-function esperarPerfilListo() {
-    return new Promise((resolver) => {
-        const raiz = document.querySelector('#perfil');
-        if (!raiz || raiz.dataset.listo) {
-            resolver();
-            return;
-        }
-
-        const terminar = () => {
-            clearTimeout(limite);
-            document.removeEventListener('perfil:listo', terminar);
-            resolver();
-        };
-        const limite = setTimeout(terminar, 3000);
-        document.addEventListener('perfil:listo', terminar);
-    });
-}
-
-// abre la página de la cuenta; con "pedidos", "perfil" o "favoritos" muestra esa pestaña
-async function irAPerfil(navegar, pestana) {
-    if (typeof navegar !== 'function') {
-        window.location.href = 'index.html?page=perfil';
+function mostrarModalPerfil() {
+    const sesion = obtenerSesion();
+    if (!sesion) {
         return;
     }
 
-    await navegar('perfil');
-    await esperarPerfilListo();
-    if (pestana) {
-        document.dispatchEvent(new CustomEvent('perfil:pestana', { detail: { pestana } }));
-    }
-
-    const destino = pestana ? document.getElementById('panel-barra') : null;
-    if (destino) {
-        destino.scrollIntoView({ behavior: 'smooth' });
-    } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.querySelector('#perfil-auth-nombre').textContent = sesion.nombre || '—';
+    document.querySelector('#perfil-auth-apellido').textContent = sesion.apellido || '—';
+    document.querySelector('#perfil-auth-correo').textContent = sesion.correo || '—';
+    document.querySelector('#perfil-auth-celular').textContent = sesion.celular || '—';
+    const modalPerfil = document.querySelector('#modal-auth-perfil');
+    if (modalPerfil) {
+        bootstrap.Modal.getOrCreateInstance(modalPerfil).show();
     }
 }
 
@@ -505,7 +415,8 @@ function conectarFormularioRegistro(navegar) {
         }
         if (!formulario.reportValidity()) return;
 
-        const resultado = registrarUsuario({
+        try {
+        await registrarUsuario({
             nombre: formulario.elements.nombre.value,
             apellido: formulario.elements.apellido.value,
             correo: formulario.elements.correo.value,
@@ -513,6 +424,7 @@ function conectarFormularioRegistro(navegar) {
             contrasena: campoContrasena.value
         });
 
+<<<<<<< HEAD
         if (!resultado.correcto) {
             mostrarModalMensaje('No se pudo crear la cuenta', resultado.mensaje, 'error');
             return;
@@ -520,6 +432,8 @@ function conectarFormularioRegistro(navegar) {
 
         // el login se abre con el correo ya escrito
         correoTemporal = resultado.usuario.correo;
+=======
+>>>>>>> origin/main
         formulario.reset();
         mostrarModalMensaje(
             'Cuenta creada',
@@ -527,6 +441,9 @@ function conectarFormularioRegistro(navegar) {
             'success',
             () => navegar('login')
         );
+        } catch (error) {
+            mostrarModalMensaje('No se pudo crear la cuenta', error.message, 'error');
+        }
     });
 }
 
@@ -548,16 +465,13 @@ function conectarFormularioLogin(navegar) {
         evento.preventDefault();
         if (!formulario.reportValidity()) return;
 
-        const resultado = iniciarSesion(
+        try {
+        const resultado = await iniciarSesion(
             formulario.elements.correo.value,
             formulario.elements.contrasena.value
         );
-        if (!resultado.correcto) {
-            mostrarModalMensaje('No se pudo iniciar sesión', resultado.mensaje, 'error');
-            return;
-        }
-
         actualizarNavegacionAuth();
+<<<<<<< HEAD
         correoTemporal = '';
 
         // si venía a comprar, vuelve a ese punto con el carrito abierto
@@ -577,12 +491,28 @@ function conectarFormularioLogin(navegar) {
                 } else {
                     navegar('inicio');
                 }
+=======
+        const esAdmin = esRolAdministrador(resultado.usuario.rol);
+        mostrarModalMensaje(
+            'Sesión iniciada',
+            esAdmin
+                ? `¡Bienvenido/a, ${resultado.usuario.nombre}! Le llevamos al panel de administración.`
+                : `¡Bienvenido/a, ${resultado.usuario.nombre}!`,
+            'success',
+            () => {
+                if (esAdmin) window.location.assign('admin.html?page=panelAdmin');
+                else navegar('inicio');
+>>>>>>> origin/main
             }
         );
+        } catch (error) {
+            mostrarModalMensaje('No se pudo iniciar sesión', error.message, 'error');
+        }
     });
 }
 
 export function inicializarAuth(navegar) {
+    if (!hayToken()) localStorage.removeItem(CLAVE_SESION);
     actualizarNavegacionAuth();
     conectarFormularioRegistro(navegar);
     conectarFormularioLogin(navegar);
@@ -593,17 +523,30 @@ export function inicializarAuth(navegar) {
         if (evento.target.closest('[data-auth-cerrar]')) {
             cerrarSesion();
             actualizarNavegacionAuth();
-            document.dispatchEvent(new CustomEvent('auth:sesion-cambio'));
+            if (typeof navegar === 'function') navegar('inicio');
+            else window.location.replace('index.html?page=inicio');
         }
         const enlacePerfil = evento.target.closest('[data-auth-perfil]');
         if (enlacePerfil) {
-            irAPerfil(navegar, enlacePerfil.dataset.authPerfil);
+            const seccion = enlacePerfil.dataset.authPerfil;
+            if (typeof navegar === 'function') {
+                navegar('perfil').then(() => {
+                    const pestana = document.querySelector(`[data-pestana="${seccion}"]`);
+                    if (pestana) pestana.click();
+                });
+            } else {
+                window.location.href = `index.html?page=perfil&seccion=${encodeURIComponent(seccion)}`;
+            }
         }
     });
 
     window.addEventListener('storage', (evento) => {
-        if (evento.key === CLAVE_SESION || evento.key === CLAVE_USUARIOS) {
+        if (evento.key === CLAVE_SESION) {
             actualizarNavegacionAuth();
         }
+    });
+    window.addEventListener('raton:sesion-expirada', () => {
+        cerrarSesion();
+        actualizarNavegacionAuth();
     });
 }

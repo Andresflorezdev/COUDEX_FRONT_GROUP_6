@@ -11,6 +11,47 @@
 
 import { loadFragmentAdmin, loadPageAdmin } from './loadContentAdmin.js';
 import { inicializarFormularioLibros } from "./eventosAdmin.js";
+import { esRolAdministrador, cerrarSesion } from '../auth.js';
+import { pedir, hayToken } from '../api.js';
+
+/**
+ * Guardia de acceso: solo entra quien tenga sesión de administrador.
+ * Sin sesión va al login; con sesión de usuario normal va al sitio.
+ */
+async function validarAcceso() {
+    if (!hayToken()) {
+        window.location.replace('index.html?page=login');
+        return null;
+    }
+
+    try {
+        const usuario = await pedir('/api/auth/me');
+        if (esRolAdministrador(usuario?.rol)) return usuario;
+        window.location.replace('index.html');
+        return null;
+    } catch (error) {
+        console.error('No se pudo validar el acceso al panel:', error);
+        window.location.replace('index.html?page=login');
+        return null;
+    }
+}
+
+/** Muestra el nombre del administrador y conecta el cierre de sesión del header. */
+function initSesionAdmin(sesion) {
+    const nombre = document.querySelector('#admin-nombre');
+    if (nombre && sesion) {
+        nombre.textContent = sesion.nombre || sesion.nombres || 'Administrador';
+    }
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('[data-admin-cerrar]')) return;
+        cerrarSesion();
+        window.location.replace('index.html?page=login');
+    });
+
+    // si la sesión se cierra o cambia en otra pestaña, se vuelve a validar
+    window.addEventListener('storage', () => { void validarAcceso(); });
+}
 
 /** paginas disponibles */
 const PAGES = {
@@ -77,6 +118,11 @@ window.addEventListener('popstate', async (e) => {
 /** inicio del administrador */
 // carga componentes compartidos y prepara la pagina inicial
 (async () => {
+    // 0. validar el rol antes de mostrar nada
+    const usuarioAdmin = await validarAcceso();
+    if (!usuarioAdmin) return;
+    document.body.hidden = false;
+
     // cargar componentes compartidos
     await Promise.all([
         loadFragmentAdmin('./components/admin/header.html', '#admin-header'),
@@ -90,4 +136,5 @@ window.addEventListener('popstate', async (e) => {
 
     // registrar eventos de navegacion
     initNavLinks();
+    initSesionAdmin(usuarioAdmin);
 })();

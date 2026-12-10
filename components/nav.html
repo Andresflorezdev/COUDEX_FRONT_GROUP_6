@@ -31,9 +31,12 @@
                         <i class="bi bi-chevron-down" aria-hidden="true"></i>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end">
-                        <li><button class="dropdown-item" type="button" data-auth-perfil="pedidos">Mis pedidos</button></li>
-                        <li><button class="dropdown-item" type="button" data-auth-perfil="perfil">Mi perfil</button></li>
-                        <li><button class="dropdown-item" type="button" data-auth-perfil="favoritos">Mis favoritos</button></li>
+                        <!-- solo usuarios -->
+                        <li data-rol-usuario><button class="dropdown-item" type="button" data-auth-perfil="pedidos">Mis pedidos</button></li>
+                        <li data-rol-usuario><button class="dropdown-item" type="button" data-auth-perfil="perfil">Mi perfil</button></li>
+                        <li data-rol-usuario><button class="dropdown-item" type="button" data-auth-perfil="favoritos">Mis favoritos</button></li>
+                        <!-- solo administradores -->
+                        <li data-rol-admin class="d-none"><a class="dropdown-item" href="admin.html?page=panelAdmin">Panel de administración</a></li>
                         <li><hr class="dropdown-divider"></li>
                         <li><button class="dropdown-item" type="button" data-auth-cerrar>Cerrar sesión</button></li>
                     </ul>
