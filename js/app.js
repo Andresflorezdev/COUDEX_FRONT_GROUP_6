@@ -14,8 +14,13 @@
   import { initCatalogo } from './catalogo.js';
   import { initInicio } from './inicio.js';
   import { initInfoCompra } from './infoCompra.js';
+<<<<<<< HEAD
+  import { initPerfil } from './perfil.js';
+  import { inicializarAuth, obtenerSesion, limpiarEstadoAuth } from './auth.js';
+=======
   import { initPerfilApi } from './perfilApi.js';
   import { inicializarAuth } from './auth.js';
+>>>>>>> origin/main
   import { mostrarModal,
     actualizarVistaCarrito,initCarrito} from './carrito.js';
 
@@ -73,6 +78,14 @@
   }
 
   /**
+   * Con la sesión iniciada, login y registro no tienen sentido: se va al inicio.
+   */
+  function paginaPermitida(page) {
+    const esAuth = page === 'login' || page === 'registro';
+    return esAuth && obtenerSesion() ? DEFAULT_PAGE : page;
+  }
+
+  /**
    * Navega a una página SPA:
    *  - Carga el fragmento HTML en #main.
    *  - Actualiza la URL sin recargar.
@@ -80,12 +93,26 @@
    */
   async function navigateTo(page, productoId = null, categoria = null) {
     if (!PAGES[page]) page = DEFAULT_PAGE;
+    let reemplazar = false;
+    if (paginaPermitida(page) !== page) {
+      // se reemplaza la entrada del historial para que Atrás no vuelva a login
+      page = DEFAULT_PAGE;
+      productoId = null;
+      categoria = null;
+      reemplazar = true;
+    }
+    if (page !== 'login' && page !== 'registro') limpiarEstadoAuth();
     const file = PAGES[page];
     await loadPage(file);
     const parametros = new URLSearchParams({ page });
     if (productoId) parametros.set('producto', productoId);
     if (categoria) parametros.set('categoria', categoria);
-    history.pushState({ page, productoId, categoria }, '', `?${parametros.toString()}`);
+    const estado = { page, productoId, categoria };
+    if (reemplazar) {
+      history.replaceState(estado, '', `?${parametros.toString()}`);
+    } else {
+      history.pushState(estado, '', `?${parametros.toString()}`);
+    }
 
     // Re-inicializa eventos que requieren elementos del DOM recién inyectado
     initPageFeatures();
@@ -137,7 +164,12 @@
 
   /** Manejo del botón Atrás / Adelante del navegador */
   window.addEventListener('popstate', async (e) => {
-    const page = e.state?.page ?? getRequestedPage();
+    let page = e.state?.page ?? getRequestedPage();
+    if (paginaPermitida(page) !== page) {
+      page = DEFAULT_PAGE;
+      history.replaceState({ page }, '', `?page=${page}`);
+    }
+    if (page !== 'login' && page !== 'registro') limpiarEstadoAuth();
     const file = PAGES[page] ?? DEFAULT_PAGE;
     await loadPage(file);
     initPageFeatures();
@@ -154,7 +186,12 @@
     ]);
 
     // 2. Cargar la página inicial
-    const startPage = getRequestedPage();
+    let startPage = getRequestedPage();
+    if (paginaPermitida(startPage) !== startPage) {
+      startPage = DEFAULT_PAGE;
+      history.replaceState({ page: startPage }, '', `?page=${startPage}`);
+    }
+    if (startPage !== 'login' && startPage !== 'registro') limpiarEstadoAuth();
     await loadPage(PAGES[startPage] ?? DEFAULT_PAGE);
     setActiveNav(startPage);
 
