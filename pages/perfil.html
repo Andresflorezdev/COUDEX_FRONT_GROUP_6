@@ -1,0 +1,240 @@
+<!-- vista parcial: index.html inyecta el header y el footer compartidos. -->
+<div id="perfil" class="panel">
+    <div class="panel-contenedor">
+        <nav class="panel-migas" aria-label="Ruta de navegación">
+            <a href="index.html" data-page="inicio">Inicio</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Mi Cuenta</span>
+        </nav>
+
+        <!-- se muestra cuando no hay una sesión iniciada -->
+        <section id="perfil-sin-sesion" class="panel-sin-sesion" aria-labelledby="perfil-sin-sesion-titulo" hidden>
+            <span class="panel-sin-sesion-icono" aria-hidden="true"><i class="bi bi-person-fill"></i></span>
+            <h1 id="perfil-sin-sesion-titulo">Inicie sesión para ver su cuenta</h1>
+            <p>Así podemos mostrarle sus pedidos, sus datos y sus libros favoritos.</p>
+            <div class="panel-acciones">
+                <a class="panel-boton" href="index.html" data-page="login">Iniciar sesión</a>
+                <a class="panel-boton panel-boton-borde" href="index.html" data-page="registro">Registrarme</a>
+            </div>
+        </section>
+
+        <div id="perfil-contenido" hidden>
+            <header class="panel-encabezado">
+                <h1 class="panel-titulo">¡Qué bueno tenerlo de vuelta por el <span>parche</span>!</h1>
+                <p id="panel-saludo" class="panel-saludo"></p>
+            </header>
+
+            <!-- resumen calculado con los pedidos de la cuenta -->
+            <ul class="panel-resumen" aria-label="Resumen de su cuenta">
+                <li class="panel-dato">
+                    <span class="panel-dato-numero" id="panel-total-pedidos" aria-hidden="true">00</span>
+                    <div class="panel-dato-texto">
+                        <p class="panel-dato-titulo">Total pedidos</p>
+                        <p class="panel-dato-detalle">Desde que se unió al parche</p>
+                    </div>
+                </li>
+                <li class="panel-dato">
+                    <span class="panel-dato-numero" id="panel-en-camino" aria-hidden="true">00</span>
+                    <div class="panel-dato-texto">
+                        <p class="panel-dato-titulo">En camino</p>
+                        <p class="panel-dato-detalle">Su próxima lectura ya va cerca</p>
+                    </div>
+                </li>
+                <li class="panel-dato">
+                    <span class="panel-dato-numero" id="panel-libros" aria-hidden="true">00</span>
+                    <div class="panel-dato-texto">
+                        <p class="panel-dato-titulo">Libros comprados</p>
+                        <p class="panel-dato-detalle">Siete historias, mil lugares</p>
+                    </div>
+                </li>
+            </ul>
+
+            <div id="panel-barra" class="panel-barra">
+                <div class="panel-pestanas" role="tablist" aria-label="Secciones de su cuenta">
+                    <button type="button" class="panel-pestana" role="tab" id="pestana-pedidos" data-pestana="pedidos" aria-controls="panel-pedidos" aria-selected="true">Mis pedidos</button>
+                    <button type="button" class="panel-pestana" role="tab" id="pestana-perfil" data-pestana="perfil" aria-controls="panel-perfil" aria-selected="false" tabindex="-1">Mi perfil</button>
+                    <button type="button" class="panel-pestana" role="tab" id="pestana-favoritos" data-pestana="favoritos" aria-controls="panel-favoritos" aria-selected="false" tabindex="-1">Mis favoritos</button>
+                </div>
+                <button type="button" class="panel-cerrar" data-auth-cerrar>Cerrar sesión <i class="bi bi-arrow-up-right" aria-hidden="true"></i></button>
+            </div>
+
+            <!-- Mis pedidos -->
+            <section id="panel-pedidos" class="panel-seccion" role="tabpanel" aria-labelledby="pestana-pedidos" tabindex="0">
+                <div class="panel-seccion-encabezado">
+                    <div>
+                        <h2 class="panel-seccion-titulo">Mis pedidos</h2>
+                        <p class="panel-seccion-texto">Cada pedido, un nuevo capítulo. Siga aquí el viaje de sus libros.</p>
+                    </div>
+                    <div class="panel-filtro" id="panel-filtro">
+                        <label class="panel-etiqueta" for="panel-filtro-estado">Filtrar por estado</label>
+                        <select id="panel-filtro-estado" class="panel-filtro-select">
+                            <option value="todos">Todos los estados</option>
+                            <option value="preparando">Preparando</option>
+                            <option value="en-camino">En camino</option>
+                            <option value="entregado">Entregado</option>
+                        </select>
+                        <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                    </div>
+                </div>
+
+                <div id="panel-pedidos-tabla" class="panel-tabla">
+                    <div class="panel-tabla-cabecera" aria-hidden="true">
+                        <span>N.º pedido</span>
+                        <span>Fecha</span>
+                        <span>Estado</span>
+                        <span>Libros</span>
+                        <span>Total COP</span>
+                        <span>Detalle</span>
+                    </div>
+                    <ul id="panel-pedidos-lista" class="panel-pedidos-lista"></ul>
+                </div>
+
+                <div id="panel-pedidos-pie" class="panel-tabla-pie">
+                    <p id="panel-pedidos-conteo" aria-live="polite"></p>
+                    <p>Valores en pesos colombianos (COP).</p>
+                </div>
+
+                <div id="panel-pedidos-vacio" class="panel-vacio" hidden>
+                    <span class="panel-vacio-icono" aria-hidden="true"><i class="bi bi-bag"></i></span>
+                    <h3 id="panel-pedidos-vacio-titulo">Aún no tiene pedidos</h3>
+                    <p id="panel-pedidos-vacio-texto">Cuando haga su primera compra, su historia empieza a contarse aquí.</p>
+                    <a id="panel-pedidos-vacio-boton" class="panel-boton" href="index.html" data-page="catalogo">Ir al catálogo</a>
+                </div>
+            </section>
+
+            <!-- Mi perfil -->
+            <section id="panel-perfil" class="panel-seccion" role="tabpanel" aria-labelledby="pestana-perfil" tabindex="0" hidden>
+                <div class="panel-seccion-encabezado panel-perfil-encabezado">
+                    <div>
+                        <h2 class="panel-seccion-titulo">Mi perfil</h2>
+                        <p class="panel-seccion-texto">Sus datos al día, sus libros en el lugar correcto.</p>
+                    </div>
+                    <p class="panel-sobretitulo">Su cuenta, a su manera</p>
+                </div>
+
+                <div class="panel-perfil-cuerpo">
+                    <form id="perfil-formulario" class="panel-formulario" novalidate>
+                        <h3 class="panel-formulario-titulo">Información personal</h3>
+                        <p class="panel-formulario-ayuda">Todos los campos son obligatorios, excepto las preferencias lectoras.</p>
+
+                        <div class="panel-campos">
+                            <div class="panel-campo">
+                                <label for="perfil-campo-nombre">Nombre completo</label>
+                                <input id="perfil-campo-nombre" name="nombre" type="text" autocomplete="name" maxlength="80" aria-describedby="perfil-error-nombre" required>
+                                <p class="panel-error" id="perfil-error-nombre" hidden></p>
+                            </div>
+                            <div class="panel-campo">
+                                <label for="perfil-campo-correo">Correo electrónico</label>
+                                <input id="perfil-campo-correo" name="correo" type="email" autocomplete="email" maxlength="100" aria-describedby="perfil-error-correo" required>
+                                <p class="panel-error" id="perfil-error-correo" hidden></p>
+                            </div>
+                            <div class="panel-campo">
+                                <label for="perfil-campo-celular">Teléfono / WhatsApp</label>
+                                <div class="panel-telefono">
+                                    <span aria-hidden="true">+57</span>
+                                    <input id="perfil-campo-celular" name="celular" type="tel" autocomplete="tel-national" inputmode="numeric" maxlength="10" placeholder="3101234567" aria-describedby="perfil-error-celular" required>
+                                </div>
+                                <p class="panel-error" id="perfil-error-celular" hidden></p>
+                            </div>
+                            <div class="panel-campo">
+                                <label for="perfil-campo-ciudad">Ciudad / Departamento</label>
+                                <div class="panel-select">
+                                    <select id="perfil-campo-ciudad" name="ciudad" autocomplete="address-level2" aria-describedby="perfil-error-ciudad" required>
+                                        <option value="">Seleccione su ciudad</option>
+                                        <option>Armenia, Quindío</option>
+                                        <option>Barranquilla, Atlántico</option>
+                                        <option>Bogotá, D. C.</option>
+                                        <option>Bucaramanga, Santander</option>
+                                        <option>Cali, Valle del Cauca</option>
+                                        <option>Cartagena, Bolívar</option>
+                                        <option>Cúcuta, Norte de Santander</option>
+                                        <option>Fusagasugá, Cundinamarca</option>
+                                        <option>Ibagué, Tolima</option>
+                                        <option>Manizales, Caldas</option>
+                                        <option>Medellín, Antioquia</option>
+                                        <option>Montería, Córdoba</option>
+                                        <option>Neiva, Huila</option>
+                                        <option>Pasto, Nariño</option>
+                                        <option>Pereira, Risaralda</option>
+                                        <option>Popayán, Cauca</option>
+                                        <option>Santa Marta, Magdalena</option>
+                                        <option>Tunja, Boyacá</option>
+                                        <option>Valledupar, Cesar</option>
+                                        <option>Villavicencio, Meta</option>
+                                        <option>Otra ciudad de Colombia</option>
+                                    </select>
+                                    <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                                </div>
+                                <p class="panel-error" id="perfil-error-ciudad" hidden></p>
+                            </div>
+                            <div class="panel-campo panel-campo-ancho">
+                                <label for="perfil-campo-direccion">Dirección de envío</label>
+                                <input id="perfil-campo-direccion" name="direccion" type="text" autocomplete="street-address" maxlength="120" aria-describedby="perfil-error-direccion" required>
+                                <p class="panel-error" id="perfil-error-direccion" hidden></p>
+                            </div>
+                        </div>
+
+                        <fieldset class="panel-preferencias">
+                            <legend>Preferencias lectoras</legend>
+                            <p class="panel-formulario-ayuda">Elija las historias que más le mueven el corazón.</p>
+                            <div class="panel-chips">
+                                <button type="button" class="panel-chip" aria-pressed="false" data-preferencia="Realismo mágico"><i class="bi bi-plus" aria-hidden="true"></i><span>Realismo mágico</span></button>
+                                <button type="button" class="panel-chip" aria-pressed="false" data-preferencia="Poesía"><i class="bi bi-plus" aria-hidden="true"></i><span>Poesía</span></button>
+                                <button type="button" class="panel-chip" aria-pressed="false" data-preferencia="Crónicas"><i class="bi bi-plus" aria-hidden="true"></i><span>Crónicas</span></button>
+                                <button type="button" class="panel-chip" aria-pressed="false" data-preferencia="Novela histórica"><i class="bi bi-plus" aria-hidden="true"></i><span>Novela histórica</span></button>
+                            </div>
+                        </fieldset>
+
+                        <div class="panel-formulario-pie">
+                            <button type="submit" class="panel-boton panel-boton-guardar">Guardar cambios</button>
+                            <p id="perfil-mensaje" class="panel-mensaje" role="status" aria-live="polite" hidden></p>
+                        </div>
+                    </form>
+
+                    <aside class="panel-lateral" aria-label="Información de su cuenta">
+                        <section class="panel-tarjeta panel-tarjeta-oscura">
+                            <p class="panel-sobretitulo panel-sobretitulo-claro">El parche empieza con usted</p>
+                            <h3>Un perfil tan suyo como su biblioteca.</h3>
+                            <p class="panel-tarjeta-texto">Sus gustos nos ayudan a acercarle historias de nuestra tierra que vale la pena descubrir.</p>
+                            <p class="panel-tarjeta-lema">Historias colombianas, para cada forma de leer.</p>
+                        </section>
+                        <section class="panel-tarjeta panel-tarjeta-clara">
+                            <h3>Su información, bien cuidada.</h3>
+                            <p class="panel-tarjeta-texto">Usamos sus datos para gestionar su cuenta y llevar sus libros a casa. Sus preferencias son opcionales.</p>
+                            <!-- el sitio aún no tiene una página de política de privacidad -->
+                            <a class="panel-enlace" href="#" data-privacidad>Ver política de privacidad <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                        </section>
+                    </aside>
+                </div>
+            </section>
+
+            <!-- Mis favoritos: libros guardados con el corazón del catálogo -->
+            <section id="panel-favoritos" class="panel-seccion panel-favoritos" role="tabpanel" aria-labelledby="pestana-favoritos" tabindex="0" hidden>
+                <div class="panel-seccion-encabezado">
+                    <div>
+                        <h2 id="perfil-favoritos-titulo" class="panel-seccion-titulo" tabindex="-1">Mis favoritos</h2>
+                        <p class="panel-seccion-texto">Toque el corazón de un libro para quitarlo de esta lista.</p>
+                    </div>
+                    <p id="perfil-favoritos-conteo" class="panel-conteo" aria-live="polite"></p>
+                </div>
+
+                <div id="perfil-favoritos-grid" class="catalogo-libros-grid panel-favoritos-grid"></div>
+
+                <div id="perfil-favoritos-vacio" class="panel-vacio" hidden>
+                    <span class="panel-vacio-icono" aria-hidden="true"><i class="bi bi-heart"></i></span>
+                    <h3>Aún no tiene libros favoritos</h3>
+                    <p>Toque el corazón en cualquier libro del catálogo y aparecerá aquí.</p>
+                    <a class="panel-boton" href="index.html" data-page="catalogo">Ir al catálogo</a>
+                </div>
+            </section>
+
+            <aside class="panel-ayuda" aria-labelledby="panel-ayuda-titulo">
+                <div>
+                    <h2 id="panel-ayuda-titulo">¿Un enredo con su pedido?</h2>
+                    <p>Aquí le ayudamos, de persona a persona.</p>
+                </div>
+                <a class="panel-boton-whatsapp" href="https://wa.me/573001234567" target="_blank" rel="noopener noreferrer">Conversemos por WhatsApp <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+            </aside>
+        </div>
+    </div>
+</div>

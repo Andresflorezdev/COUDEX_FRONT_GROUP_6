@@ -38,9 +38,10 @@ import { pedir } from './api.js';
             );
             contadores.forEach((contador) => {
                 contador.textContent = cantidadTotal;
+                // el contador del encabezado ("Carrito (0)") no se oculta nunca
                 contador.classList.toggle(
                     'd-none',
-                    cantidadTotal === 0
+                    cantidadTotal === 0 && !contador.hasAttribute('data-contador-fijo')
                 );
             });
         }

@@ -11,6 +11,42 @@
 
 import { loadFragmentAdmin, loadPageAdmin } from './loadContentAdmin.js';
 import { inicializarFormularioLibros } from "./eventosAdmin.js";
+import { esAdministrador, obtenerSesion, cerrarSesion } from '../auth.js';
+
+/**
+ * Guardia de acceso: solo entra quien tenga sesión de administrador.
+ * Sin sesión va al login; con sesión de usuario normal va al sitio.
+ */
+function validarAcceso() {
+    if (esAdministrador()) return true;
+
+    if (obtenerSesion()) {
+        window.location.replace('index.html');
+    } else {
+        window.location.replace('index.html?page=login');
+    }
+    return false;
+}
+
+/** Muestra el nombre del administrador y conecta el cierre de sesión del header. */
+function initSesionAdmin() {
+    const sesion = obtenerSesion();
+    const nombre = document.querySelector('#admin-nombre');
+    if (nombre && sesion) {
+        nombre.textContent = sesion.nombre;
+    }
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('[data-admin-cerrar]')) return;
+        cerrarSesion();
+        window.location.replace('index.html?page=login');
+    });
+
+    // si la sesión se cierra o cambia en otra pestaña, se vuelve a validar
+    window.addEventListener('storage', () => {
+        if (!esAdministrador()) validarAcceso();
+    });
+}
 
 /** paginas disponibles */
 const PAGES = {
@@ -77,6 +113,10 @@ window.addEventListener('popstate', async (e) => {
 /** inicio del administrador */
 // carga componentes compartidos y prepara la pagina inicial
 (async () => {
+    // 0. validar el rol antes de mostrar nada
+    if (!validarAcceso()) return;
+    document.body.hidden = false;
+
     // cargar componentes compartidos
     await Promise.all([
         loadFragmentAdmin('./components/admin/header.html', '#admin-header'),
@@ -90,4 +130,5 @@ window.addEventListener('popstate', async (e) => {
 
     // registrar eventos de navegacion
     initNavLinks();
+    initSesionAdmin();
 })();
