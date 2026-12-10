@@ -1,7 +1,11 @@
 // Autenticación simulada con localStorage para el prototipo del sitio.
 const CLAVE_USUARIOS = 'ratonBiblioteca_usuarios';
 const CLAVE_SESION = 'ratonBiblioteca_sesion';
+const CLAVE_RETORNO = 'ratonBiblioteca_retorno';
+const VIGENCIA_RETORNO = 30 * 60 * 1000;
 let eventosGlobalesConectados = false;
+// correo escrito en login o registro, para no pedirlo de nuevo al cambiar de pestaña
+let correoTemporal = '';
 
 function leerJSON(clave, valorInicial) {
     try {
@@ -14,6 +18,66 @@ function leerJSON(clave, valorInicial) {
     } catch (error) {
         console.error(`No se pudo leer ${clave} de localStorage:`, error);
         return valorInicial;
+    }
+}
+
+// ---------- volver al punto de compra ----------
+
+// anota en qué parte de la tienda estaba la persona cuando se le pidió iniciar sesión
+function guardarDestinoRetorno() {
+    const parametros = new URLSearchParams(location.search);
+    const page = parametros.get('page') || location.hash.replace('#', '') || 'inicio';
+    if (page === 'login' || page === 'registro') return;
+
+    const destino = {
+        page,
+        producto: parametros.get('producto'),
+        categoria: parametros.get('categoria'),
+        abrirCarrito: true,
+        vence: Date.now() + VIGENCIA_RETORNO
+    };
+
+    try {
+        sessionStorage.setItem(CLAVE_RETORNO, JSON.stringify(destino));
+    } catch (error) {
+        console.error('No se pudo guardar el punto de retorno:', error);
+    }
+}
+
+// devuelve el destino pendiente (si sigue vigente) y lo borra
+function tomarDestinoRetorno() {
+    let destino = null;
+    try {
+        destino = JSON.parse(sessionStorage.getItem(CLAVE_RETORNO));
+        sessionStorage.removeItem(CLAVE_RETORNO);
+    } catch (error) {
+        return null;
+    }
+
+    if (!destino || typeof destino.page !== 'string' || destino.vence < Date.now()) {
+        return null;
+    }
+    return destino;
+}
+
+// al salir de login y registro se olvida el destino pendiente y el correo escrito
+export function limpiarEstadoAuth() {
+    correoTemporal = '';
+    try {
+        sessionStorage.removeItem(CLAVE_RETORNO);
+    } catch (error) {
+        // sin sessionStorage no hay nada que limpiar
+    }
+}
+
+async function volverAlDestino(navegar, destino) {
+    await navegar(destino.page, destino.producto || null, destino.categoria || null);
+
+    if (destino.abrirCarrito) {
+        const panel = document.getElementById('panelCarrito');
+        if (panel && window.bootstrap) {
+            bootstrap.Offcanvas.getOrCreateInstance(panel).show();
+        }
     }
 }
 
@@ -228,6 +292,7 @@ export function mostrarModalRequiereSesion(navegar) {
     }
 
     botonLogin.onclick = () => {
+        guardarDestinoRetorno();
         modalElemento.addEventListener('hidden.bs.modal', () => {
             if (typeof navegar === 'function') {
                 navegar('login');
@@ -332,6 +397,78 @@ function conectarControlesVisibilidad(formulario) {
     });
 }
 
+// los errores y aciertos se muestran al salir del campo (o al intentar enviar), no con la primera letra
+function conectarValidacionAlSalir(formulario) {
+    const campos = [...formulario.querySelectorAll('.registro-campo, .login-campo')]
+        .filter((campo) => campo.querySelector('.estado-correcto, .estado-error'));
+
+    function actualizar(campo) {
+        if (!campo.classList.contains('tocado')) return;
+
+        const entradas = [...campo.querySelectorAll('input')];
+        const valido = entradas.every((entrada) => entrada.validity.valid);
+        campo.dataset.estado = valido ? 'valido' : 'invalido';
+        entradas.forEach((entrada) => entrada.setAttribute('aria-invalid', String(!valido)));
+    }
+
+    function marcar(campo) {
+        campo.classList.add('tocado');
+        actualizar(campo);
+    }
+
+    campos.forEach((campo) => {
+        campo.addEventListener('focusout', (evento) => {
+            // cambiar de ventana también dispara focusout: no cuenta como salir del campo
+            if (!document.hasFocus()) return;
+            // si va hacia un enlace o botón de fuera del formulario, el mensaje movería
+            // la página justo antes de soltar el clic y el clic se perdería
+            const destino = evento.relatedTarget;
+            if (destino && !formulario.contains(destino)) return;
+            // un campo vacío solo se señala al intentar enviar
+            if (campo.querySelectorAll('input').length === 1 && !campo.querySelector('input').value) return;
+            marcar(campo);
+        });
+    });
+
+    // mientras escribe, los campos ya revisados se actualizan al instante
+    formulario.addEventListener('input', () => campos.forEach(actualizar));
+
+    // intento de envío con campos inválidos: el navegador lanza "invalid" en cada uno
+    formulario.addEventListener('invalid', (evento) => {
+        const campo = evento.target.closest('.registro-campo, .login-campo');
+        if (campo && campos.includes(campo)) marcar(campo);
+    }, true);
+    formulario.addEventListener('submit', () => campos.forEach(marcar), true);
+
+    formulario.addEventListener('reset', () => {
+        campos.forEach((campo) => {
+            campo.classList.remove('tocado');
+            delete campo.dataset.estado;
+            campo.querySelectorAll('input').forEach((entrada) => entrada.removeAttribute('aria-invalid'));
+        });
+    });
+}
+
+// recuerda el correo entre login y registro y deja el cursor en el primer campo vacío
+function prepararCamposAuth(formulario) {
+    const correo = formulario.elements.correo;
+    if (correo && correoTemporal && !correo.value) {
+        correo.value = correoTemporal;
+    }
+
+    formulario.addEventListener('input', (evento) => {
+        if (evento.target === correo) {
+            correoTemporal = correo.value.trim();
+        }
+    });
+
+    // en celulares el teclado taparía el formulario, por eso solo con mouse
+    if (window.matchMedia('(pointer: fine)').matches) {
+        const primero = [...formulario.querySelectorAll('input')].find((entrada) => !entrada.value);
+        if (primero) primero.focus({ preventScroll: true });
+    }
+}
+
 function conectarFormularioRegistro(navegar) {
     const formulario = document.querySelector('.registro-formulario');
     if (!formulario) {
@@ -343,6 +480,8 @@ function conectarFormularioRegistro(navegar) {
     }
     formulario.dataset.authConectado = 'true';
     conectarControlesVisibilidad(formulario);
+    conectarValidacionAlSalir(formulario);
+    prepararCamposAuth(formulario);
 
     const campoContrasena = formulario.elements.contrasena;
     const campoConfirmar = formulario.elements.confirmar;
@@ -379,6 +518,8 @@ function conectarFormularioRegistro(navegar) {
             return;
         }
 
+        // el login se abre con el correo ya escrito
+        correoTemporal = resultado.usuario.correo;
         formulario.reset();
         mostrarModalMensaje(
             'Cuenta creada',
@@ -400,6 +541,8 @@ function conectarFormularioLogin(navegar) {
     }
     formulario.dataset.authConectado = 'true';
     conectarControlesVisibilidad(formulario);
+    conectarValidacionAlSalir(formulario);
+    prepararCamposAuth(formulario);
 
     formulario.addEventListener('submit', async (evento) => {
         evento.preventDefault();
@@ -415,11 +558,26 @@ function conectarFormularioLogin(navegar) {
         }
 
         actualizarNavegacionAuth();
+        correoTemporal = '';
+
+        // si venía a comprar, vuelve a ese punto con el carrito abierto
+        const destino = tomarDestinoRetorno();
+        let mensaje = `¡Bienvenido/a, ${resultado.usuario.nombre}!`;
+        if (destino) {
+            mensaje += ' Te llevamos de vuelta a tu compra.';
+        }
+
         mostrarModalMensaje(
             'Sesión iniciada',
-            `¡Bienvenido/a, ${resultado.usuario.nombre}!`,
+            mensaje,
             'success',
-            () => navegar('inicio')
+            () => {
+                if (destino) {
+                    volverAlDestino(navegar, destino);
+                } else {
+                    navegar('inicio');
+                }
+            }
         );
     });
 }

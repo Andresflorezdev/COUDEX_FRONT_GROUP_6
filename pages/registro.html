@@ -1,19 +1,26 @@
-<section class="registro-pagina">
-    <div class="registro-contenido">
-        <nav class="registro-migas" aria-label="Ruta de navegación">
+<section class="auth-pagina registro-pagina">
+    <img class="auth-mariposas auth-mariposas-derecha" src="img/registro/mariposas.png" alt="" aria-hidden="true" width="182" height="164">
+    <img class="auth-mariposas auth-mariposas-izquierda" src="img/registro/mariposas.png" alt="" aria-hidden="true" width="182" height="164">
+
+    <div class="auth-contenido registro-contenido">
+        <nav class="auth-migas registro-migas" aria-label="Ruta de navegación">
             <a href="index.html" data-page="inicio">Inicio</a>
-            <span aria-hidden="true">›</span>
-            <span>Registro</span>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Registrarse</span>
         </nav>
 
-        <div class="registro-tarjeta">
-            <img class="registro-marca" src="img/registro/cinta-registro.svg" alt="" aria-hidden="true">
-            <h1>Cree su <span>cuenta</span></h1>
-            <p class="registro-subtitulo">Regístrate en un minuto y únete al parche lector.</p>
+        <div class="auth-tarjeta registro-tarjeta">
+            <span class="auth-cinta registro-marca" aria-hidden="true"></span>
+            <h1 class="auth-titulo">Bienvenido a <span>Ratón de Biblioteca</span></h1>
+            <p class="auth-subtitulo">¿Es un viejo conocido? o ¿nos visita por primera vez?</p>
+            <hr class="auth-linea">
 
-            <form class="registro-formulario">
-                <p class="registro-seccion-titulo">Datos personales</p>
+            <nav class="auth-pestanas" aria-label="Iniciar sesión o registrarse">
+                <a href="index.html" data-page="login">Iniciar Sesión</a>
+                <a class="active" href="index.html" data-page="registro" aria-current="page">Registrarse</a>
+            </nav>
 
+            <form class="auth-formulario registro-formulario">
                 <div class="registro-campos-dos">
                     <div class="registro-campo">
                         <label for="registro-nombre">Nombre</label>
@@ -39,12 +46,12 @@
                 <div class="registro-campo">
                     <label for="registro-celular">Celular</label>
                     <div class="registro-telefono">
-                        <span aria-label="Colombia, código +57">🇨🇴 &nbsp; +57</span>
-                        <input class="form-control" id="registro-celular" name="celular" type="tel" placeholder="0000000000" autocomplete="tel-national" inputmode="numeric" pattern="[0-9]{10}" title="Escribe los 10 números de tu celular." maxlength="10" required>
+                        <span class="registro-prefijo" aria-label="Colombia, código +57"><i class="registro-bandera" aria-hidden="true"></i>+57</span>
+                        <input class="form-control" id="registro-celular" name="celular" type="tel" placeholder="000 000 0000" autocomplete="tel-national" inputmode="numeric" pattern="[0-9]{10}" title="Escribe los 10 números de tu celular." maxlength="10" required>
                     </div>
+                    <small class="estado-validacion estado-correcto">Celular válido.</small>
+                    <small class="estado-validacion estado-error">Escribe los 10 números de tu celular, sin espacios.</small>
                 </div>
-
-                <p class="registro-seccion-titulo registro-seguridad-titulo">Seguridad</p>
 
                 <div class="registro-campos-dos">
                     <div class="registro-campo">
@@ -53,34 +60,33 @@
                         <button class="password-visibility-toggle" type="button" data-toggle-password aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar contraseña"><i class="bi bi-eye" aria-hidden="true"></i></button>
                         <small class="estado-validacion estado-correcto">Contraseña válida.</small>
                         <small class="estado-validacion estado-error">Usa 8 caracteres o más, con letras y números. No uses 1234 o abcdefg.</small>
+                        <small class="estado-ayuda">8 caracteres o más, con letras y números (sin 1234 ni abcdefg).</small>
                     </div>
                     <div class="registro-campo">
                         <label for="registro-confirmar">Confirmar contraseña</label>
                         <input class="form-control" id="registro-confirmar" name="confirmar" type="password" placeholder="Repita su contraseña" autocomplete="new-password" minlength="8" required>
                         <button class="password-visibility-toggle" type="button" data-toggle-password aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar contraseña"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                        <small class="estado-validacion estado-correcto">Las contraseñas coinciden.</small>
+                        <small class="estado-validacion estado-error">Debe coincidir con la contraseña anterior.</small>
                         <small class="estado-ayuda">Debe coincidir con la contraseña anterior.</small>
                     </div>
                 </div>
 
-                <button class="registro-boton" type="submit">Crear cuenta <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+                <button class="auth-boton registro-boton" type="submit">Crear cuenta <svg class="auth-boton-flecha" width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true"><path d="M0 6H16M10 12L16 6L10 0" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             </form>
 
-            <p class="registro-login">¿Ya tiene cuenta? <a href="index.html" data-page="login">Inicie sesión</a></p>
+            <div class="auth-separador registro-separador"><span>¿Ya tiene cuenta?</span></div>
+            <a class="auth-enlace registro-login" href="index.html" data-page="login">Inicie sesión</a>
         </div>
     </div>
 
-    <div class="registro-beneficios">
-        <div class="registro-beneficio">
-            <i class="bi bi-shield-check" aria-hidden="true"></i>
-            <p><strong>Sus datos, bien cuidados</strong><span>Protegemos su información, de una.</span></p>
+    <figure class="auth-cita">
+        <blockquote class="auth-cita-texto">
+            <p>La memoria es el único paraíso del que no podemos ser expulsados. <span>Por eso regístrese.</span></p>
+        </blockquote>
+        <div class="auth-cita-autor">
+            <img src="img/registro/alvaro-mutis.webp" alt="Retrato de Álvaro Mutis" width="254" height="275" loading="lazy">
+            <figcaption>Álvaro Mutis</figcaption>
         </div>
-        <div class="registro-beneficio">
-            <i class="bi bi-envelope" aria-hidden="true"></i>
-            <p><strong>Sin spam, de una</strong><span>Solo le escribimos lo que le interesa.</span></p>
-        </div>
-        <div class="registro-beneficio">
-            <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
-            <p><strong>Cierre su cuenta cuando quiera</strong><span>Sin trámites ni letra menuda.</span></p>
-        </div>
-    </div>
+    </figure>
 </section>

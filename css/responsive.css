@@ -819,21 +819,59 @@ body:has(#main .inicio-hero) #main {
     .inicio-final-texto p { margin: 0 auto; }
 }
 
-@media (max-width: 600px) {
-    .registro-pagina { padding: 40px 16px 24px; }
-    .registro-contenido { margin-bottom: 28px; }
-    .registro-tarjeta { padding: 26px 20px 22px; }
-    .registro-marca { right: 28px; }
-    .registro-tarjeta h1 { font-size: 23px; }
-    .registro-campos-dos { grid-template-columns: 1fr; gap: 0; }
-    .registro-beneficios { flex-direction: column; align-items: flex-start; }
+/* Inicio de sesión y registro */
+@media (max-width: 991.98px) {
+    .auth-cita { gap: 2rem; padding-bottom: 4rem; }
+}
+
+@media (max-width: 767.98px) {
+    .auth-cita {
+        flex-direction: column;
+        align-items: center;
+        gap: 1.75rem;
+        margin-top: 2rem;
+        padding-bottom: 3rem;
+    }
+
+    .auth-cita-texto { max-width: 34rem; padding-top: 0; }
+
+    .auth-cita-texto p {
+        text-align: left;
+        text-align-last: auto;
+    }
+
+    .auth-cita-autor { width: min(200px, 56vw); }
+
+    .auth-cita-autor figcaption { margin-top: 1rem; font-size: 1.1rem; }
 }
 
 @media (max-width: 600px) {
-    .login-pagina { padding: 44px 16px 40px; }
-    .login-tarjeta { padding: 30px 20px 26px; }
-    .login-marca { right: 28px; }
-    .login-tarjeta h1 { font-size: 24px; }
+    .auth-pagina { padding: 3.3rem 1rem 0; }
+    .auth-migas { margin-bottom: .8rem; }
+
+    .auth-tarjeta {
+        padding: 5.4rem 1.25rem 2.5rem;
+        border-radius: 22px / 28px;
+    }
+
+    .auth-cinta { right: 28px; width: 38px; height: 74px; }
+    .auth-titulo { font-size: 1.5rem; }
+    .auth-subtitulo { margin-top: 1.4rem; font-size: 1.02rem; }
+    .auth-linea { margin-top: 1.5rem; }
+
+    .auth-pestanas { margin-top: 1.4rem; padding: 6px 8px 10px; }
+
+    .auth-pestanas a {
+        width: 100%;
+        height: 48px;
+        font-size: 1rem;
+    }
+
+    .auth-formulario { margin-top: 2rem; }
+    .registro-campos-dos { grid-template-columns: 1fr; gap: 0; }
+    .auth-boton { margin-top: 1.9rem; }
+    .login-boton { margin-top: 2.2rem; }
+    .auth-separador { gap: 1rem; margin-top: 2rem; }
 }
 
 @media (max-width: 767.98px) {
