@@ -1,4 +1,10 @@
-const API_BASE_URL = window.BIBLIOTECA_API_URL || 'http://localhost:8080';
+// Cambia a 'local' para usar el backend de tu computador.
+const ENTORNO_API = 'desplegada';
+const URLS_API = {
+    local: 'http://localhost:8080',
+    desplegada: 'https://coudex-back-end-group-6.onrender.com'
+};
+const API_BASE_URL = window.BIBLIOTECA_API_URL || URLS_API[ENTORNO_API];
 const TOKEN_KEY = 'ratonBiblioteca_token';
 
 export class ErrorApi extends Error {

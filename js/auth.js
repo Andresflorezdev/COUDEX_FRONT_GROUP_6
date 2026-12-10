@@ -15,6 +15,15 @@ export function obtenerSesion() {
     return null;
 }
 
+export function esRolAdministrador(rol) {
+    const valor = String(rol || '').trim().toLocaleLowerCase('es');
+    return ['admin', 'administrador', 'role_admin', 'role_administrador'].includes(valor);
+}
+
+export function esAdministrador() {
+    return esRolAdministrador(obtenerSesion()?.rol);
+}
+
 function normalizarCorreo(correo) {
     return String(correo || '').trim().toLocaleLowerCase('es');
 }
@@ -50,10 +59,17 @@ export function cerrarSesion() {
 
 export function actualizarNavegacionAuth() {
     const sesion = obtenerSesion();
+    const esAdmin = esRolAdministrador(sesion?.rol);
     const enlaceRegistro = document.querySelector('#nav-registrar');
     const enlaceLogin = document.querySelector('#nav-login');
     const menuCuenta = document.querySelector('#nav-cuenta');
     const nombreCuenta = document.querySelector('#nav-cuenta-nombre');
+    document.querySelectorAll('[data-rol-admin]').forEach((elemento) => {
+        elemento.classList.toggle('d-none', !esAdmin);
+    });
+    document.querySelectorAll('[data-rol-usuario]').forEach((elemento) => {
+        elemento.classList.toggle('d-none', esAdmin);
+    });
 
     if (enlaceRegistro) {
         if (sesion) {
@@ -277,11 +293,17 @@ function conectarFormularioLogin(navegar) {
             formulario.elements.contrasena.value
         );
         actualizarNavegacionAuth();
+        const esAdmin = esRolAdministrador(resultado.usuario.rol);
         mostrarModalMensaje(
             'Sesión iniciada',
-            `¡Bienvenido/a, ${resultado.usuario.nombre}!`,
+            esAdmin
+                ? `¡Bienvenido/a, ${resultado.usuario.nombre}! Le llevamos al panel de administración.`
+                : `¡Bienvenido/a, ${resultado.usuario.nombre}!`,
             'success',
-            () => navegar('inicio')
+            () => {
+                if (esAdmin) window.location.assign('admin.html?page=panelAdmin');
+                else navegar('inicio');
+            }
         );
         } catch (error) {
             mostrarModalMensaje('No se pudo iniciar sesión', error.message, 'error');
@@ -304,8 +326,17 @@ export function inicializarAuth(navegar) {
             if (typeof navegar === 'function') navegar('inicio');
             else window.location.replace('index.html?page=inicio');
         }
-        if (evento.target.closest('[data-auth-perfil]')) {
-            mostrarModalPerfil();
+        const enlacePerfil = evento.target.closest('[data-auth-perfil]');
+        if (enlacePerfil) {
+            const seccion = enlacePerfil.dataset.authPerfil;
+            if (typeof navegar === 'function') {
+                navegar('perfil').then(() => {
+                    const pestana = document.querySelector(`[data-pestana="${seccion}"]`);
+                    if (pestana) pestana.click();
+                });
+            } else {
+                window.location.href = `index.html?page=perfil&seccion=${encodeURIComponent(seccion)}`;
+            }
         }
     });
 
