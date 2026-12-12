@@ -1,5 +1,6 @@
 import { obtenerLibrosApi } from '../productosStorage.js';
 import { pedir } from '../api.js';
+import { subirPortadaSupabase } from '../supabaseStorage.js';
 
 const PRODUCTOS_POR_PAGINA = 10;
 
@@ -496,7 +497,7 @@ export async function inicializarFormularioLibros() {
                 : null;
 
             const imagenPrincipal = archivoImagen
-                ? await leerImagenComoDataURL(archivoImagen)
+                ? await subirPortadaSupabase(archivoImagen)
                 : productoOriginal?.imagen || '';
             const nuevoProducto = {
                 titulo: valores.get('nombreLibro').toString().trim(),
