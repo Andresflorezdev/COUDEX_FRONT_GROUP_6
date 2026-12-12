@@ -1,8 +1,8 @@
 import { obtenerLibrosApi } from '../productosStorage.js';
 import { pedir } from '../api.js';
-import { subirPortadaSupabase } from '../supabaseStorage.js';
 
 const PRODUCTOS_POR_PAGINA = 10;
+const TAMANO_MAXIMO_PORTADA = 5 * 1024 * 1024;
 
 // obtiene desde la API los libros disponibles para administrar
 async function cargarProductosBaseCatalogo() {
@@ -80,6 +80,65 @@ function leerImagenComoDataURL(archivo) {
         lector.addEventListener('error', () => reject(lector.error));
         lector.readAsDataURL(archivo);
     });
+}
+
+function nombreSeguroPortada(nombre, extension) {
+    const base = String(nombre || 'portada')
+        .replace(/\.[^.]+$/, '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^A-Za-z0-9_-]+/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'portada';
+    return `${base}.${extension}`;
+}
+
+async function prepararPortadaParaApi(archivo) {
+    if (!archivo) throw new Error('Selecciona la imagen de portada.');
+
+    let blob = archivo;
+    let tipo = archivo.type.toLowerCase();
+    let extension = tipo === 'image/jpeg' ? 'jpg' : 'png';
+
+    if (tipo !== 'image/jpeg' && tipo !== 'image/png') {
+        if (!tipo.startsWith('image/') && !archivo.name.toLowerCase().endsWith('.svg')) {
+            throw new Error('La portada debe ser una imagen PNG o JPEG.');
+        }
+        try {
+            const bitmap = await createImageBitmap(archivo);
+            const escala = Math.min(1, 2400 / Math.max(bitmap.width, bitmap.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(bitmap.width * escala));
+            canvas.height = Math.max(1, Math.round(bitmap.height * escala));
+            canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+            bitmap.close?.();
+            blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+            if (!blob) throw new Error('No se pudo convertir la imagen a PNG.');
+            tipo = 'image/png';
+            extension = 'png';
+        } catch (error) {
+            throw new Error(`No se pudo convertir la portada a PNG: ${error.message}`);
+        }
+    }
+
+    if (blob.size > TAMANO_MAXIMO_PORTADA) {
+        throw new Error('La portada debe pesar 5 MB o menos.');
+    }
+    return new File([blob], nombreSeguroPortada(archivo.name, extension), {
+        type: tipo,
+        lastModified: archivo.lastModified || Date.now()
+    });
+}
+
+function crearLibroMultipart(libro, portada) {
+    const datos = new FormData();
+    Object.entries(libro).forEach(([campo, valor]) => {
+        if (valor !== null && valor !== undefined && campo !== 'imagenUrl') {
+            datos.append(campo, String(valor));
+        }
+    });
+    datos.append('imagen', portada);
+    return datos;
 }
 
 // normaliza texto para que el buscador ignore tildes y mayusculas
@@ -496,9 +555,7 @@ export async function inicializarFormularioLibros() {
                 )
                 : null;
 
-            const imagenPrincipal = archivoImagen
-                ? await subirPortadaSupabase(archivoImagen)
-                : productoOriginal?.imagen || '';
+            const imagenPrincipal = productoOriginal?.imagen || '';
             const nuevoProducto = {
                 titulo: valores.get('nombreLibro').toString().trim(),
                 autor: valores.get('autor').toString().trim(),
@@ -516,11 +573,18 @@ export async function inicializarFormularioLibros() {
             };
 
             if (productoOriginal) {
+                if (archivoImagen) {
+                    throw new Error('El backend documenta la carga de portada al crear libros. Para cambiarla al editar, falta habilitar ese endpoint en la API.');
+                }
                 await pedir(`/api/libros/${encodeURIComponent(productoOriginal.id)}`, {
                     metodo: 'PUT', cuerpo: nuevoProducto
                 });
             } else {
-                await pedir('/api/libros', { metodo: 'POST', cuerpo: nuevoProducto });
+                const portada = await prepararPortadaParaApi(archivoImagen);
+                await pedir('/api/libros', {
+                    metodo: 'POST',
+                    cuerpo: crearLibroMultipart(nuevoProducto, portada)
+                });
             }
             datos = await cargarProductosBaseCatalogo();
             errorCarga = '';
