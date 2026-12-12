@@ -50,6 +50,7 @@ import { pedir } from './api.js';
 
     export function agregarAlCarrito(producto, cantidad = 1) {
         if (!producto || !producto.id) return;
+        if (producto.stock !== undefined && Number(producto.stock) <= 0) return;
         const cantidadAgregar = Math.max(1, Math.floor(Number(cantidad) || 1));
         const existente = carrito.find(
             item => item.id === producto.id
@@ -64,6 +65,17 @@ import { pedir } from './api.js';
         }
         guardarCarrito();
         actualizarVistaCarrito();
+    }
+
+    export function configurarBotonCarrito(boton, stock) {
+        if (!boton) return;
+        const disponible = Number(stock) > 0;
+        boton.disabled = !disponible;
+        boton.innerHTML = disponible
+            ? '<i class="bi bi-cart3" aria-hidden="true"></i> Échelo al carrito'
+            : 'Agotado';
+        boton.setAttribute('aria-label', disponible ? 'Échelo al carrito' : 'Agotado');
+        boton.classList.toggle('sin-stock', !disponible);
     }
 
 
@@ -258,15 +270,19 @@ import { pedir } from './api.js';
                     '.catalogo-producto-compra button, .inicio-btn-carrito, .catalogo-mas-pedidos-carrito'
                 );
                 if (!boton) return;
+                if (boton.disabled) return;
                 const tarjeta = boton.closest(
                     '.catalogo-producto-card[data-id], .inicio-popular[data-id], .catalogo-mas-pedidos-libro[data-id]'
                 );
                 if (!tarjeta) return;
+                const stock = Number(tarjeta.dataset.stock);
+                if (!Number.isFinite(stock) || stock <= 0) return;
                 agregarAlCarrito({
                     id: tarjeta.dataset.id,
                     nombre: tarjeta.dataset.nombre,
                     autor: tarjeta.dataset.autor,
                     precio: Number(tarjeta.dataset.precio),
+                    stock,
                     categoria: tarjeta.dataset.categorias,
                     region: tarjeta.dataset.region,
                     imagen: tarjeta.querySelector('img')?.getAttribute('src') || ''

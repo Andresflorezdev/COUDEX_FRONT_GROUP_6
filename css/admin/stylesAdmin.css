@@ -262,6 +262,13 @@ body {
     padding: 12px;
 }
 
+.admin-table .admin-table-id {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
 .admin-table-image {
     width: 55px;
     height: 65px;
