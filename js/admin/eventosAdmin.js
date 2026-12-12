@@ -82,52 +82,15 @@ function leerImagenComoDataURL(archivo) {
     });
 }
 
-function nombreSeguroPortada(nombre, extension) {
-    const base = String(nombre || 'portada')
-        .replace(/\.[^.]+$/, '')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^A-Za-z0-9_-]+/g, '-')
-        .replace(/-+/g, '-')
-        .replace(/^-+|-+$/g, '') || 'portada';
-    return `${base}.${extension}`;
-}
-
-async function prepararPortadaParaApi(archivo) {
+function validarPortadaParaApi(archivo) {
     if (!archivo) throw new Error('Selecciona la imagen de portada.');
-
-    let blob = archivo;
-    let tipo = archivo.type.toLowerCase();
-    let extension = tipo === 'image/jpeg' ? 'jpg' : 'png';
-
-    if (tipo !== 'image/jpeg' && tipo !== 'image/png') {
-        if (!tipo.startsWith('image/') && !archivo.name.toLowerCase().endsWith('.svg')) {
-            throw new Error('La portada debe ser una imagen PNG o JPEG.');
-        }
-        try {
-            const bitmap = await createImageBitmap(archivo);
-            const escala = Math.min(1, 2400 / Math.max(bitmap.width, bitmap.height));
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.max(1, Math.round(bitmap.width * escala));
-            canvas.height = Math.max(1, Math.round(bitmap.height * escala));
-            canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-            bitmap.close?.();
-            blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-            if (!blob) throw new Error('No se pudo convertir la imagen a PNG.');
-            tipo = 'image/png';
-            extension = 'png';
-        } catch (error) {
-            throw new Error(`No se pudo convertir la portada a PNG: ${error.message}`);
-        }
+    if (!archivo.type.startsWith('image/')) {
+        throw new Error('La portada debe ser un archivo de imagen.');
     }
-
-    if (blob.size > TAMANO_MAXIMO_PORTADA) {
+    if (archivo.size > TAMANO_MAXIMO_PORTADA) {
         throw new Error('La portada debe pesar 5 MB o menos.');
     }
-    return new File([blob], nombreSeguroPortada(archivo.name, extension), {
-        type: tipo,
-        lastModified: archivo.lastModified || Date.now()
-    });
+    return archivo;
 }
 
 function crearLibroMultipart(libro, portada) {
@@ -574,13 +537,13 @@ export async function inicializarFormularioLibros() {
 
             if (productoOriginal) {
                 const cuerpoActualizacion = archivoImagen
-                    ? crearLibroMultipart(nuevoProducto, await prepararPortadaParaApi(archivoImagen))
+                    ? crearLibroMultipart(nuevoProducto, validarPortadaParaApi(archivoImagen))
                     : nuevoProducto;
                 await pedir(`/api/libros/${encodeURIComponent(productoOriginal.id)}`, {
                     metodo: 'PUT', cuerpo: cuerpoActualizacion
                 });
             } else {
-                const portada = await prepararPortadaParaApi(archivoImagen);
+                const portada = validarPortadaParaApi(archivoImagen);
                 await pedir('/api/libros', {
                     metodo: 'POST',
                     cuerpo: crearLibroMultipart(nuevoProducto, portada)
