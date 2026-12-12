@@ -1,6 +1,6 @@
 import { obtenerLibrosApi } from './productosStorage.js';
 import { alternarFavorito, obtenerFavoritos } from './favoritosStorage.js';
-import { agregarAlCarrito } from './carrito.js';
+import { agregarAlCarrito, configurarBotonCarrito } from './carrito.js';
 
 const NOMBRES_CATEGORIAS = {
     clasica: 'Literatura clásica colombiana',
@@ -38,7 +38,7 @@ function convertirTarjetaAProducto(tarjeta) {
         region: tarjeta.dataset.region || '',
         descripcion: tarjeta.dataset.descripcion || '',
         precio: Number(tarjeta.dataset.precio) || 0,
-        stock: tarjeta.dataset.stock === 'true' ? 1 : 0,
+        stock: tarjeta.dataset.stock === 'true' ? 1 : Number(tarjeta.dataset.stock) || 0,
         imagen: tarjeta.querySelector('.catalogo-producto-portada')?.getAttribute('src') || '',
         insignia: tarjeta.querySelector('.catalogo-producto-insignia')?.textContent.trim() || '',
         calificacion: valoracion.match(/[\d]+(?:[,.][\d]+)?/)?.[0] || '',
@@ -103,6 +103,7 @@ function crearTarjetaRecomendacion(producto) {
     tarjeta.dataset.nombre = producto.nombre || '';
     tarjeta.dataset.autor = producto.autor || '';
     tarjeta.dataset.precio = String(Number(producto.precio) || 0);
+    tarjeta.dataset.stock = String(Number(producto.stock) || 0);
     tarjeta.dataset.categorias = producto.categorias || producto.categoria || '';
     tarjeta.dataset.region = producto.region || '';
 
@@ -147,7 +148,7 @@ function crearTarjetaRecomendacion(producto) {
     precio.textContent = `$${(Number(producto.precio) || 0).toLocaleString('es-CO')}`;
     const botonCarrito = document.createElement('button');
     botonCarrito.type = 'button';
-    botonCarrito.innerHTML = '<i class="bi bi-cart3" aria-hidden="true"></i> Échelo al carrito';
+    configurarBotonCarrito(botonCarrito, producto.stock);
     compra.append(precio, botonCarrito);
     informacion.append(titulo, autor, valoracion, compra);
     tarjeta.append(visual, informacion);
@@ -322,10 +323,7 @@ function mostrarProducto(contenedor, producto, productosDisponibles) {
     botonCarrito.type = 'button';
     botonCarrito.className = 'detalle-compra-agregar';
     const hayStock = Number(producto.stock) > 0;
-    botonCarrito.disabled = !hayStock;
-    botonCarrito.innerHTML = hayStock
-        ? '<i class="bi bi-cart3" aria-hidden="true"></i> Échelo al carrito'
-        : 'Agotado';
+    configurarBotonCarrito(botonCarrito, producto.stock);
     botonCarrito.addEventListener('click', () => {
         const imagen = producto.imagen || '';
         agregarAlCarrito({
@@ -333,6 +331,7 @@ function mostrarProducto(contenedor, producto, productosDisponibles) {
             nombre: producto.nombre,
             autor: producto.autor || '',
             precio: Number(producto.precio) || 0,
+            stock: Number(producto.stock) || 0,
             categoria: producto.categoria || producto.categorias || '',
             region: producto.region || '',
             imagen

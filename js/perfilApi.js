@@ -1,7 +1,7 @@
 import { pedir, hayToken } from './api.js';
 import { obtenerFavoritos, alternarFavorito } from './favoritosStorage.js';
 import { obtenerLibrosApi } from './productosStorage.js';
-import { agregarAlCarrito } from './carrito.js';
+import { agregarAlCarrito, configurarBotonCarrito } from './carrito.js';
 
 const PESTANAS = ['pedidos', 'perfil', 'favoritos'];
 let usuarioActual = null;
@@ -214,6 +214,7 @@ function crearTarjetaFavorito(favorito) {
     tarjeta.dataset.nombre = nombre;
     tarjeta.dataset.autor = datos.autor || '';
     tarjeta.dataset.precio = String(Number(datos.precio) || 0);
+    tarjeta.dataset.stock = String(Number(datos.stock) || 0);
 
     const visual = elemento('div', 'catalogo-producto-visual');
     const portada = datos.imagen
@@ -240,7 +241,7 @@ function crearTarjetaFavorito(favorito) {
     compra.append(elemento('strong', '', `$${(Number(datos.precio) || 0).toLocaleString('es-CO')}`));
     const agregar = elemento('button', '');
     agregar.type = 'button';
-    agregar.innerHTML = '<i class="bi bi-cart3" aria-hidden="true"></i> Añadir al carrito';
+    configurarBotonCarrito(agregar, datos.stock);
     compra.append(agregar);
     informacion.append(compra);
     tarjeta.append(visual, informacion);

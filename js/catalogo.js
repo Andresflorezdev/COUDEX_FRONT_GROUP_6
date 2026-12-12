@@ -1,5 +1,6 @@
 import { obtenerLibrosApi } from './productosStorage.js';
 import { alternarFavorito, obtenerFavoritos } from './favoritosStorage.js';
+import { configurarBotonCarrito } from './carrito.js';
 
 // cantidad de libros que se muestran en cada pagina del catalogo
 const LIBROS_POR_PAGINA = 8;
@@ -45,7 +46,7 @@ function crearTarjetaProducto(producto, indice) {
     tarjeta.dataset.categorias = normalizarCategoria(producto.categoria);
     tarjeta.dataset.region = normalizarTexto(producto.region ?? '');
     tarjeta.dataset.precio = String(Number(producto.precio) || 0);
-    tarjeta.dataset.stock = String(Number(producto.stock) > 0);
+    tarjeta.dataset.stock = String(Number(producto.stock) || 0);
     tarjeta.dataset.nombre = producto.nombre ?? 'Producto sin nombre';
     tarjeta.dataset.autor = producto.autor ?? '';
 
@@ -84,7 +85,7 @@ function crearTarjetaProducto(producto, indice) {
     precio.textContent = `$${(Number(producto.precio) || 0).toLocaleString('es-CO')}`;
     const boton = document.createElement('button');
     boton.type = 'button';
-    boton.innerHTML = '<i class="bi bi-cart3" aria-hidden="true"></i> Añadir al carrito';
+    configurarBotonCarrito(boton, producto.stock);
     compra.append(precio, boton);
     info.append(titulo, autor, valoracion, compra);
     tarjeta.append(visual, info);
@@ -98,6 +99,7 @@ function crearTarjetaCarrusel(libro) {
     tarjeta.dataset.nombre = libro.nombre;
     tarjeta.dataset.autor = libro.autor || '';
     tarjeta.dataset.precio = String(Number(libro.precio) || 0);
+    tarjeta.dataset.stock = String(Number(libro.stock) || 0);
     tarjeta.dataset.categorias = libro.categoria || '';
     tarjeta.dataset.region = normalizarTexto(libro.region || '');
 
@@ -119,7 +121,7 @@ function crearTarjetaCarrusel(libro) {
     const boton = document.createElement('button');
     boton.type = 'button';
     boton.className = 'catalogo-mas-pedidos-carrito';
-    boton.innerHTML = '<i class="bi bi-cart3" aria-hidden="true"></i> Añadir al carrito';
+    configurarBotonCarrito(boton, libro.stock);
     tarjeta.append(portada, datos, boton);
     return tarjeta;
 }
@@ -148,7 +150,7 @@ async function inicializarCatalogo() {
             tarjeta.dataset.paginas = libro.paginas || '';
             tarjeta.dataset.idioma = libro.idioma || '';
             tarjeta.dataset.descripcion = libro.descripcion || '';
-            tarjeta.dataset.stock = String(Number(libro.stock) > 0);
+            tarjeta.dataset.stock = String(Number(libro.stock) || 0);
             tarjeta.dataset.categorias = libro.categoria;
             tarjeta.dataset.region = normalizarTexto(libro.region || '');
             tarjeta.dataset.precio = String(libro.precio || 0);
