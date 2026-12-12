@@ -20,8 +20,12 @@ export async function pedir(ruta, { metodo = 'GET', cuerpo, headers = {} } = {})
     const token = sessionStorage.getItem(TOKEN_KEY);
     const opciones = { method: metodo, headers: { Accept: 'application/json', ...headers } };
     if (cuerpo !== undefined) {
-        opciones.headers['Content-Type'] = 'application/json';
-        opciones.body = JSON.stringify(cuerpo);
+        if (cuerpo instanceof FormData) {
+            opciones.body = cuerpo;
+        } else {
+            opciones.headers['Content-Type'] = 'application/json';
+            opciones.body = JSON.stringify(cuerpo);
+        }
     }
     if (token) opciones.headers.Authorization = `Bearer ${token}`;
 
