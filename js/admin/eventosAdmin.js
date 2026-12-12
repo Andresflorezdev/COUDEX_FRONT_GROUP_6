@@ -573,11 +573,11 @@ export async function inicializarFormularioLibros() {
             };
 
             if (productoOriginal) {
-                if (archivoImagen) {
-                    throw new Error('El backend documenta la carga de portada al crear libros. Para cambiarla al editar, falta habilitar ese endpoint en la API.');
-                }
+                const cuerpoActualizacion = archivoImagen
+                    ? crearLibroMultipart(nuevoProducto, await prepararPortadaParaApi(archivoImagen))
+                    : nuevoProducto;
                 await pedir(`/api/libros/${encodeURIComponent(productoOriginal.id)}`, {
-                    metodo: 'PUT', cuerpo: nuevoProducto
+                    metodo: 'PUT', cuerpo: cuerpoActualizacion
                 });
             } else {
                 const portada = await prepararPortadaParaApi(archivoImagen);
