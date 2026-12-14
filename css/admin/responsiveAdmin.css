@@ -1,98 +1,44 @@
+/* panel de administración: adaptación a pantallas medianas y pequeñas */
+@media (max-width: 1199px) {
+    .admin-layout { grid-template-columns: 16rem minmax(0, 1fr); gap: 1.75rem; }
+    .admin-form-cuadricula { grid-template-columns: minmax(0, 1fr); }
+    .admin-form-imagenes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    .admin-form-imagenes legend, .admin-imagenes-ayuda { grid-column: 1 / -1; }
+    .admin-imagen[data-slot="imagen"] .admin-image-preview { height: 6.5rem; }
+}
+
 @media (max-width: 991px) {
-    .admin-sidebar {
-        width: 200px;
-    }
-
-    .admin-products {
-        padding: 20px;
-    }
-
-    /* reduce el cuadro de portada en pantallas medianas */
-    .admin-image-preview {
-        height: 180px;
-    }
+    .admin-layout { grid-template-columns: minmax(0, 1fr); padding-top: 4.5rem; }
+    .admin-sidebar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+    #admin-panel-lateral { grid-column: 1 / -1; }
+    .admin-saludo { grid-column: 1 / -1; }
+    .admin-cabecera { padding-left: 1rem; }
+    .admin-cinta { left: 1rem; }
+    .admin-logo { left: 1.3rem; }
+    .admin-marca { padding-left: 6.3rem; }
+    .admin-cabecera-titulo { display: none; }
 }
 
 @media (max-width: 767px) {
-    .admin-header {
-        padding: 0 15px;
-    }
-
-    .admin-header-title h1 {
-        font-size: 14px;
-    }
-
-    .admin-sidebar {
-        width: 100%;
-        height: auto;
-        min-height: auto;
-        padding: 10px;
-    }
-
-    .admin-sidebar-nav .nav {
-        flex-direction: row !important;
-        flex-wrap: wrap;
-        gap: 5px;
-    }
-
-    .admin-sidebar-nav .nav-link {
-        margin-bottom: 0;
-        padding: 10px;
-        font-size: 13px;
-    }
-
-    .admin-products {
-        padding: 15px;
-    }
-
-    .admin-products-list {
-        padding: 15px !important;
-    }
-
-    .admin-products-search {
-        width: 100%;
-    }
-
-    .admin-form-actions {
-        flex-wrap: wrap;
-    }
-
-    .admin-table-actions {
-        flex-direction: column;
-    }
-
-    .admin-layout {
-    flex-direction: column;
-}
-
-    #admin-sidebar {
-        width: 100%;
-    }
-
-    .admin-sidebar {
-        width: 100%;
-        min-height: auto;
-    }
+    .admin-cabecera { height: 5.5rem; }
+    .admin-cinta { height: 8rem; width: 5rem; }
+    .admin-logo { width: 4.2rem; height: auto; top: .8rem; left: 1.4rem; }
+    .admin-marca { padding-left: 5.6rem; }
+    .admin-marca-texto { font-size: 1.1rem; }
+    .admin-boton-enlace { display: none; }
+    .admin-sidebar { grid-template-columns: minmax(0, 1fr); }
+    .admin-fila-2, .admin-fila-3 { grid-template-columns: minmax(0, 1fr); }
+    .admin-form-imagenes { grid-template-columns: minmax(0, 1fr); }
+    .admin-form-acciones { flex-direction: column-reverse; }
+    .admin-form-acciones .admin-boton { width: 100%; }
+    .admin-lista-herramientas { margin-left: 0; width: 100%; }
+    .admin-buscador { flex: 1; }
+    .admin-buscador input { width: 100%; }
+    .admin-paginacion ul { justify-content: center; }
 }
 
 @media (max-width: 480px) {
-    .admin-header-title h1 {
-        font-size: 12px;
-    }
-
-    .admin-header {
-        min-height: 55px;
-    }
-
-    .admin-products-header h2 {
-        font-size: 20px;
-    }
-
-    .admin-product-form {
-        padding: 15px !important;
-    }
-
-    .admin-form-actions .btn {
-        flex: 1;
-    }
+    .admin-cabecera-acciones .admin-boton { padding-inline: .9rem; font-size: .8rem; }
+    .admin-panel-oscuro { padding: 1.1rem; border-radius: 1.1rem; }
+    .admin-avisos { top: .5rem; right: .5rem; }
 }
