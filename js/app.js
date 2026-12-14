@@ -37,6 +37,26 @@
   };
 
   const DEFAULT_PAGE = 'inicio';
+  const esAuth = (page) => page === 'login' || page === 'registro';
+  // vista que se está mostrando; sirve para animar solo el paso entre login y registro
+  let paginaActual = null;
+
+  /**
+   * Ejecuta el cambio de vista. Entre iniciar sesión y registrarse usa la API View Transitions:
+   * la pestaña activa se desliza y la tarjeta cambia de tamaño con un fundido (con "reducir
+   * movimiento" solo queda el fundido, el CSS quita los desplazamientos). Sin soporte del navegador
+   * el cambio es directo como siempre.
+   */
+  async function conTransicion(actualizar, animar) {
+    if (!animar || typeof document.startViewTransition !== 'function') {
+      await actualizar();
+      return;
+    }
+    const transicion = document.startViewTransition(actualizar);
+    try { await transicion.updateCallbackDone; } catch { /* si el cambio falla, el error ya quedó en consola */ }
+    // la pestaña nueva es otro elemento: se devuelve el foco ahí para quien navega con teclado
+    document.querySelector('.auth-pestanas a.active')?.focus({ preventScroll: true });
+  }
   let eventosFichasEquipoConectados = false;
 
   function initFichasEquipo() {
@@ -103,19 +123,23 @@
     }
     if (page !== 'login' && page !== 'registro') limpiarEstadoAuth();
     const file = PAGES[page];
-    await loadPage(file);
-    const parametros = new URLSearchParams({ page });
-    if (productoId) parametros.set('producto', productoId);
-    if (categoria) parametros.set('categoria', categoria);
-    const estado = { page, productoId, categoria };
-    if (reemplazar) {
-      history.replaceState(estado, '', `?${parametros.toString()}`);
-    } else {
-      history.pushState(estado, '', `?${parametros.toString()}`);
-    }
+    const animar = esAuth(paginaActual) && esAuth(page) && paginaActual !== page;
+    await conTransicion(async () => {
+      await loadPage(file);
+      const parametros = new URLSearchParams({ page });
+      if (productoId) parametros.set('producto', productoId);
+      if (categoria) parametros.set('categoria', categoria);
+      const estado = { page, productoId, categoria };
+      if (reemplazar) {
+        history.replaceState(estado, '', `?${parametros.toString()}`);
+      } else {
+        history.pushState(estado, '', `?${parametros.toString()}`);
+      }
 
-    // Re-inicializa eventos que requieren elementos del DOM recién inyectado
-    initPageFeatures();
+      // Re-inicializa eventos que requieren elementos del DOM recién inyectado
+      initPageFeatures();
+    }, animar);
+    paginaActual = page;
   }
 
   /** Inicializa los eventos de la vista que acaba de insertarse en #main. */
@@ -171,8 +195,11 @@
     }
     if (page !== 'login' && page !== 'registro') limpiarEstadoAuth();
     const file = PAGES[page] ?? DEFAULT_PAGE;
-    await loadPage(file);
-    initPageFeatures();
+    await conTransicion(async () => {
+      await loadPage(file);
+      initPageFeatures();
+    }, esAuth(paginaActual) && esAuth(page) && paginaActual !== page);
+    paginaActual = page;
   });
 
   /** ── Arranque ── */
@@ -195,6 +222,7 @@
     if (startPage !== 'login' && startPage !== 'registro') limpiarEstadoAuth();
     await loadPage(PAGES[startPage] ?? DEFAULT_PAGE);
     setActiveNav(startPage);
+    paginaActual = startPage;
 
     // 3. Registrar listeners
     initNavLinks();
