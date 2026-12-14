@@ -12,6 +12,16 @@ export function fijarAdminActual(usuario) { adminActual = usuario || null; }
 /** id del administrador con sesión, o null. */
 export function idAdminActual() { return adminActual?.idUsuario ?? adminActual?.id ?? null; }
 
+/** Pinta en el saludo de la barra lateral el primer nombre y la inicial del administrador. */
+export function actualizarSaludoAdmin(usuario) {
+    const completo = usuario?.nombre || usuario?.nombres || '';
+    const primero = completo.trim().split(/\s+/)[0] || 'administrador';
+    const nombre = document.querySelector('#admin-nombre');
+    if (nombre) nombre.textContent = primero;
+    const avatar = document.querySelector('#admin-avatar');
+    if (avatar) avatar.textContent = primero.charAt(0).toLocaleUpperCase('es');
+}
+
 /** "Jueves 17 de diciembre" */
 export function fechaLarga(fecha = new Date()) {
     return `${DIAS[fecha.getDay()]} ${fecha.getDate()} de ${MESES_LARGOS[fecha.getMonth()]}`;

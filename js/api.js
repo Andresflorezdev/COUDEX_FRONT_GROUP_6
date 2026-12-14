@@ -16,8 +16,12 @@ export class ErrorApi extends Error {
     }
 }
 
-export async function pedir(ruta, { metodo = 'GET', cuerpo, headers = {} } = {}) {
-    const token = sessionStorage.getItem(TOKEN_KEY);
+/**
+ * sinSesion: no envía el token y un 401 no cierra la sesión. Sirve para comprobar credenciales
+ * (por ejemplo la contraseña actual) sin que un error de clave expulse a quien ya está dentro.
+ */
+export async function pedir(ruta, { metodo = 'GET', cuerpo, headers = {}, sinSesion = false } = {}) {
+    const token = sinSesion ? null : sessionStorage.getItem(TOKEN_KEY);
     const opciones = { method: metodo, headers: { Accept: 'application/json', ...headers } };
     if (cuerpo !== undefined) {
         if (cuerpo instanceof FormData) {

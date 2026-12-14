@@ -13,9 +13,10 @@ import { loadFragmentAdmin, loadPageAdmin } from './loadContentAdmin.js';
 import { inicializarFormularioLibros } from "./eventosAdmin.js";
 import { inicializarPedidosAdmin } from "./eventosPedidosAdmin.js";
 import { inicializarRegistrosAdmin } from "./eventosRegistrosAdmin.js";
+import { inicializarPerfilAdmin } from "./eventosPerfilAdmin.js";
 import { esRolAdministrador, cerrarSesion } from '../auth.js';
 import { pedir, hayToken } from '../api.js';
-import { fechaLarga, mostrarSesionExpirada, fijarAdminActual } from './uiAdmin.js';
+import { fechaLarga, mostrarSesionExpirada, fijarAdminActual, actualizarSaludoAdmin } from './uiAdmin.js';
 
 /**
  * Guardia de acceso: solo entra quien tenga sesión de administrador.
@@ -42,12 +43,7 @@ async function validarAcceso() {
 /** Muestra el saludo con el nombre del administrador y conecta el cierre de sesión del header. */
 function initSesionAdmin(sesion) {
     fijarAdminActual(sesion);
-    const nombreCompleto = sesion?.nombre || sesion?.nombres || '';
-    const primerNombre = nombreCompleto.trim().split(/\s+/)[0] || 'administrador';
-    const nombre = document.querySelector('#admin-nombre');
-    if (nombre) nombre.textContent = primerNombre;
-    const avatar = document.querySelector('#admin-avatar');
-    if (avatar) avatar.textContent = primerNombre.charAt(0).toLocaleUpperCase('es');
+    actualizarSaludoAdmin(sesion);
     const fecha = document.querySelector('#admin-fecha');
     if (fecha) fecha.textContent = fechaLarga();
 
@@ -68,14 +64,16 @@ function initSesionAdmin(sesion) {
 const PAGES = {
     panelAdmin: 'panelAdmin',
     pedidosAdmin: 'pedidosAdmin',
-    registrosAdmin: 'registrosAdmin'
+    registrosAdmin: 'registrosAdmin',
+    perfilAdmin: 'perfilAdmin'
 };
 
 /** Lo que se activa al terminar de cargar cada vista (formularios, tablas, paneles). */
 const INICIALIZADORES = {
     panelAdmin: inicializarFormularioLibros,
     pedidosAdmin: inicializarPedidosAdmin,
-    registrosAdmin: inicializarRegistrosAdmin
+    registrosAdmin: inicializarRegistrosAdmin,
+    perfilAdmin: inicializarPerfilAdmin
 };
 
 // carga la vista y arranca su lógica
