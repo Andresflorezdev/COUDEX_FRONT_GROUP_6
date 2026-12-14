@@ -1,9 +1,5 @@
 import { obtenerLibrosApi } from './productosStorage.js';
-<<<<<<< HEAD
 import { pintarBotonCarrito } from './carrito.js';
-=======
-import { configurarBotonCarrito } from './carrito.js';
->>>>>>> origin/main
 
 /**
  * inicio.js
@@ -65,11 +61,7 @@ async function cargarDestacadosDesdeApi() {
       const boton = document.createElement('button');
       boton.type = 'button';
       boton.className = 'inicio-btn-carrito';
-<<<<<<< HEAD
       pintarBotonCarrito(boton, libro.stock);
-=======
-      configurarBotonCarrito(boton, libro.stock);
->>>>>>> origin/main
       tarjeta.append(portada, datos, boton);
       grid.appendChild(tarjeta);
     });

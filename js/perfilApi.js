@@ -1,11 +1,7 @@
 import { pedir, hayToken } from './api.js';
 import { obtenerFavoritos, alternarFavorito } from './favoritosStorage.js';
 import { obtenerLibrosApi } from './productosStorage.js';
-<<<<<<< HEAD
 import { pintarBotonCarrito } from './carrito.js';
-=======
-import { agregarAlCarrito, configurarBotonCarrito } from './carrito.js';
->>>>>>> origin/main
 
 const PESTANAS = ['pedidos', 'perfil', 'favoritos'];
 let usuarioActual = null;
@@ -218,12 +214,12 @@ function crearTarjetaFavorito(favorito) {
     tarjeta.dataset.nombre = nombre;
     tarjeta.dataset.autor = datos.autor || '';
     tarjeta.dataset.precio = String(Number(datos.precio) || 0);
-<<<<<<< HEAD
-    // El stock solo se conoce si el libro sigue en el catálogo del servidor.
-    if (libro) tarjeta.dataset.stockUnidades = String(Math.max(0, Math.floor(Number(libro.stock) || 0)));
-=======
     tarjeta.dataset.stock = String(Number(datos.stock) || 0);
->>>>>>> origin/main
+    // El stock real solo se conoce si el libro sigue en el catálogo del servidor.
+    if (libro) {
+        tarjeta.dataset.stock = String(Math.max(0, Math.floor(Number(libro.stock) || 0)));
+        tarjeta.dataset.stockUnidades = tarjeta.dataset.stock;
+    }
 
     const visual = elemento('div', 'catalogo-producto-visual');
     const portada = datos.imagen
@@ -250,11 +246,7 @@ function crearTarjetaFavorito(favorito) {
     compra.append(elemento('strong', '', `$${(Number(datos.precio) || 0).toLocaleString('es-CO')}`));
     const agregar = elemento('button', '');
     agregar.type = 'button';
-<<<<<<< HEAD
     pintarBotonCarrito(agregar, libro ? libro.stock : undefined);
-=======
-    configurarBotonCarrito(agregar, datos.stock);
->>>>>>> origin/main
     compra.append(agregar);
     informacion.append(compra);
     tarjeta.append(visual, informacion);
