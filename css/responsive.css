@@ -861,9 +861,9 @@ body:has(#main .inicio-hero) #main {
 
     .auth-pestanas { margin-top: 1.4rem; padding: 6px 8px 10px; }
 
+    .auth-pestanas { --pestana-ancho: 100%; --pestana-alto: 48px; }
+
     .auth-pestanas a {
-        width: 100%;
-        height: 48px;
         font-size: 1rem;
     }
 

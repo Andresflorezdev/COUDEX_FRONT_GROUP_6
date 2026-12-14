@@ -3416,6 +3416,9 @@ body:has(#main .inicio-hero) {
 }
 
 .auth-pestanas {
+    --pestana-ancho: 170px;
+    --pestana-alto: 55px;
+    position: relative;
     display: grid;
     grid-template-columns: 1fr 1fr;
     max-width: 396px;
@@ -3427,9 +3430,12 @@ body:has(#main .inicio-hero) {
 }
 
 .auth-pestanas a {
+    position: relative;
+    z-index: 1;
+    grid-row: 1;
     display: flex;
-    width: 170px;
-    height: 55px;
+    width: var(--pestana-ancho);
+    height: var(--pestana-alto);
     align-items: center;
     justify-content: center;
     justify-self: center;
@@ -3444,9 +3450,57 @@ body:has(#main .inicio-hero) {
 
 .auth-pestanas a.active,
 .auth-pestanas a[aria-current="page"] {
+    color: #FBB853;
+}
+
+.auth-pestanas a:nth-of-type(1) { grid-column: 1; }
+.auth-pestanas a:nth-of-type(2) { grid-column: 2; }
+
+/* fondo de la pestaña activa: es un elemento aparte para poder deslizarlo de una pestaña a la otra */
+.auth-pestanas-pastilla {
+    grid-row: 1;
+    grid-column: 1;
+    justify-self: center;
+    width: var(--pestana-ancho);
+    height: var(--pestana-alto);
+    border-radius: 10px;
     background: rgba(91, 55, 27, .5);
     box-shadow: 0 4px 4px rgba(0, 0, 0, .25);
-    color: #FBB853;
+    view-transition-name: auth-pastilla;
+}
+
+.auth-pestanas-registro .auth-pestanas-pastilla { grid-column: 2; }
+
+/* transición entre iniciar sesión y registrarse (solo si el navegador la soporta) */
+.auth-tarjeta { view-transition-name: auth-tarjeta; }
+
+::view-transition-group(auth-pastilla) {
+    animation-duration: 450ms;
+    animation-timing-function: cubic-bezier(.4, 0, .2, 1);
+}
+
+::view-transition-group(auth-tarjeta) {
+    overflow: clip;
+    border-radius: 28px / 39px;
+    animation-duration: 450ms;
+    animation-timing-function: cubic-bezier(.4, 0, .2, 1);
+}
+
+::view-transition-image-pair(auth-tarjeta) {
+    overflow: clip;
+    border-radius: 28px / 39px;
+}
+
+/* el cruce entre la tarjeta vieja y la nueva usa el fundido por defecto del navegador (sin huecos:
+   lo que es igual en las dos, como el título, se queda firme mientras el resto se intercambia) */
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 200ms; }
+
+/* con "reducir movimiento" no se desliza nada: solo un fundido corto */
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*) { animation: none !important; }
+    ::view-transition-old(*),
+    ::view-transition-new(*) { animation-duration: 200ms !important; }
 }
 
 .auth-pestanas a:focus-visible {
