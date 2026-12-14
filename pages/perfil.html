@@ -11,7 +11,7 @@
         <section id="perfil-sin-sesion" class="panel-sin-sesion" aria-labelledby="perfil-sin-sesion-titulo" hidden>
             <span class="panel-sin-sesion-icono" aria-hidden="true"><i class="bi bi-person-fill"></i></span>
             <h1 id="perfil-sin-sesion-titulo">Inicie sesión para ver su cuenta</h1>
-            <p>Así podemos mostrarle sus pedidos, sus datos y sus libros favoritos.</p>
+            <p id="perfil-sin-sesion-texto">Así podemos mostrarle sus pedidos, sus datos y sus libros favoritos.</p>
             <div class="panel-acciones">
                 <a class="panel-boton" href="index.html" data-page="login">Iniciar sesión</a>
                 <a class="panel-boton panel-boton-borde" href="index.html" data-page="registro">Registrarme</a>
@@ -26,22 +26,43 @@
 
             <!-- resumen calculado con los pedidos de la cuenta -->
             <ul class="panel-resumen" aria-label="Resumen de su cuenta">
-                <li class="panel-dato">
-                    <span class="panel-dato-numero" id="panel-total-pedidos" aria-hidden="true">00</span>
+                <li class="panel-dato panel-dato-cafe">
+                    <span class="panel-dato-libro">
+                        <svg class="panel-dato-icono" viewBox="0 0 130 100" aria-hidden="true" focusable="false">
+                            <path class="panel-dato-pagina" d="M6 14Q6 8 12 8Q44 8 62 24V82Q44 68 12 70Q6 70 6 64Z"/>
+                            <path class="panel-dato-pagina" d="M124 14Q124 8 118 8Q86 8 68 24V82Q86 68 118 70Q124 70 124 64Z"/>
+                            <path class="panel-dato-base" d="M4 79Q40 74 65 94Q90 74 126 79"/>
+                        </svg>
+                        <span class="panel-dato-numero" id="panel-total-pedidos">00</span>
+                    </span>
                     <div class="panel-dato-texto">
                         <p class="panel-dato-titulo">Total pedidos</p>
                         <p class="panel-dato-detalle">Desde que se unió al parche</p>
                     </div>
                 </li>
-                <li class="panel-dato">
-                    <span class="panel-dato-numero" id="panel-en-camino" aria-hidden="true">00</span>
+                <li class="panel-dato panel-dato-amarillo">
+                    <span class="panel-dato-libro">
+                        <svg class="panel-dato-icono" viewBox="0 0 130 100" aria-hidden="true" focusable="false">
+                            <path class="panel-dato-pagina" d="M6 14Q6 8 12 8Q44 8 62 24V82Q44 68 12 70Q6 70 6 64Z"/>
+                            <path class="panel-dato-pagina" d="M124 14Q124 8 118 8Q86 8 68 24V82Q86 68 118 70Q124 70 124 64Z"/>
+                            <path class="panel-dato-base" d="M4 79Q40 74 65 94Q90 74 126 79"/>
+                        </svg>
+                        <span class="panel-dato-numero" id="panel-en-camino">00</span>
+                    </span>
                     <div class="panel-dato-texto">
                         <p class="panel-dato-titulo">En camino</p>
                         <p class="panel-dato-detalle">Su próxima lectura ya va cerca</p>
                     </div>
                 </li>
-                <li class="panel-dato">
-                    <span class="panel-dato-numero" id="panel-libros" aria-hidden="true">00</span>
+                <li class="panel-dato panel-dato-verde">
+                    <span class="panel-dato-libro">
+                        <svg class="panel-dato-icono" viewBox="0 0 130 100" aria-hidden="true" focusable="false">
+                            <path class="panel-dato-pagina" d="M6 14Q6 8 12 8Q44 8 62 24V82Q44 68 12 70Q6 70 6 64Z"/>
+                            <path class="panel-dato-pagina" d="M124 14Q124 8 118 8Q86 8 68 24V82Q86 68 118 70Q124 70 124 64Z"/>
+                            <path class="panel-dato-base" d="M4 79Q40 74 65 94Q90 74 126 79"/>
+                        </svg>
+                        <span class="panel-dato-numero" id="panel-libros">00</span>
+                    </span>
                     <div class="panel-dato-texto">
                         <p class="panel-dato-titulo">Libros comprados</p>
                         <p class="panel-dato-detalle">Siete historias, mil lugares</p>
@@ -69,12 +90,23 @@
                         <label class="panel-etiqueta" for="panel-filtro-estado">Filtrar por estado</label>
                         <select id="panel-filtro-estado" class="panel-filtro-select">
                             <option value="todos">Todos los estados</option>
+                            <option value="pendiente">Pendiente</option>
+                            <option value="confirmado">Confirmado</option>
                             <option value="preparando">Preparando</option>
-                            <option value="en-camino">En camino</option>
+                            <option value="en_camino">En camino</option>
                             <option value="entregado">Entregado</option>
+                            <option value="cancelado">Cancelado</option>
                         </select>
                         <i class="bi bi-chevron-down" aria-hidden="true"></i>
                     </div>
+                </div>
+
+                <!-- carga o error al pedir los pedidos al servidor -->
+                <div id="panel-pedidos-estado" class="panel-estado-carga" role="status" aria-live="polite" hidden>
+                    <span class="panel-cargando-icono" aria-hidden="true"></span>
+                    <h3 id="panel-pedidos-estado-titulo">Buscando sus pedidos…</h3>
+                    <p id="panel-pedidos-estado-texto"></p>
+                    <button type="button" id="panel-pedidos-reintentar" class="panel-boton panel-boton-borde panel-boton-chico" hidden>Reintentar</button>
                 </div>
 
                 <div id="panel-pedidos-tabla" class="panel-tabla">
@@ -115,7 +147,7 @@
                 <div class="panel-perfil-cuerpo">
                     <form id="perfil-formulario" class="panel-formulario" novalidate>
                         <h3 class="panel-formulario-titulo">Información personal</h3>
-                        <p class="panel-formulario-ayuda">Todos los campos son obligatorios, excepto las preferencias lectoras.</p>
+                        <p class="panel-formulario-ayuda" id="perfil-ayuda">Todos los campos son obligatorios, excepto las preferencias lectoras.</p>
 
                         <div class="panel-campos">
                             <div class="panel-campo">
@@ -201,8 +233,7 @@
                         <section class="panel-tarjeta panel-tarjeta-clara">
                             <h3>Su información, bien cuidada.</h3>
                             <p class="panel-tarjeta-texto">Usamos sus datos para gestionar su cuenta y llevar sus libros a casa. Sus preferencias son opcionales.</p>
-                            <!-- el sitio aún no tiene una página de política de privacidad -->
-                            <a class="panel-enlace" href="#" data-privacidad>Ver política de privacidad <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                            <a class="panel-enlace" href="index.html" data-page="privacidad">Ver política de privacidad <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
                         </section>
                     </aside>
                 </div>
@@ -228,12 +259,18 @@
                 </div>
             </section>
 
+            <section class="panel-cita" aria-labelledby="panel-cita-titulo">
+                <p class="panel-cita-texto" id="panel-cita-titulo">El dolor pasa, las historias <em>se quedan</em>. Arme su biblioteca con <em>buena literatura</em>.</p>
+                <a class="panel-cita-boton" href="index.html" data-page="catalogo">Escoja su próximo libro</a>
+            </section>
+
             <aside class="panel-ayuda" aria-labelledby="panel-ayuda-titulo">
                 <div>
                     <h2 id="panel-ayuda-titulo">¿Un enredo con su pedido?</h2>
                     <p>Aquí le ayudamos, de persona a persona.</p>
                 </div>
-                <a class="panel-boton-whatsapp" href="https://wa.me/573001234567" target="_blank" rel="noopener noreferrer">Conversemos por WhatsApp <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                <!-- js/perfilApi.js le pone el destino con los datos de js/contactoConfig.js; sin datos se oculta -->
+                <a id="panel-ayuda-enlace" class="panel-boton-whatsapp" href="index.html" target="_blank" rel="noopener noreferrer" hidden>Conversemos <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
             </aside>
         </div>
     </div>

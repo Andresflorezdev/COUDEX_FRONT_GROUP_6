@@ -3903,42 +3903,104 @@ input[type="password"]::-ms-reveal { display: none; }
     line-height: 1.5;
 }
 
-/* Resumen de la cuenta */
+/* Resumen de la cuenta: tres libros abiertos con la cifra adentro */
 .panel-resumen {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.375rem;
-    margin: 1.375rem 0 0;
-    padding: 0;
+    gap: 1.5rem;
+    margin: 1.5rem 0 0;
+    padding: 1rem 8% 0;
     list-style: none;
 }
 
-.panel-dato {
-    position: relative;
-    display: flex;
-    align-items: flex-start;
-    gap: 2rem;
-    min-height: 8.25rem;
-    padding: 1.75rem 1.5rem 0;
-    border-radius: .5rem;
-    background: var(--panel-cafe);
-}
-
-.panel-dato::after {
+.panel-resumen::before,
+.panel-resumen::after {
     content: '';
     position: absolute;
-    bottom: 1.875rem;
-    left: 1.5rem;
-    width: 2.375rem;
-    height: 2px;
-    background: #FBB853;
+    top: 1.5rem;
+    width: 5.5rem;
+    height: 7rem;
+    background-repeat: no-repeat;
+    background-size: contain;
+    pointer-events: none;
+}
+
+.panel-resumen::before {
+    left: 0;
+    top: 3.5rem;
+    background-image: url('../img/vistaCatalogo/Mariposa1.svg');
+}
+
+.panel-resumen::after {
+    right: 0;
+    width: 6rem;
+    height: 9.5rem;
+    background-image: url('../img/vistaCatalogo/Mariposa2.svg'), url('../img/vistaCatalogo/Mariposa2.svg');
+    background-position: 100% 0, 40% 100%;
+    background-size: 4.25rem auto, 4.25rem auto;
+}
+
+.panel-dato {
+    --panel-libro: var(--panel-cafe);
+    --panel-cifra: #FBB853;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.panel-dato-amarillo {
+    --panel-libro: #FFD56E;
+    --panel-cifra: var(--panel-cafe);
+}
+
+.panel-dato-verde {
+    --panel-libro: #56654A;
+    --panel-cifra: #E8A03B;
+}
+
+.panel-dato-libro {
+    position: relative;
+    display: block;
+    width: 8rem;
+    padding-bottom: .5rem;
+    border-bottom: 2px solid #FBB853;
+}
+
+.panel-dato-icono {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.panel-dato-pagina {
+    fill: var(--panel-libro);
+}
+
+.panel-dato-base {
+    fill: none;
+    stroke: var(--panel-libro);
+    stroke-width: 5;
+    stroke-linecap: round;
 }
 
 .panel-dato-numero {
-    color: #FBB853;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 66%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--panel-cifra);
     font-family: 'Baskervville', 'Libre Baskerville', Georgia, serif;
-    font-size: 2.9rem;
+    font-size: 2.5rem;
     font-variant-numeric: lining-nums;
+    letter-spacing: .2em;
+    padding-left: .2em;
     line-height: 1;
 }
 
@@ -3948,16 +4010,18 @@ input[type="password"]::-ms-reveal { display: none; }
 }
 
 .panel-dato-titulo {
-    margin-top: .25rem;
-    color: #F7F2E9;
-    font-size: 1.0625rem;
+    margin-top: .875rem;
+    color: #000;
+    font-family: 'Baskervville', 'Libre Baskerville', Georgia, serif;
+    font-size: 1.125rem;
     font-weight: 600;
     line-height: 1.3;
 }
 
 .panel-dato-detalle {
-    margin-top: .5rem;
-    color: #DCCAB6;
+    margin-top: .625rem;
+    color: var(--panel-suave);
+    font-family: 'Baskervville', 'Libre Baskerville', Georgia, serif;
     font-size: .75rem;
     line-height: 1.3;
 }
@@ -5382,4 +5446,129 @@ button.detalle-compra-pestana:focus-visible { outline: 3px solid #d4a017; outlin
 }
 
 .detalle-compra-estado-acciones button { background: #5b371b; color: #fff; }
+
+/* ---------- Panel de cliente: estados del pedido, carga y error, cita final ---------- */
+.panel-estado-pendiente {
+    background: #EFE7DA;
+    color: #5B4A3A;
+}
+
+.panel-estado-confirmado {
+    background: #E4EAF0;
+    color: #2F4A63;
+}
+
+.panel-estado-cancelado {
+    background: #EEDADA;
+    color: #8A2A2A;
+}
+
+.panel-detalle-nota {
+    margin: .25rem 0 0;
+    color: var(--panel-suave);
+    font-size: .6875rem;
+    font-style: italic;
+}
+
+.panel-estado-carga {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .5rem;
+    margin-top: 1.125rem;
+    padding: 2.5rem 1.5rem;
+    border: 1px solid var(--panel-borde);
+    border-radius: .5rem;
+    background: var(--panel-tarjeta);
+    text-align: center;
+}
+
+.panel-estado-carga h3 {
+    margin: 0;
+    color: var(--panel-texto);
+    font-family: 'Baskervville', 'Libre Baskerville', Georgia, serif;
+    font-size: 1.375rem;
+    font-weight: 400;
+}
+
+.panel-estado-carga p {
+    max-width: 26rem;
+    margin: 0;
+    color: var(--panel-suave);
+    line-height: 1.5;
+}
+
+.panel-estado-carga[data-tipo="error"] {
+    border-color: #D9B3AD;
+    background: #FBF4F2;
+}
+
+.panel-cargando-icono {
+    width: 2rem;
+    height: 2rem;
+    border: 3px solid var(--panel-borde);
+    border-top-color: var(--panel-rojo);
+    border-radius: 50%;
+    animation: panel-girar .9s linear infinite;
+}
+
+.panel-estado-carga:not([data-tipo="cargando"]) .panel-cargando-icono {
+    display: none;
+}
+
+@keyframes panel-girar {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .panel-cargando-icono { animation-duration: 2.4s; }
+}
+
+.panel-cita {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+    margin-top: 4rem;
+    padding-inline: 1rem;
+}
+
+.panel-cita-texto {
+    max-width: 46rem;
+    margin: 0;
+    color: var(--panel-texto);
+    font-family: 'Baskervville', 'Libre Baskerville', Georgia, serif;
+    font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+    font-style: italic;
+    line-height: 1.25;
+}
+
+.panel-cita-texto em {
+    color: var(--panel-rojo);
+}
+
+.panel-cita-boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.5rem;
+    padding: .75rem 2.5rem;
+    border-radius: 2rem;
+    background: var(--panel-cafe);
+    box-shadow: 0 4px 0 rgba(41, 28, 21, .25);
+    color: #fff;
+    font-family: 'Baskervville', 'Libre Baskerville', Georgia, serif;
+    font-size: 1.375rem;
+    text-decoration: none;
+}
+
+.panel-cita-boton:hover {
+    background: #46290F;
+    color: #fff;
+}
+
+.panel-cita-boton:focus-visible {
+    outline: 3px solid var(--panel-rojo);
+    outline-offset: 3px;
+}
 
