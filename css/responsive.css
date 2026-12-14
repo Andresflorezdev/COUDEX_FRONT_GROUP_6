@@ -1450,22 +1450,32 @@ body:has(#main .inicio-hero) #main {
 @media (max-width: 767.98px) {
     .panel-resumen {
         grid-template-columns: minmax(0, 1fr);
-        gap: .75rem;
+        gap: 1.25rem;
+        padding-inline: 0;
+    }
+
+    .panel-resumen::before,
+    .panel-resumen::after {
+        display: none;
     }
 
     .panel-dato {
-        gap: 1.5rem;
-        min-height: 6rem;
-        padding-bottom: 1.25rem;
+        flex-direction: row;
+        gap: 1.25rem;
+        text-align: left;
     }
 
-    .panel-dato::after {
-        bottom: 1.125rem;
+    .panel-dato-libro {
+        flex-shrink: 0;
+        width: 6.5rem;
     }
 
     .panel-dato-numero {
-        min-width: 3.5rem;
-        font-size: 2.75rem;
+        font-size: 2rem;
+    }
+
+    .panel-dato-titulo {
+        margin-top: 0;
     }
 }
 
