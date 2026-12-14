@@ -59,7 +59,7 @@ function crearBarras(items) {
     return lista;
 }
 
-function pintarCargando(contenedor, titulo = 'Estado del Stock') {
+export function pintarCargando(contenedor, titulo = 'Estado del Stock') {
     contenedor.replaceChildren();
     const tarjeta = crear('section', 'admin-tarjeta admin-tarjeta-oscura admin-stock');
     tarjeta.setAttribute('aria-busy', 'true');
@@ -67,7 +67,7 @@ function pintarCargando(contenedor, titulo = 'Estado del Stock') {
     contenedor.appendChild(tarjeta);
 }
 
-function pintarError(contenedor, error, reintentar, titulo = 'Estado del Stock') {
+export function pintarError(contenedor, error, reintentar, titulo = 'Estado del Stock') {
     contenedor.replaceChildren();
     const tarjeta = crear('section', 'admin-tarjeta admin-tarjeta-oscura admin-stock');
     const aviso = crear('p', 'admin-stock-nota', mensajeDeError(error, 'ver las estadísticas'));
@@ -188,6 +188,59 @@ function pintarPedidos(contenedor, datos) {
         tarjeta.appendChild(crearBarras(['entregado', 'en_camino', 'preparando', 'confirmado', 'pendiente', 'cancelado']
             .map((clave) => ({ nombre: ESTADOS_PEDIDO[clave].texto, valor: cuenta(clave) }))));
     }
+    contenedor.replaceChildren(tarjeta);
+}
+
+/**
+ * Panel "Comunidad Lectora" de la vista de registros. Se calcula con la lista de usuarios que
+ * ya trajo la vista (GET /api/usuarios), así las cifras siempre coinciden con la tabla.
+ */
+export function pintarComunidad(contenedor, usuarios) {
+    const total = usuarios.length;
+    const activos = usuarios.filter((u) => u.activo !== false).length;
+    const inactivos = total - activos;
+    const porcentaje = total > 0 ? Math.round((activos / total) * 100) : 0;
+
+    const tarjeta = crear('section', 'admin-tarjeta admin-tarjeta-oscura admin-stock');
+    tarjeta.setAttribute('aria-labelledby', 'admin-stock-titulo');
+    const titulo = crear('h2', 'admin-tarjeta-titulo', 'Comunidad Lectora');
+    titulo.id = 'admin-stock-titulo';
+    const totalTexto = crear('p', 'admin-stock-total');
+    totalTexto.append(crear('strong', '', nf.format(total)), total === 1 ? ' usuario' : ' usuarios');
+
+    const medidor = crear('div', 'admin-medidor');
+    medidor.setAttribute('role', 'img');
+    medidor.setAttribute('aria-label', total > 0 ? `${porcentaje} % de las cuentas están activas` : 'Aún no hay usuarios');
+    medidor.appendChild(crearMedidor(porcentaje));
+    const centro = crear('div', 'admin-medidor-centro');
+    centro.append(crear('strong', '', total > 0 ? `${porcentaje}%` : '—'), crear('span', '', 'Activos'));
+    medidor.appendChild(centro);
+
+    const leyenda = crear('ul', 'admin-stock-leyenda');
+    leyenda.append(
+        crear('li', 'admin-leyenda-con', `Activos · ${nf.format(activos)}`),
+        crear('li', 'admin-leyenda-sin', `Inactivos · ${nf.format(inactivos)}`)
+    );
+    tarjeta.append(titulo, totalTexto, medidor, leyenda);
+
+    const administradores = usuarios.filter((u) => String(u.rol).toLowerCase() === 'admin' && u.activo !== false).length;
+    tarjeta.appendChild(crear('p', 'admin-stock-bajo', `${nf.format(administradores)} ${administradores === 1 ? 'administrador activo' : 'administradores activos'}.`));
+
+    // registros por ciudad: las 4 ciudades con más usuarios; el resto se agrupa
+    const porCiudad = new Map();
+    usuarios.forEach((u) => {
+        const ciudad = (u.ciudad || '').trim() || 'Sin ciudad';
+        porCiudad.set(ciudad, (porCiudad.get(ciudad) || 0) + 1);
+    });
+    const ordenadas = [...porCiudad.entries()].sort((a, b) => b[1] - a[1]);
+    const principales = ordenadas.slice(0, 4).map(([nombre, valor]) => ({ nombre, valor }));
+    const resto = ordenadas.slice(4).reduce((suma, [, valor]) => suma + valor, 0);
+    if (resto > 0) principales.push({ nombre: 'Otras', valor: resto });
+
+    tarjeta.appendChild(crear('h3', 'admin-stock-subtitulo', 'Registros por Ciudad'));
+    if (principales.length === 0) tarjeta.appendChild(crear('p', 'admin-stock-nota', 'Todavía no hay registros.'));
+    else tarjeta.appendChild(crearBarras(principales));
+    contenedor.dataset.panel = 'usuarios';
     contenedor.replaceChildren(tarjeta);
 }
 

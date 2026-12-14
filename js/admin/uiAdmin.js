@@ -6,6 +6,12 @@
 const MESES_LARGOS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
+let adminActual = null;
+/** Guarda quién tiene la sesión abierta en el panel (lo que devolvió /api/auth/me). */
+export function fijarAdminActual(usuario) { adminActual = usuario || null; }
+/** id del administrador con sesión, o null. */
+export function idAdminActual() { return adminActual?.idUsuario ?? adminActual?.id ?? null; }
+
 /** "Jueves 17 de diciembre" */
 export function fechaLarga(fecha = new Date()) {
     return `${DIAS[fecha.getDay()]} ${fecha.getDate()} de ${MESES_LARGOS[fecha.getMonth()]}`;
@@ -131,4 +137,67 @@ export function mostrarSesionExpirada() {
     dialogo.addEventListener('cancel', (e) => e.preventDefault());
     document.body.appendChild(dialogo);
     dialogo.showModal();
+}
+
+/**
+ * Muestra una contraseña temporal una sola vez. El servidor no la vuelve a entregar,
+ * así que el diálogo explica que hay que copiarla ahora. Al cerrarse se borra del DOM.
+ */
+export function mostrarClaveTemporal({ nombre, correo, clave }) {
+    return new Promise((resolver) => {
+        const dialogo = document.createElement('dialog');
+        dialogo.className = 'admin-dialogo';
+        dialogo.setAttribute('aria-labelledby', 'admin-clave-titulo');
+
+        const cuerpo = document.createElement('div');
+        cuerpo.className = 'admin-dialogo-cuerpo';
+        const h = document.createElement('h2');
+        h.id = 'admin-clave-titulo';
+        h.textContent = 'Cuenta creada';
+        const p1 = document.createElement('p');
+        p1.textContent = `Creaste la cuenta de ${nombre} (${correo}). Esta es su contraseña temporal. Solo se muestra ahora: cópiala y compártela por un canal seguro.`;
+
+        const fila = document.createElement('div');
+        fila.className = 'admin-clave';
+        const campo = document.createElement('input');
+        campo.type = 'text';
+        campo.readOnly = true;
+        campo.value = clave;
+        campo.setAttribute('aria-label', 'Contraseña temporal');
+        campo.autocomplete = 'off';
+        const copiar = document.createElement('button');
+        copiar.type = 'button';
+        copiar.className = 'admin-boton admin-boton-claro admin-boton-chico';
+        copiar.textContent = 'Copiar';
+        const estado = document.createElement('p');
+        estado.className = 'admin-clave-estado';
+        estado.setAttribute('role', 'status');
+        fila.append(campo, copiar);
+
+        copiar.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(clave);
+                estado.textContent = 'Copiada al portapapeles.';
+            } catch {
+                campo.select();
+                estado.textContent = 'No pude copiarla sola: ya está seleccionada, usa Ctrl+C.';
+            }
+        });
+
+        const acciones = document.createElement('div');
+        acciones.className = 'admin-dialogo-acciones';
+        const cerrar = document.createElement('button');
+        cerrar.type = 'button';
+        cerrar.className = 'admin-boton admin-boton-dorado';
+        cerrar.textContent = 'Ya la guardé';
+        acciones.appendChild(cerrar);
+        cerrar.addEventListener('click', () => dialogo.close());
+
+        cuerpo.append(h, p1, fila, estado, acciones);
+        dialogo.appendChild(cuerpo);
+        document.body.appendChild(dialogo);
+        dialogo.addEventListener('close', () => { campo.value = ''; dialogo.remove(); resolver(); });
+        dialogo.showModal();
+        campo.select();
+    });
 }

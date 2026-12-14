@@ -12,9 +12,10 @@
 import { loadFragmentAdmin, loadPageAdmin } from './loadContentAdmin.js';
 import { inicializarFormularioLibros } from "./eventosAdmin.js";
 import { inicializarPedidosAdmin } from "./eventosPedidosAdmin.js";
+import { inicializarRegistrosAdmin } from "./eventosRegistrosAdmin.js";
 import { esRolAdministrador, cerrarSesion } from '../auth.js';
 import { pedir, hayToken } from '../api.js';
-import { fechaLarga, mostrarSesionExpirada } from './uiAdmin.js';
+import { fechaLarga, mostrarSesionExpirada, fijarAdminActual } from './uiAdmin.js';
 
 /**
  * Guardia de acceso: solo entra quien tenga sesión de administrador.
@@ -40,6 +41,7 @@ async function validarAcceso() {
 
 /** Muestra el saludo con el nombre del administrador y conecta el cierre de sesión del header. */
 function initSesionAdmin(sesion) {
+    fijarAdminActual(sesion);
     const nombreCompleto = sesion?.nombre || sesion?.nombres || '';
     const primerNombre = nombreCompleto.trim().split(/\s+/)[0] || 'administrador';
     const nombre = document.querySelector('#admin-nombre');
@@ -65,13 +67,15 @@ function initSesionAdmin(sesion) {
 /** paginas disponibles */
 const PAGES = {
     panelAdmin: 'panelAdmin',
-    pedidosAdmin: 'pedidosAdmin'
+    pedidosAdmin: 'pedidosAdmin',
+    registrosAdmin: 'registrosAdmin'
 };
 
 /** Lo que se activa al terminar de cargar cada vista (formularios, tablas, paneles). */
 const INICIALIZADORES = {
     panelAdmin: inicializarFormularioLibros,
-    pedidosAdmin: inicializarPedidosAdmin
+    pedidosAdmin: inicializarPedidosAdmin,
+    registrosAdmin: inicializarRegistrosAdmin
 };
 
 // carga la vista y arranca su lógica
