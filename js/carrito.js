@@ -2,6 +2,10 @@ import { obtenerSesion, mostrarModalMensaje, mostrarModalRequiereSesion } from '
 import { pedir } from './api.js';
 
     const CLAVE_CARRITO = 'carritoBiblioteca';
+
+    // Texto único para todos los botones que agregan un libro al carrito.
+    export const TEXTO_BOTON_CARRITO = 'Échalo al carrito';
+    export const TEXTO_BOTON_AGOTADO = 'Agotado';
     let carrito = cargarCarrito();
     let manejadorBotonesCarritoConectado = false;
     let navegarA = null;
@@ -48,23 +52,78 @@ import { pedir } from './api.js';
     }
 
 
+    /**
+     * Convierte el stock recibido (número, texto o vacío) en un número de unidades.
+     * Devuelve null cuando no se conoce, y en ese caso el backend decide al comprar.
+     */
+    export function normalizarStock(stock) {
+        if (stock === undefined || stock === null || stock === '') return null;
+        const numero = Number(stock);
+        return Number.isFinite(numero) ? Math.max(0, Math.floor(numero)) : null;
+    }
+
+    /**
+     * Pinta un botón de compra: "Échalo al carrito" si hay unidades o "Agotado"
+     * (deshabilitado) si no. Es la única función que decide ese texto.
+     */
+    export function pintarBotonCarrito(boton, stock) {
+        if (!boton) return;
+        const unidades = normalizarStock(stock);
+        const agotado = unidades !== null && unidades <= 0;
+        boton.disabled = agotado;
+        boton.classList.toggle('agotado', agotado);
+        boton.setAttribute('aria-disabled', String(agotado));
+        if (agotado) {
+            boton.textContent = TEXTO_BOTON_AGOTADO;
+        } else {
+            boton.innerHTML = '<i class="bi bi-cart3" aria-hidden="true"></i> ' + TEXTO_BOTON_CARRITO;
+        }
+    }
+
+    /**
+     * Agrega un libro al carrito respetando el stock. Devuelve cuántas unidades se
+     * agregaron de verdad; 0 si el libro está agotado o ya no caben más.
+     */
     export function agregarAlCarrito(producto, cantidad = 1) {
+<<<<<<< HEAD
+        if (!producto || !producto.id) return 0;
+        const cantidadSolicitada = Math.max(1, Math.floor(Number(cantidad) || 1));
+        const stock = normalizarStock(producto.stock);
+        if (stock !== null && stock <= 0) {
+            mostrarModalMensaje('Libro agotado', `"${producto.nombre || 'Este libro'}" está agotado por ahora.`, 'error');
+            return 0;
+        }
+=======
         if (!producto || !producto.id) return;
         if (producto.stock !== undefined && Number(producto.stock) <= 0) return;
         const cantidadAgregar = Math.max(1, Math.floor(Number(cantidad) || 1));
+>>>>>>> origin/main
         const existente = carrito.find(
             item => item.id === producto.id
         );
+        const yaEnCarrito = existente ? existente.cantidad : 0;
+        const disponibles = stock === null ? Infinity : stock - yaEnCarrito;
+        if (disponibles <= 0) {
+            mostrarModalMensaje('Ya tienes todas las unidades', `En tu carrito ya están las ${stock} unidades disponibles de "${producto.nombre}".`, 'error');
+            return 0;
+        }
+        const cantidadAgregar = Math.min(cantidadSolicitada, disponibles);
         if (existente) {
             existente.cantidad += cantidadAgregar;
+            if (stock !== null) existente.stock = stock;
         } else {
             carrito.push({
                 ...producto,
+                stock,
                 cantidad: cantidadAgregar
             });
         }
         guardarCarrito();
         actualizarVistaCarrito();
+        if (cantidadAgregar < cantidadSolicitada) {
+            mostrarModalMensaje('Cantidad ajustada', `Solo hay ${stock} unidades de "${producto.nombre}"; agregamos ${cantidadAgregar}.`, 'success');
+        }
+        return cantidadAgregar;
     }
 
     export function configurarBotonCarrito(boton, stock) {
@@ -105,6 +164,11 @@ import { pedir } from './api.js';
         if (!producto) return;
         if (cantidad <= 0) {
             eliminarDelCarrito(id);
+            return;
+        }
+        const stock = normalizarStock(producto.stock);
+        if (stock !== null && cantidad > stock) {
+            mostrarModalMensaje('Sin más unidades', `Solo hay ${stock} unidades de "${producto.nombre}".`, 'error');
             return;
         }
         producto.cantidad = cantidad;
@@ -174,6 +238,11 @@ import { pedir } from './api.js';
             sumar.type = 'button';
             sumar.className = 'btn btn-sm btn-outline-secondary';
             sumar.textContent = '+';
+            const stockItem = normalizarStock(producto.stock);
+            if (stockItem !== null && producto.cantidad >= stockItem) {
+                sumar.disabled = true;
+                sumar.title = 'No hay más unidades disponibles';
+            }
             sumar.addEventListener('click', () => {
                 actualizarCantidad(
                     producto.id,
@@ -285,6 +354,7 @@ import { pedir } from './api.js';
                     stock,
                     categoria: tarjeta.dataset.categorias,
                     region: tarjeta.dataset.region,
+                    stock: tarjeta.dataset.stockUnidades,
                     imagen: tarjeta.querySelector('img')?.getAttribute('src') || ''
                 });
             });

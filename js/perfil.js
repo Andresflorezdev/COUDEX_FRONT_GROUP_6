@@ -669,7 +669,11 @@ function crearTarjetaFavorito(favorito) {
     textoPrecio.textContent = formatearPrecio(precio);
     const botonCarrito = document.createElement('button');
     botonCarrito.type = 'button';
+<<<<<<< HEAD
+    botonCarrito.innerHTML = '<i class="bi bi-cart3" aria-hidden="true"></i> Échalo al carrito';
+=======
     configurarBotonCarrito(botonCarrito, datos.stock);
+>>>>>>> origin/main
     compra.append(textoPrecio, botonCarrito);
     informacion.append(titulo, textoAutor, compra);
 

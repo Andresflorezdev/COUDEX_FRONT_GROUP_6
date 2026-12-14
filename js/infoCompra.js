@@ -1,6 +1,10 @@
 import { obtenerLibrosApi } from './productosStorage.js';
 import { alternarFavorito, obtenerFavoritos } from './favoritosStorage.js';
+<<<<<<< HEAD
+import { agregarAlCarrito, pintarBotonCarrito } from './carrito.js';
+=======
 import { agregarAlCarrito, configurarBotonCarrito } from './carrito.js';
+>>>>>>> origin/main
 
 const NOMBRES_CATEGORIAS = {
     clasica: 'Literatura clásica colombiana',
@@ -38,7 +42,11 @@ function convertirTarjetaAProducto(tarjeta) {
         region: tarjeta.dataset.region || '',
         descripcion: tarjeta.dataset.descripcion || '',
         precio: Number(tarjeta.dataset.precio) || 0,
+<<<<<<< HEAD
+        stock: Number(tarjeta.dataset.stockUnidades) || 0,
+=======
         stock: tarjeta.dataset.stock === 'true' ? 1 : Number(tarjeta.dataset.stock) || 0,
+>>>>>>> origin/main
         imagen: tarjeta.querySelector('.catalogo-producto-portada')?.getAttribute('src') || '',
         insignia: tarjeta.querySelector('.catalogo-producto-insignia')?.textContent.trim() || '',
         calificacion: valoracion.match(/[\d]+(?:[,.][\d]+)?/)?.[0] || '',
@@ -54,6 +62,48 @@ function convertirTarjetaAProducto(tarjeta) {
 async function obtenerProductosDisponibles() {
     const libros = await obtenerLibrosApi();
     return libros.map((libro) => ({ ...libro, categoria: libro.categoria, categorias: libro.categorias }));
+}
+
+/** Imágenes del libro que sí existen: frontal (principal), lateral y abierta. */
+function obtenerImagenesProducto(producto) {
+    return [
+        { etiqueta: 'Portada frontal', url: producto.imagenUrl || producto.imagen },
+        { etiqueta: 'Vista lateral', url: producto.imagenLateralUrl },
+        { etiqueta: 'Libro abierto', url: producto.imagenAbiertaUrl }
+    ].filter((imagen) => imagen.url);
+}
+
+/** Recorta un texto largo en el último espacio antes del límite. */
+function resumirTexto(texto, limite = 190) {
+    const limpio = String(texto || '').trim();
+    if (limpio.length <= limite) return limpio;
+    const corte = limpio.slice(0, limite);
+    return `${corte.slice(0, corte.lastIndexOf(' ') > 80 ? corte.lastIndexOf(' ') : limite).trim()}…`;
+}
+
+/** Muestra un estado (error, libro inexistente, sin selección) con una salida clara. */
+function mostrarEstado(contenedor, mensaje, { reintentar = null } = {}) {
+    const estado = document.createElement('div');
+    estado.className = 'detalle-compra-estado';
+    estado.setAttribute('role', 'alert');
+    const texto = document.createElement('p');
+    texto.textContent = mensaje;
+    const acciones = document.createElement('div');
+    acciones.className = 'detalle-compra-estado-acciones';
+    if (reintentar) {
+        const boton = document.createElement('button');
+        boton.type = 'button';
+        boton.textContent = 'Reintentar';
+        boton.addEventListener('click', reintentar);
+        acciones.appendChild(boton);
+    }
+    const volver = document.createElement('a');
+    volver.href = 'index.html';
+    volver.dataset.page = 'catalogo';
+    volver.textContent = 'Volver al catálogo';
+    acciones.appendChild(volver);
+    estado.append(texto, acciones);
+    contenedor.replaceChildren(estado);
 }
 
 function crearFilaDato(etiqueta, valor) {
@@ -106,6 +156,7 @@ function crearTarjetaRecomendacion(producto) {
     tarjeta.dataset.stock = String(Number(producto.stock) || 0);
     tarjeta.dataset.categorias = producto.categorias || producto.categoria || '';
     tarjeta.dataset.region = producto.region || '';
+    tarjeta.dataset.stockUnidades = String(Math.max(0, Math.floor(Number(producto.stock) || 0)));
 
     const visual = document.createElement('div');
     visual.className = 'catalogo-producto-visual';
@@ -148,7 +199,11 @@ function crearTarjetaRecomendacion(producto) {
     precio.textContent = `$${(Number(producto.precio) || 0).toLocaleString('es-CO')}`;
     const botonCarrito = document.createElement('button');
     botonCarrito.type = 'button';
+<<<<<<< HEAD
+    pintarBotonCarrito(botonCarrito, producto.stock);
+=======
     configurarBotonCarrito(botonCarrito, producto.stock);
+>>>>>>> origin/main
     compra.append(precio, botonCarrito);
     informacion.append(titulo, autor, valoracion, compra);
     tarjeta.append(visual, informacion);
@@ -202,11 +257,12 @@ function mostrarProducto(contenedor, producto, productosDisponibles) {
     columnaPortada.className = 'detalle-compra-columna-portada';
     const panelPortada = document.createElement('div');
     panelPortada.className = 'detalle-compra-panel-portada';
+    const imagenes = obtenerImagenesProducto(producto);
     const portada = document.createElement('img');
     portada.className = 'detalle-compra-portada';
-    portada.src = producto.imagen || '';
-    portada.alt = `Portada de ${producto.nombre}`;
-    if (!producto.imagen) portada.classList.add('sin-portada');
+    portada.src = imagenes[0]?.url || producto.imagen || '';
+    portada.alt = `${imagenes[0]?.etiqueta || 'Portada'} de ${producto.nombre}`;
+    if (!portada.getAttribute('src')) portada.classList.add('sin-portada');
     if (producto.insignia) {
         const insignia = document.createElement('span');
         insignia.className = 'detalle-compra-insignia';
@@ -231,6 +287,41 @@ function mostrarProducto(contenedor, producto, productosDisponibles) {
     panelPortada.append(portada, botonFavorito);
 
     columnaPortada.appendChild(panelPortada);
+
+    // Con una sola imagen (libros antiguos) no hay nada que elegir: no se muestran miniaturas.
+    if (imagenes.length > 1) {
+        const miniaturas = document.createElement('div');
+        miniaturas.className = 'detalle-compra-miniaturas';
+        miniaturas.setAttribute('role', 'group');
+        miniaturas.setAttribute('aria-label', 'Imágenes del libro');
+        imagenes.forEach((imagen, indice) => {
+            const boton = document.createElement('button');
+            boton.type = 'button';
+            boton.className = 'detalle-compra-miniatura';
+            boton.setAttribute('aria-label', `Ver ${imagen.etiqueta.toLowerCase()}`);
+            boton.setAttribute('aria-pressed', String(indice === 0));
+            boton.classList.toggle('activa', indice === 0);
+            const vista = document.createElement('img');
+            vista.src = imagen.url;
+            vista.alt = '';
+            vista.loading = 'lazy';
+            // Si una imagen ya no existe en el almacenamiento, su miniatura se quita.
+            vista.addEventListener('error', () => boton.remove());
+            boton.appendChild(vista);
+            boton.addEventListener('click', () => {
+                portada.src = imagen.url;
+                portada.alt = `${imagen.etiqueta} de ${producto.nombre}`;
+                portada.classList.remove('sin-portada');
+                miniaturas.querySelectorAll('.detalle-compra-miniatura').forEach((otro) => {
+                    const activa = otro === boton;
+                    otro.classList.toggle('activa', activa);
+                    otro.setAttribute('aria-pressed', String(activa));
+                });
+            });
+            miniaturas.appendChild(boton);
+        });
+        columnaPortada.appendChild(miniaturas);
+    }
 
     const informacion = document.createElement('div');
     informacion.className = 'detalle-compra-informacion';
@@ -315,7 +406,8 @@ function mostrarProducto(contenedor, producto, productosDisponibles) {
         entradaCantidad.value = String(Math.max(1, Number(entradaCantidad.value) - 1));
     });
     botonMas.addEventListener('click', () => {
-        entradaCantidad.value = String(Math.max(1, Number(entradaCantidad.value) || 1) + 1);
+        const tope = Math.max(1, Number(producto.stock) || 1);
+        entradaCantidad.value = String(Math.min(tope, Math.max(1, Number(entradaCantidad.value) || 1) + 1));
     });
     cantidad.append(botonMenos, entradaCantidad, botonMas);
 
@@ -323,7 +415,15 @@ function mostrarProducto(contenedor, producto, productosDisponibles) {
     botonCarrito.type = 'button';
     botonCarrito.className = 'detalle-compra-agregar';
     const hayStock = Number(producto.stock) > 0;
+<<<<<<< HEAD
+    pintarBotonCarrito(botonCarrito, producto.stock);
+    entradaCantidad.max = String(Math.max(1, Number(producto.stock) || 1));
+    entradaCantidad.disabled = !hayStock;
+    botonMenos.disabled = !hayStock;
+    botonMas.disabled = !hayStock;
+=======
     configurarBotonCarrito(botonCarrito, producto.stock);
+>>>>>>> origin/main
     botonCarrito.addEventListener('click', () => {
         const imagen = producto.imagen || '';
         agregarAlCarrito({
@@ -334,6 +434,7 @@ function mostrarProducto(contenedor, producto, productosDisponibles) {
             stock: Number(producto.stock) || 0,
             categoria: producto.categoria || producto.categorias || '',
             region: producto.region || '',
+            stock: producto.stock,
             imagen
         }, entradaCantidad.value);
     });
@@ -342,14 +443,22 @@ function mostrarProducto(contenedor, producto, productosDisponibles) {
     disponibilidad.className = 'detalle-compra-disponibilidad';
     const estadoStock = document.createElement('span');
     estadoStock.className = hayStock ? 'detalle-compra-disponible' : 'detalle-compra-agotado';
-    estadoStock.textContent = hayStock ? 'Disponible en stock' : 'Agotado';
+    estadoStock.innerHTML = '<i class="bi bi-circle-fill" aria-hidden="true"></i> ';
+    estadoStock.append(hayStock ? 'Disponible en stock' : 'Agotado');
     const envio = document.createElement('span');
     envio.className = 'detalle-compra-envio';
-    envio.textContent = 'Envío a todo Colombia';
+    envio.innerHTML = '<i class="bi bi-truck" aria-hidden="true"></i> ';
+    envio.append('Envío a todo Colombia');
     disponibilidad.append(estadoStock, envio);
     zonaCompra.append(precio, cantidad, botonCarrito, disponibilidad);
     informacion.append(categoria, titulo, autor);
     if (producto.calificacion) informacion.appendChild(valoracion);
+    if (producto.descripcion) {
+        const resumen = document.createElement('p');
+        resumen.className = 'detalle-compra-resumen';
+        resumen.textContent = resumirTexto(producto.descripcion);
+        informacion.appendChild(resumen);
+    }
     if (etiquetasCompra.childElementCount) informacion.appendChild(etiquetasCompra);
     informacion.append(zonaCompra);
     distribucion.append(columnaPortada, informacion);
@@ -358,18 +467,12 @@ function mostrarProducto(contenedor, producto, productosDisponibles) {
     pestanas.className = 'detalle-compra-pestanas';
     const listaPestanas = document.createElement('div');
     listaPestanas.className = 'detalle-compra-lista-pestanas';
+    listaPestanas.setAttribute('role', 'tablist');
+    listaPestanas.setAttribute('aria-label', 'Información del libro');
 
-    const etiquetaDetalles = document.createElement('span');
-    etiquetaDetalles.className = 'detalle-compra-pestana activa';
-    etiquetaDetalles.id = 'pestana-detalles';
-    etiquetaDetalles.textContent = 'Detalles del libro';
-
-    const panelDetalles = document.createElement('section');
-    panelDetalles.className = 'detalle-compra-panel';
-    panelDetalles.id = 'panel-detalles';
-    panelDetalles.setAttribute('aria-labelledby', etiquetaDetalles.id);
+    // Panel 1: sinopsis con el resumen de datos a un lado
     const tituloSinopsis = document.createElement('h2');
-    tituloSinopsis.textContent = 'Descripción';
+    tituloSinopsis.textContent = 'Sinopsis';
     const textoSinopsis = document.createElement('p');
     textoSinopsis.className = 'detalle-compra-sinopsis';
     textoSinopsis.textContent = producto.descripcion || 'La sinopsis de este libro aún no está disponible.';
@@ -380,9 +483,69 @@ function mostrarProducto(contenedor, producto, productosDisponibles) {
     const resumenDatos = datos.cloneNode(true);
     resumenDatos.classList.add('detalle-compra-datos-resumen');
     contenidoSinopsis.append(columnaSinopsis, resumenDatos);
-    panelDetalles.appendChild(contenidoSinopsis);
-    listaPestanas.appendChild(etiquetaDetalles);
-    pestanas.append(listaPestanas, panelDetalles);
+
+    // Panel 2: ficha completa con categoría, región y disponibilidad
+    const tituloFicha = document.createElement('h2');
+    tituloFicha.textContent = 'Ficha del libro';
+    const fichaCompleta = datos.cloneNode(false);
+    fichaCompleta.className = 'detalle-compra-datos detalle-compra-datos-resumen';
+    fichaCompleta.append(
+        crearFilaDato('Autor', producto.autor),
+        crearFilaDato('Editorial', producto.editorial),
+        crearFilaDato('Año', producto.anio ? String(producto.anio) : ''),
+        crearFilaDato('Formato', producto.formato),
+        crearFilaDato('Páginas', producto.paginas ? String(producto.paginas) : ''),
+        crearFilaDato('Idioma', producto.idioma),
+        crearFilaDato('Categoría', obtenerCategorias(producto)),
+        crearFilaDato('Región', producto.region ? (nombresRegiones[producto.region] || producto.region) : ''),
+        crearFilaDato('Disponibilidad', hayStock ? 'En stock' : 'Agotado')
+    );
+    const contenidoFicha = document.createElement('div');
+    contenidoFicha.append(tituloFicha, fichaCompleta);
+
+    const definicion = [
+        { id: 'sinopsis', texto: 'Sinopsis', contenido: contenidoSinopsis },
+        { id: 'ficha', texto: 'Detalles del libro', contenido: contenidoFicha }
+    ];
+    const botonesPestana = [];
+    const paneles = [];
+    function activarPestana(indice, enfocar = false) {
+        botonesPestana.forEach((boton, posicion) => {
+            const activa = posicion === indice;
+            boton.classList.toggle('activa', activa);
+            boton.setAttribute('aria-selected', String(activa));
+            boton.tabIndex = activa ? 0 : -1;
+            paneles[posicion].hidden = !activa;
+        });
+        if (enfocar) botonesPestana[indice].focus();
+    }
+    definicion.forEach((pestana, indice) => {
+        const boton = document.createElement('button');
+        boton.type = 'button';
+        boton.className = 'detalle-compra-pestana';
+        boton.id = `pestana-${pestana.id}`;
+        boton.setAttribute('role', 'tab');
+        boton.setAttribute('aria-controls', `panel-${pestana.id}`);
+        boton.textContent = pestana.texto;
+        boton.addEventListener('click', () => activarPestana(indice));
+        boton.addEventListener('keydown', (evento) => {
+            if (evento.key !== 'ArrowRight' && evento.key !== 'ArrowLeft') return;
+            evento.preventDefault();
+            const salto = evento.key === 'ArrowRight' ? 1 : -1;
+            activarPestana((indice + salto + definicion.length) % definicion.length, true);
+        });
+        const panel = document.createElement('section');
+        panel.className = 'detalle-compra-panel';
+        panel.id = `panel-${pestana.id}`;
+        panel.setAttribute('role', 'tabpanel');
+        panel.setAttribute('aria-labelledby', boton.id);
+        panel.appendChild(pestana.contenido);
+        botonesPestana.push(boton);
+        paneles.push(panel);
+        listaPestanas.appendChild(boton);
+    });
+    activarPestana(0);
+    pestanas.append(listaPestanas, ...paneles);
     contenedor.append(distribucion, pestanas);
     mostrarRecomendaciones(contenedor, producto, productosDisponibles);
 
@@ -399,7 +562,7 @@ export async function initInfoCompra() {
 
     const id = new URLSearchParams(window.location.search).get('producto');
     if (!id) {
-        contenedor.textContent = 'Selecciona un libro del catálogo para ver su información.';
+        mostrarEstado(contenedor, 'Selecciona un libro del catálogo para ver su información.');
         return;
     }
 
@@ -409,13 +572,22 @@ export async function initInfoCompra() {
         if (!contenedor.isConnected) return;
 
         if (!producto) {
-            contenedor.textContent = 'No encontramos la información de este libro.';
+            mostrarEstado(contenedor, 'No encontramos este libro. Puede que ya no esté disponible.');
             return;
         }
 
         mostrarProducto(contenedor, producto, productos);
     } catch (error) {
         console.error('No se pudo cargar el detalle del libro:', error);
-        contenedor.textContent = 'No se pudo cargar la información del libro.';
+        if (!contenedor.isConnected) return;
+        mostrarEstado(contenedor, error?.message || 'No se pudo cargar la información del libro.', {
+            reintentar: () => {
+                contenedor.replaceChildren(Object.assign(document.createElement('p'), {
+                    className: 'detalle-compra-cargando',
+                    textContent: 'Cargando información del libro...'
+                }));
+                initInfoCompra();
+            }
+        });
     }
 }
