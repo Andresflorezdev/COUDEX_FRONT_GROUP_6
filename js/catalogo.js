@@ -1,5 +1,6 @@
 import { obtenerLibrosApi } from './productosStorage.js';
 import { alternarFavorito, obtenerFavoritos } from './favoritosStorage.js';
+import { pintarBotonCarrito } from './carrito.js';
 
 // cantidad de libros que se muestran en cada pagina del catalogo
 const LIBROS_POR_PAGINA = 8;
@@ -46,6 +47,7 @@ function crearTarjetaProducto(producto, indice) {
     tarjeta.dataset.region = normalizarTexto(producto.region ?? '');
     tarjeta.dataset.precio = String(Number(producto.precio) || 0);
     tarjeta.dataset.stock = String(Number(producto.stock) > 0);
+    tarjeta.dataset.stockUnidades = String(Math.max(0, Math.floor(Number(producto.stock) || 0)));
     tarjeta.dataset.nombre = producto.nombre ?? 'Producto sin nombre';
     tarjeta.dataset.autor = producto.autor ?? '';
 
@@ -84,7 +86,7 @@ function crearTarjetaProducto(producto, indice) {
     precio.textContent = `$${(Number(producto.precio) || 0).toLocaleString('es-CO')}`;
     const boton = document.createElement('button');
     boton.type = 'button';
-    boton.innerHTML = '<i class="bi bi-cart3" aria-hidden="true"></i> Añadir al carrito';
+    pintarBotonCarrito(boton, producto.stock);
     compra.append(precio, boton);
     info.append(titulo, autor, valoracion, compra);
     tarjeta.append(visual, info);
@@ -100,6 +102,7 @@ function crearTarjetaCarrusel(libro) {
     tarjeta.dataset.precio = String(Number(libro.precio) || 0);
     tarjeta.dataset.categorias = libro.categoria || '';
     tarjeta.dataset.region = normalizarTexto(libro.region || '');
+    tarjeta.dataset.stockUnidades = String(Math.max(0, Math.floor(Number(libro.stock) || 0)));
 
     const portada = document.createElement('img');
     portada.className = 'catalogo-mas-pedidos-portada';
@@ -119,7 +122,7 @@ function crearTarjetaCarrusel(libro) {
     const boton = document.createElement('button');
     boton.type = 'button';
     boton.className = 'catalogo-mas-pedidos-carrito';
-    boton.innerHTML = '<i class="bi bi-cart3" aria-hidden="true"></i> Añadir al carrito';
+    pintarBotonCarrito(boton, libro.stock);
     tarjeta.append(portada, datos, boton);
     return tarjeta;
 }

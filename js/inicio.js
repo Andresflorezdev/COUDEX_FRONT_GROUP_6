@@ -1,4 +1,5 @@
 import { obtenerLibrosApi } from './productosStorage.js';
+import { pintarBotonCarrito } from './carrito.js';
 
 /**
  * inicio.js
@@ -40,6 +41,7 @@ async function cargarDestacadosDesdeApi() {
       tarjeta.dataset.precio = String(libro.precio || 0);
       tarjeta.dataset.categorias = libro.categoria || '';
       tarjeta.dataset.region = libro.region || '';
+      tarjeta.dataset.stockUnidades = String(Math.max(0, Math.floor(Number(libro.stock) || 0)));
 
       const portada = document.createElement('img');
       portada.src = libro.imagen || 'img/libro.svg';
@@ -58,7 +60,7 @@ async function cargarDestacadosDesdeApi() {
       const boton = document.createElement('button');
       boton.type = 'button';
       boton.className = 'inicio-btn-carrito';
-      boton.textContent = 'Añadir al carrito';
+      pintarBotonCarrito(boton, libro.stock);
       tarjeta.append(portada, datos, boton);
       grid.appendChild(tarjeta);
     });

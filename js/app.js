@@ -16,6 +16,7 @@
   import { initInfoCompra } from './infoCompra.js';
   import { initPerfilApi } from './perfilApi.js';
   import { inicializarAuth, obtenerSesion, limpiarEstadoAuth } from './auth.js';
+  import { initFooter } from './contactoConfig.js';
   import { mostrarModal,
     actualizarVistaCarrito,initCarrito} from './carrito.js';
 
@@ -29,6 +30,10 @@
     login:       'login',       // vista de inicio de sesión
     infoCompra:  'infoCompra', // detalle de producto antes de comprar
     perfil:      'perfil',     // datos de la cuenta y libros favoritos
+    terminos:    'terminos',   // términos y condiciones
+    privacidad:  'privacidad', // política de privacidad y tratamiento de datos
+    envios:      'envios',     // envíos, cambios y devoluciones
+    derechos:    'derechos',   // derechos de autor
   };
 
   const DEFAULT_PAGE = 'inicio';
@@ -179,6 +184,7 @@
       loadFragment('components/modalesAuth.html', '#modales-auth'),
 
     ]);
+    initFooter();
 
     // 2. Cargar la página inicial
     let startPage = getRequestedPage();
