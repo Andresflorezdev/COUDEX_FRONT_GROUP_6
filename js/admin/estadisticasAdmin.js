@@ -5,6 +5,7 @@
  */
 import { pedir } from '../api.js';
 import { mensajeDeError } from './uiAdmin.js';
+import { ESTADOS_PEDIDO } from '../pedidosFormato.js';
 
 const nf = new Intl.NumberFormat('es-CO');
 
@@ -42,20 +43,36 @@ function crearMedidor(porcentaje) {
     return svg;
 }
 
-function pintarCargando(contenedor) {
+/** Lista de barras horizontales: [{nombre, valor}] con el mayor valor como 100 %. */
+function crearBarras(items) {
+    const maximo = Math.max(...items.map((c) => c.valor), 1);
+    const lista = crear('ul', 'admin-barras');
+    items.forEach(({ nombre, valor }) => {
+        const li = crear('li', 'admin-barra');
+        const pista = crear('span', 'admin-barra-pista');
+        const relleno = crear('span', 'admin-barra-relleno');
+        relleno.style.width = `${Math.round((valor / maximo) * 100)}%`;
+        pista.appendChild(relleno);
+        li.append(crear('span', 'admin-barra-nombre', nombre), pista, crear('span', 'admin-barra-valor', nf.format(valor)));
+        lista.appendChild(li);
+    });
+    return lista;
+}
+
+function pintarCargando(contenedor, titulo = 'Estado del Stock') {
     contenedor.replaceChildren();
     const tarjeta = crear('section', 'admin-tarjeta admin-tarjeta-oscura admin-stock');
     tarjeta.setAttribute('aria-busy', 'true');
-    tarjeta.append(crear('h2', 'admin-tarjeta-titulo', 'Estado del Stock'), crear('p', 'admin-stock-nota', 'Cargando el estado del stock…'));
+    tarjeta.append(crear('h2', 'admin-tarjeta-titulo', titulo), crear('p', 'admin-stock-nota', 'Cargando datos…'));
     contenedor.appendChild(tarjeta);
 }
 
-function pintarError(contenedor, error, reintentar) {
+function pintarError(contenedor, error, reintentar, titulo = 'Estado del Stock') {
     contenedor.replaceChildren();
     const tarjeta = crear('section', 'admin-tarjeta admin-tarjeta-oscura admin-stock');
-    const aviso = crear('p', 'admin-stock-nota', mensajeDeError(error, 'ver el estado del stock'));
+    const aviso = crear('p', 'admin-stock-nota', mensajeDeError(error, 'ver las estadísticas'));
     aviso.setAttribute('role', 'alert');
-    tarjeta.append(crear('h2', 'admin-tarjeta-titulo', 'Estado del Stock'), aviso);
+    tarjeta.append(crear('h2', 'admin-tarjeta-titulo', titulo), aviso);
     if (Number(error?.status) !== 401 && Number(error?.status) !== 403) {
         const boton = crear('button', 'admin-boton admin-boton-claro admin-boton-chico', 'Reintentar');
         boton.type = 'button';
@@ -65,7 +82,7 @@ function pintarError(contenedor, error, reintentar) {
     contenedor.appendChild(tarjeta);
 }
 
-function pintar(contenedor, datos) {
+function pintarStock(contenedor, datos) {
     const libros = datos?.libros || {};
     const activos = Number(libros.activos) || 0;
     const agotados = Number(libros.agotados) || 0;
@@ -113,20 +130,7 @@ function pintar(contenedor, datos) {
     if (categorias.length === 0) {
         tarjeta.appendChild(crear('p', 'admin-stock-nota', 'Todavía no hay libros con stock por categoría.'));
     } else {
-        const maximo = Math.max(...categorias.map((c) => Number(c.unidades) || 0), 1);
-        const lista = crear('ul', 'admin-barras');
-        categorias.forEach((c) => {
-            const li = crear('li', 'admin-barra');
-            const nombre = crear('span', 'admin-barra-nombre', nombreCategoria(c.categoria));
-            const pista = crear('span', 'admin-barra-pista');
-            const relleno = crear('span', 'admin-barra-relleno');
-            relleno.style.width = `${Math.round(((Number(c.unidades) || 0) / maximo) * 100)}%`;
-            pista.appendChild(relleno);
-            const valor = crear('span', 'admin-barra-valor', nf.format(Number(c.unidades) || 0));
-            li.append(nombre, pista, valor);
-            lista.appendChild(li);
-        });
-        tarjeta.appendChild(lista);
+        tarjeta.appendChild(crearBarras(categorias.map((c) => ({ nombre: nombreCategoria(c.categoria), valor: Number(c.unidades) || 0 }))));
     }
 
     contenedor.replaceChildren(tarjeta);
@@ -146,18 +150,75 @@ export function nombreCategoria(valor = '') {
     return NOMBRES_CATEGORIA[clave] || String(valor).replaceAll('_', ' ');
 }
 
-/** Pide las estadísticas y dibuja la tarjeta. Se puede llamar de nuevo para refrescar. */
-export async function cargarEstadoStock() {
+/** Panel "Estado de Pedidos": avance de entregas y pedidos por estado, con las cifras del backend. */
+function pintarPedidos(contenedor, datos) {
+    const pedidos = datos?.pedidos || {};
+    const porEstado = pedidos.porEstado || {};
+    const cuenta = (clave) => Number(porEstado[clave]) || 0;
+    const total = Number(pedidos.total) || 0;
+    const entregados = cuenta('entregado');
+    const enProceso = cuenta('pendiente') + cuenta('confirmado') + cuenta('preparando') + cuenta('en_camino');
+    const porcentaje = total > 0 ? Math.round((entregados / total) * 100) : 0;
+
+    const tarjeta = crear('section', 'admin-tarjeta admin-tarjeta-oscura admin-stock');
+    tarjeta.setAttribute('aria-labelledby', 'admin-stock-titulo');
+    const titulo = crear('h2', 'admin-tarjeta-titulo', 'Estado de Pedidos');
+    titulo.id = 'admin-stock-titulo';
+
+    const totalTexto = crear('p', 'admin-stock-total');
+    totalTexto.append(crear('strong', '', nf.format(total)), total === 1 ? ' pedido en total' : ' pedidos en total');
+
+    const medidor = crear('div', 'admin-medidor');
+    medidor.setAttribute('role', 'img');
+    medidor.setAttribute('aria-label', total > 0 ? `${porcentaje} % de los pedidos ya fueron entregados` : 'Aún no hay pedidos');
+    medidor.appendChild(crearMedidor(porcentaje));
+    const centro = crear('div', 'admin-medidor-centro');
+    centro.append(crear('strong', '', total > 0 ? `${porcentaje}%` : '—'), crear('span', '', 'Entregados'));
+    medidor.appendChild(centro);
+
+    const leyenda = crear('ul', 'admin-stock-leyenda');
+    leyenda.append(
+        crear('li', 'admin-leyenda-con', `Entregados · ${nf.format(entregados)}`),
+        crear('li', 'admin-leyenda-sin', `En proceso · ${nf.format(enProceso)}`)
+    );
+
+    tarjeta.append(titulo, totalTexto, medidor, leyenda, crear('h3', 'admin-stock-subtitulo', 'Pedidos por Estado'));
+    if (total === 0) tarjeta.appendChild(crear('p', 'admin-stock-nota', 'Todavía no hay pedidos.'));
+    else {
+        tarjeta.appendChild(crearBarras(['entregado', 'en_camino', 'preparando', 'confirmado', 'pendiente', 'cancelado']
+            .map((clave) => ({ nombre: ESTADOS_PEDIDO[clave].texto, valor: cuenta(clave) }))));
+    }
+    contenedor.replaceChildren(tarjeta);
+}
+
+const PANELES = {
+    stock: { titulo: 'Estado del Stock', pintar: pintarStock },
+    pedidos: { titulo: 'Estado de Pedidos', pintar: pintarPedidos }
+};
+
+/**
+ * Pide las estadísticas y dibuja el panel lateral de la vista actual ('stock' o 'pedidos').
+ * Devuelve los datos (o null si falló) para que la vista pueda usarlos también.
+ */
+export async function cargarPanelLateral(tipo) {
+    const panel = PANELES[tipo];
     const contenedor = document.querySelector('#admin-panel-lateral');
-    if (!contenedor) return null;
-    if (!contenedor.firstElementChild) pintarCargando(contenedor);
+    if (!panel || !contenedor) return null;
+    if (!contenedor.firstElementChild || contenedor.dataset.panel !== tipo) {
+        contenedor.dataset.panel = tipo;
+        pintarCargando(contenedor, panel.titulo);
+    }
     try {
         const datos = await pedir('/api/admin/estadisticas');
-        pintar(contenedor, datos);
+        // si mientras tanto se abrió otra vista, no se pinta el panel viejo
+        if (contenedor.dataset.panel === tipo && contenedor.isConnected) panel.pintar(contenedor, datos);
         return datos;
     } catch (error) {
         console.error('No se pudieron cargar las estadísticas:', error);
-        pintarError(contenedor, error, () => { pintarCargando(contenedor); void cargarEstadoStock(); });
+        pintarError(contenedor, error, () => { pintarCargando(contenedor, panel.titulo); void cargarPanelLateral(tipo); }, panel.titulo);
         return null;
     }
 }
+
+export const cargarEstadoStock = () => cargarPanelLateral('stock');
+export const cargarEstadoPedidos = () => cargarPanelLateral('pedidos');

@@ -20,6 +20,24 @@ export const ESTADOS_PEDIDO = {
     cancelado: { valor: 'cancelado', clave: 'cancelado', texto: 'Cancelado', detalle: 'de un pedido que se canceló', detalleUno: 'de un pedido que se canceló' }
 };
 
+/**
+ * Flujo permitido por el backend (PedidoUsuarioService.TRANSICIONES). Sirve para ofrecer solo
+ * cambios válidos; el servidor sigue siendo quien decide y vuelve a validar.
+ */
+export const TRANSICIONES_PEDIDO = {
+    pendiente: ['confirmado', 'cancelado'],
+    confirmado: ['preparando', 'cancelado'],
+    preparando: ['en_camino', 'cancelado'],
+    en_camino: ['entregado'],
+    entregado: [],
+    cancelado: []
+};
+
+/** Estados a los que puede pasar un pedido desde `estado` (lista vacía si ya terminó). */
+export function siguientesEstados(estado) {
+    return TRANSICIONES_PEDIDO[normalizarEstado(estado).valor] || [];
+}
+
 const ALIAS_ESTADOS = {
     enviado: 'en_camino',
     'en-ruta': 'en_camino',
