@@ -491,6 +491,53 @@ body {
 .admin-clave input { flex: 1; min-width: 0; padding: .7rem .9rem; border: 2px solid var(--admin-borde); border-radius: .5rem; background: #faf3ea; font: 700 1.05rem ui-monospace, Consolas, monospace; letter-spacing: .05em; }
 .admin-clave-estado { min-height: 1.3rem; margin: 0 0 1rem; color: #23521b; font: 500 .85rem var(--admin-sans); }
 
+/* ---------- Admin · Mi perfil ---------- */
+.admin-saludo-perfil { display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .8rem; border: 1.5px solid var(--admin-cafe); border-radius: 999px; color: var(--admin-cafe); font: 600 .8rem var(--admin-sans); text-decoration: none; }
+.admin-saludo-perfil:hover, .admin-saludo-perfil.active { background: var(--admin-cafe); color: var(--admin-dorado); }
+.admin-saludo-perfil:focus-visible { outline: 3px solid var(--admin-dorado); outline-offset: 2px; }
+
+.admin-migas { margin-bottom: 1.5rem; font: 500 .85rem var(--admin-sans); }
+.admin-migas ol { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; list-style: none; color: var(--admin-gris); }
+.admin-migas li + li::before { content: '/'; margin-right: .4rem; }
+.admin-migas a { color: var(--admin-gris); text-decoration: none; }
+.admin-migas a:hover { color: var(--admin-cafe); text-decoration: underline; }
+.admin-migas [aria-current="page"] { color: var(--admin-vino); font-weight: 600; }
+
+.admin-perfil-cabecera { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.admin-perfil-titulo { margin: 0; font-family: var(--admin-titulos); font-size: clamp(1.9rem, 3vw, 2.4rem); font-weight: 400; }
+.admin-perfil-sub { margin: .25rem 0 0; color: var(--admin-gris); }
+.admin-perfil-cuadricula { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 1.5rem; align-items: start; }
+
+.admin-perfil-tarjeta { padding: clamp(1.25rem, 3vw, 2rem); border: 1.5px solid var(--admin-cafe-medio); border-radius: .75rem; background: #fffdf9; }
+.admin-perfil-tarjeta h2 { margin: 0; font-family: var(--admin-titulos); font-size: 1.45rem; font-weight: 400; }
+.admin-perfil-ayuda { margin: .2rem 0 1.25rem; color: var(--admin-gris); font-size: .92rem; }
+.admin-perfil-ayuda-chica { margin: .35rem 0 0; font-size: .82rem; }
+.admin-perfil-estado { margin: 0 0 1.25rem; padding: .8rem 1rem; border-radius: .6rem; background: var(--admin-crema); color: var(--admin-cafe); font: 500 .9rem var(--admin-sans); }
+.admin-perfil-separador { margin: 1.75rem 0; border: 0; border-top: 1px solid var(--admin-borde); opacity: 1; }
+
+.admin-perfil-tarjeta .admin-campo label { color: var(--admin-texto); font-size: .9rem; }
+.admin-perfil-tarjeta .admin-campo input { border: 1.5px solid var(--admin-borde); background: #fff; }
+.admin-perfil-tarjeta .admin-campo input:disabled { background: #f1ece6; color: #7a726b; }
+.admin-perfil-tarjeta .admin-campo input[readonly] { background: #f6f1ea; color: #5c534b; cursor: default; }
+.admin-perfil-tarjeta .admin-campo [aria-invalid="true"] { border-color: #c4382c; }
+.admin-perfil-tarjeta .admin-campo-error { color: #a12a20; }
+.admin-perfil-acciones { margin-top: 1.5rem; }
+.admin-boton-oscuro { background: var(--admin-cafe); color: #fff; }
+.admin-boton-oscuro:hover:not(:disabled) { background: var(--admin-cafe-oscuro); }
+
+.admin-perfil-lateral { display: flex; flex-direction: column; gap: 1.25rem; }
+.admin-perfil-rol { padding: 1.5rem; border-radius: .75rem; background: var(--admin-cafe); color: #fff; }
+.admin-perfil-rol-etiqueta { margin: 0 0 1rem; color: var(--admin-dorado); font: 700 .7rem var(--admin-sans); letter-spacing: .08em; text-transform: uppercase; }
+.admin-perfil-rol h2 { margin: 0 0 .9rem; font-family: var(--admin-titulos); font-size: 1.45rem; font-weight: 400; line-height: 1.3; }
+.admin-perfil-rol p { margin: 0 0 1.25rem; font-size: .9rem; line-height: 1.5; }
+.admin-perfil-rol .admin-perfil-rol-lema { margin: 0; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,.3); color: var(--admin-dorado); font-style: italic; }
+.admin-perfil-nota { padding: 1.5rem; border: 1.5px solid var(--admin-borde); border-radius: .75rem; background: #f1e8da; }
+.admin-perfil-nota h2 { margin: 0 0 .75rem; font-family: var(--admin-titulos); font-size: 1.3rem; font-weight: 400; }
+.admin-perfil-nota p { margin: 0 0 1.5rem; color: var(--admin-gris); font-size: .9rem; line-height: 1.5; }
+.admin-perfil-enlace { color: var(--admin-vino); font: 700 .9rem var(--admin-sans); text-decoration: none; }
+.admin-perfil-enlace:hover { text-decoration: underline; }
+.admin-perfil-enlace:focus-visible { outline: 3px solid var(--admin-dorado); outline-offset: 3px; }
+
 /* ---------- avisos y diálogos ---------- */
 .admin-avisos { position: fixed; top: 1rem; right: 1rem; z-index: 1080; display: flex; flex-direction: column; gap: .5rem; width: min(24rem, calc(100vw - 2rem)); }
 .admin-aviso { display: flex; align-items: flex-start; gap: .6rem; padding: .8rem .9rem; border-radius: .7rem; background: #fff; border-left: 5px solid var(--admin-cafe); box-shadow: 0 6px 20px rgba(33,16,3,.25); font: 500 .9rem/1.35 var(--admin-sans); animation: admin-entrada 180ms ease; }

@@ -19,7 +19,12 @@
     .admin-cabecera-titulo { display: none; }
 }
 
+@media (max-width: 991px) {
+    .admin-perfil-cuadricula { grid-template-columns: minmax(0, 1fr); }
+}
+
 @media (max-width: 767px) {
+    .admin-perfil-cabecera { flex-wrap: wrap; }
     .admin-campo-clave { max-width: none; }
     .admin-metricas { grid-template-columns: minmax(0, 1fr); }
     .admin-cabecera { height: 5.5rem; }
