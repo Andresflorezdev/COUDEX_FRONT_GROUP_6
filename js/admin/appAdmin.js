@@ -11,6 +11,7 @@
 
 import { loadFragmentAdmin, loadPageAdmin } from './loadContentAdmin.js';
 import { inicializarFormularioLibros } from "./eventosAdmin.js";
+import { inicializarPedidosAdmin } from "./eventosPedidosAdmin.js";
 import { esRolAdministrador, cerrarSesion } from '../auth.js';
 import { pedir, hayToken } from '../api.js';
 import { fechaLarga, mostrarSesionExpirada } from './uiAdmin.js';
@@ -63,8 +64,26 @@ function initSesionAdmin(sesion) {
 
 /** paginas disponibles */
 const PAGES = {
-    panelAdmin: 'panelAdmin'
+    panelAdmin: 'panelAdmin',
+    pedidosAdmin: 'pedidosAdmin'
 };
+
+/** Lo que se activa al terminar de cargar cada vista (formularios, tablas, paneles). */
+const INICIALIZADORES = {
+    panelAdmin: inicializarFormularioLibros,
+    pedidosAdmin: inicializarPedidosAdmin
+};
+
+// carga la vista y arranca su lógica
+async function mostrarPagina(page) {
+    const nombre = PAGES[page] ? page : DEFAULT_PAGE;
+    // el panel lateral es propio de cada vista: se vacía para que no se vea el de la anterior
+    const lateral = document.querySelector('#admin-panel-lateral');
+    if (lateral) { lateral.replaceChildren(); delete lateral.dataset.panel; }
+    await loadPageAdmin(PAGES[nombre]);
+    await INICIALIZADORES[nombre]();
+    return nombre;
+}
 
 const DEFAULT_PAGE = 'panelAdmin';
 
@@ -91,8 +110,7 @@ function getRequestedPage() {
 async function navigateTo(page) {
     if (!PAGES[page]) page = DEFAULT_PAGE;
 
-    await loadPageAdmin(PAGES[page]);
-    await inicializarFormularioLibros();
+    await mostrarPagina(page);
     history.pushState({ page }, '', `?page=${page}`);
 }
 
@@ -119,8 +137,7 @@ function initNavLinks() {
 // restaura la vista correcta al usar atras o adelante
 window.addEventListener('popstate', async (e) => {
     const page = e.state?.page ?? getRequestedPage();
-    await loadPageAdmin(PAGES[page] ?? DEFAULT_PAGE);
-    await inicializarFormularioLibros();
+    await mostrarPagina(page);
 });
 
 /** inicio del administrador */
@@ -142,8 +159,7 @@ window.addEventListener('popstate', async (e) => {
 
     // cargar pagina inicial
     const startPage = getRequestedPage();
-    await loadPageAdmin(PAGES[startPage] ?? DEFAULT_PAGE);
-    await inicializarFormularioLibros();
+    await mostrarPagina(startPage);
 
     // registrar eventos de navegacion
     initNavLinks();

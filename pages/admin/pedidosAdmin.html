@@ -1,0 +1,95 @@
+<!-- Admin · Pedidos -->
+<section class="admin-vista" aria-labelledby="admin-titulo-pedidos">
+    <h1 class="admin-titulo" id="admin-titulo-pedidos">Gestión de <span>pedidos</span></h1>
+
+    <section class="admin-panel-oscuro" aria-labelledby="admin-resumen-titulo">
+        <h2 class="admin-panel-titulo" id="admin-resumen-titulo">Resumen y Filtros Rápidos</h2>
+        <p class="admin-panel-sub">Consulte la actividad del día y actualice el estado de un envío.</p>
+
+        <div class="admin-metricas" id="admin-metricas" aria-live="polite">
+            <article class="admin-metrica">
+                <h3>Ventas del día</h3>
+                <p class="admin-metrica-valor" id="metrica-ventas-dia">—</p>
+                <p class="admin-metrica-nota">COP, sin pedidos cancelados</p>
+            </article>
+            <article class="admin-metrica">
+                <h3>Pendientes por despachar</h3>
+                <p class="admin-metrica-valor" id="metrica-pendientes">—</p>
+                <p class="admin-metrica-nota">Pendiente, confirmado o preparando</p>
+            </article>
+            <article class="admin-metrica">
+                <h3>Ventas del mes</h3>
+                <p class="admin-metrica-valor" id="metrica-ventas-mes">—</p>
+                <p class="admin-metrica-nota">COP, sin pedidos cancelados</p>
+            </article>
+        </div>
+
+        <hr class="admin-separador">
+
+        <h2 class="admin-panel-subtitulo" id="admin-cambiar-titulo">Actualizar Estado de Pedido</h2>
+        <p class="admin-form-error" id="form-estado-error" role="alert" hidden></p>
+        <form id="form-estado" aria-labelledby="admin-cambiar-titulo" novalidate>
+            <div class="admin-fila-2">
+                <div class="admin-campo">
+                    <label for="estado-pedido-id">N.º de pedido</label>
+                    <select id="estado-pedido-id" name="pedido" required>
+                        <option value="" selected disabled>Seleccionar pedido</option>
+                    </select>
+                    <p class="admin-campo-error" data-error-de="pedido" hidden></p>
+                </div>
+                <div class="admin-campo">
+                    <label for="estado-pedido-nuevo">Estado de envío</label>
+                    <select id="estado-pedido-nuevo" name="estado" required disabled>
+                        <option value="" selected disabled>Seleccionar estado</option>
+                    </select>
+                    <p class="admin-campo-error" data-error-de="estado" hidden></p>
+                </div>
+            </div>
+            <p class="admin-ayuda" id="estado-ayuda">Selecciona un pedido y el estado que quieres asignarle.</p>
+            <div class="admin-form-acciones">
+                <button type="reset" class="admin-boton admin-boton-blanco" id="boton-limpiar-estado">Limpiar</button>
+                <button type="submit" class="admin-boton admin-boton-dorado" id="boton-guardar-estado">Actualizar estado</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="admin-lista" aria-labelledby="admin-lista-titulo">
+        <div class="admin-lista-cabecera">
+            <h2 id="admin-lista-titulo">Pedidos registrados</h2>
+            <span class="admin-contador" id="contador-pedidos" aria-live="polite">—</span>
+            <div class="admin-lista-herramientas">
+                <div class="admin-buscador">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <label for="buscar-pedido" class="visually-hidden">Buscar pedido</label>
+                    <input type="search" id="buscar-pedido" placeholder="Buscar por # pedido o cliente…">
+                </div>
+                <button type="button" class="admin-boton admin-boton-dorado" id="boton-actualizar-pedidos">
+                    <i class="bi bi-arrow-repeat" aria-hidden="true"></i> Actualizar
+                </button>
+            </div>
+        </div>
+
+        <div class="admin-filtros" id="filtros-pedidos" role="group" aria-label="Filtrar por estado"></div>
+
+        <div class="admin-tabla-marco">
+            <table class="admin-tabla">
+                <caption class="visually-hidden">Pedidos registrados</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">N.º pedido</th>
+                        <th scope="col">Cliente</th>
+                        <th scope="col">Fecha</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col">Libros</th>
+                        <th scope="col">Total COP</th>
+                        <th scope="col">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-pedidos"></tbody>
+            </table>
+        </div>
+        <nav class="admin-paginacion" aria-label="Paginación de pedidos">
+            <ul id="admin-paginas"></ul>
+        </nav>
+    </section>
+</section>

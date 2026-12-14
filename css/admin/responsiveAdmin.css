@@ -20,6 +20,7 @@
 }
 
 @media (max-width: 767px) {
+    .admin-metricas { grid-template-columns: minmax(0, 1fr); }
     .admin-cabecera { height: 5.5rem; }
     .admin-cinta { height: 8rem; width: 5rem; }
     .admin-logo { width: 4.2rem; height: auto; top: .8rem; left: 1.4rem; }
