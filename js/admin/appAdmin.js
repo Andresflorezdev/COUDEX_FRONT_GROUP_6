@@ -13,6 +13,7 @@ import { loadFragmentAdmin, loadPageAdmin } from './loadContentAdmin.js';
 import { inicializarFormularioLibros } from "./eventosAdmin.js";
 import { esRolAdministrador, cerrarSesion } from '../auth.js';
 import { pedir, hayToken } from '../api.js';
+import { fechaLarga, mostrarSesionExpirada } from './uiAdmin.js';
 
 /**
  * Guardia de acceso: solo entra quien tenga sesión de administrador.
@@ -36,12 +37,19 @@ async function validarAcceso() {
     }
 }
 
-/** Muestra el nombre del administrador y conecta el cierre de sesión del header. */
+/** Muestra el saludo con el nombre del administrador y conecta el cierre de sesión del header. */
 function initSesionAdmin(sesion) {
+    const nombreCompleto = sesion?.nombre || sesion?.nombres || '';
+    const primerNombre = nombreCompleto.trim().split(/\s+/)[0] || 'administrador';
     const nombre = document.querySelector('#admin-nombre');
-    if (nombre && sesion) {
-        nombre.textContent = sesion.nombre || sesion.nombres || 'Administrador';
-    }
+    if (nombre) nombre.textContent = primerNombre;
+    const avatar = document.querySelector('#admin-avatar');
+    if (avatar) avatar.textContent = primerNombre.charAt(0).toLocaleUpperCase('es');
+    const fecha = document.querySelector('#admin-fecha');
+    if (fecha) fecha.textContent = fechaLarga();
+
+    // una respuesta 401 del servidor limpia la sesión: se avisa y se pide volver a entrar
+    window.addEventListener('raton:sesion-expirada', mostrarSesionExpirada);
 
     document.addEventListener('click', (e) => {
         if (!e.target.closest('[data-admin-cerrar]')) return;
@@ -129,6 +137,9 @@ window.addEventListener('popstate', async (e) => {
         loadFragmentAdmin('./components/admin/sidebar.html', '#admin-sidebar'),
     ]);
 
+    // el saludo y el aviso de sesión expirada se activan antes de pedir datos
+    initSesionAdmin(usuarioAdmin);
+
     // cargar pagina inicial
     const startPage = getRequestedPage();
     await loadPageAdmin(PAGES[startPage] ?? DEFAULT_PAGE);
@@ -136,5 +147,4 @@ window.addEventListener('popstate', async (e) => {
 
     // registrar eventos de navegacion
     initNavLinks();
-    initSesionAdmin(usuarioAdmin);
 })();
