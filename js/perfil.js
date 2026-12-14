@@ -1,5 +1,5 @@
 import { actualizarPerfil, mostrarModalMensaje, obtenerSesion, obtenerUsuarios } from './auth.js';
-import { agregarAlCarrito, configurarBotonCarrito } from './carrito.js';
+import { agregarAlCarrito, pintarBotonCarrito } from './carrito.js';
 import { alternarFavorito, obtenerFavoritos } from './favoritosStorage.js';
 import { obtenerProductosDisponibles } from './infoCompra.js';
 import { obtenerPedidos } from './pedidosStorage.js';
@@ -669,11 +669,7 @@ function crearTarjetaFavorito(favorito) {
     textoPrecio.textContent = formatearPrecio(precio);
     const botonCarrito = document.createElement('button');
     botonCarrito.type = 'button';
-<<<<<<< HEAD
-    botonCarrito.innerHTML = '<i class="bi bi-cart3" aria-hidden="true"></i> Échalo al carrito';
-=======
-    configurarBotonCarrito(botonCarrito, datos.stock);
->>>>>>> origin/main
+    pintarBotonCarrito(botonCarrito, datos.stock);
     compra.append(textoPrecio, botonCarrito);
     informacion.append(titulo, textoAutor, compra);
 

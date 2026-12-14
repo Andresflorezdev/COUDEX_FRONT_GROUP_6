@@ -1,10 +1,6 @@
 import { obtenerLibrosApi } from './productosStorage.js';
 import { alternarFavorito, obtenerFavoritos } from './favoritosStorage.js';
-<<<<<<< HEAD
 import { pintarBotonCarrito } from './carrito.js';
-=======
-import { configurarBotonCarrito } from './carrito.js';
->>>>>>> origin/main
 
 // cantidad de libros que se muestran en cada pagina del catalogo
 const LIBROS_POR_PAGINA = 8;
@@ -50,12 +46,8 @@ function crearTarjetaProducto(producto, indice) {
     tarjeta.dataset.categorias = normalizarCategoria(producto.categoria);
     tarjeta.dataset.region = normalizarTexto(producto.region ?? '');
     tarjeta.dataset.precio = String(Number(producto.precio) || 0);
-<<<<<<< HEAD
-    tarjeta.dataset.stock = String(Number(producto.stock) > 0);
-    tarjeta.dataset.stockUnidades = String(Math.max(0, Math.floor(Number(producto.stock) || 0)));
-=======
-    tarjeta.dataset.stock = String(Number(producto.stock) || 0);
->>>>>>> origin/main
+    tarjeta.dataset.stock = String(Math.max(0, Math.floor(Number(producto.stock) || 0)));
+    tarjeta.dataset.stockUnidades = tarjeta.dataset.stock;
     tarjeta.dataset.nombre = producto.nombre ?? 'Producto sin nombre';
     tarjeta.dataset.autor = producto.autor ?? '';
 
@@ -94,11 +86,7 @@ function crearTarjetaProducto(producto, indice) {
     precio.textContent = `$${(Number(producto.precio) || 0).toLocaleString('es-CO')}`;
     const boton = document.createElement('button');
     boton.type = 'button';
-<<<<<<< HEAD
     pintarBotonCarrito(boton, producto.stock);
-=======
-    configurarBotonCarrito(boton, producto.stock);
->>>>>>> origin/main
     compra.append(precio, boton);
     info.append(titulo, autor, valoracion, compra);
     tarjeta.append(visual, info);
@@ -135,11 +123,7 @@ function crearTarjetaCarrusel(libro) {
     const boton = document.createElement('button');
     boton.type = 'button';
     boton.className = 'catalogo-mas-pedidos-carrito';
-<<<<<<< HEAD
     pintarBotonCarrito(boton, libro.stock);
-=======
-    configurarBotonCarrito(boton, libro.stock);
->>>>>>> origin/main
     tarjeta.append(portada, datos, boton);
     return tarjeta;
 }

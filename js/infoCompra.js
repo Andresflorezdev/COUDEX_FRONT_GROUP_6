@@ -1,10 +1,6 @@
 import { obtenerLibrosApi } from './productosStorage.js';
 import { alternarFavorito, obtenerFavoritos } from './favoritosStorage.js';
-<<<<<<< HEAD
 import { agregarAlCarrito, pintarBotonCarrito } from './carrito.js';
-=======
-import { agregarAlCarrito, configurarBotonCarrito } from './carrito.js';
->>>>>>> origin/main
 
 const NOMBRES_CATEGORIAS = {
     clasica: 'Literatura clásica colombiana',
@@ -42,11 +38,7 @@ function convertirTarjetaAProducto(tarjeta) {
         region: tarjeta.dataset.region || '',
         descripcion: tarjeta.dataset.descripcion || '',
         precio: Number(tarjeta.dataset.precio) || 0,
-<<<<<<< HEAD
-        stock: Number(tarjeta.dataset.stockUnidades) || 0,
-=======
-        stock: tarjeta.dataset.stock === 'true' ? 1 : Number(tarjeta.dataset.stock) || 0,
->>>>>>> origin/main
+        stock: Number(tarjeta.dataset.stockUnidades ?? tarjeta.dataset.stock) || 0,
         imagen: tarjeta.querySelector('.catalogo-producto-portada')?.getAttribute('src') || '',
         insignia: tarjeta.querySelector('.catalogo-producto-insignia')?.textContent.trim() || '',
         calificacion: valoracion.match(/[\d]+(?:[,.][\d]+)?/)?.[0] || '',
@@ -199,11 +191,7 @@ function crearTarjetaRecomendacion(producto) {
     precio.textContent = `$${(Number(producto.precio) || 0).toLocaleString('es-CO')}`;
     const botonCarrito = document.createElement('button');
     botonCarrito.type = 'button';
-<<<<<<< HEAD
     pintarBotonCarrito(botonCarrito, producto.stock);
-=======
-    configurarBotonCarrito(botonCarrito, producto.stock);
->>>>>>> origin/main
     compra.append(precio, botonCarrito);
     informacion.append(titulo, autor, valoracion, compra);
     tarjeta.append(visual, informacion);
@@ -415,15 +403,11 @@ function mostrarProducto(contenedor, producto, productosDisponibles) {
     botonCarrito.type = 'button';
     botonCarrito.className = 'detalle-compra-agregar';
     const hayStock = Number(producto.stock) > 0;
-<<<<<<< HEAD
     pintarBotonCarrito(botonCarrito, producto.stock);
     entradaCantidad.max = String(Math.max(1, Number(producto.stock) || 1));
     entradaCantidad.disabled = !hayStock;
     botonMenos.disabled = !hayStock;
     botonMas.disabled = !hayStock;
-=======
-    configurarBotonCarrito(botonCarrito, producto.stock);
->>>>>>> origin/main
     botonCarrito.addEventListener('click', () => {
         const imagen = producto.imagen || '';
         agregarAlCarrito({
