@@ -85,6 +85,7 @@ import { pedir } from './api.js';
      * agregaron de verdad; 0 si el libro está agotado o ya no caben más.
      */
     export function agregarAlCarrito(producto, cantidad = 1) {
+<<<<<<< HEAD
         if (!producto || !producto.id) return 0;
         const cantidadSolicitada = Math.max(1, Math.floor(Number(cantidad) || 1));
         const stock = normalizarStock(producto.stock);
@@ -92,6 +93,11 @@ import { pedir } from './api.js';
             mostrarModalMensaje('Libro agotado', `"${producto.nombre || 'Este libro'}" está agotado por ahora.`, 'error');
             return 0;
         }
+=======
+        if (!producto || !producto.id) return;
+        if (producto.stock !== undefined && Number(producto.stock) <= 0) return;
+        const cantidadAgregar = Math.max(1, Math.floor(Number(cantidad) || 1));
+>>>>>>> origin/main
         const existente = carrito.find(
             item => item.id === producto.id
         );
@@ -118,6 +124,17 @@ import { pedir } from './api.js';
             mostrarModalMensaje('Cantidad ajustada', `Solo hay ${stock} unidades de "${producto.nombre}"; agregamos ${cantidadAgregar}.`, 'success');
         }
         return cantidadAgregar;
+    }
+
+    export function configurarBotonCarrito(boton, stock) {
+        if (!boton) return;
+        const disponible = Number(stock) > 0;
+        boton.disabled = !disponible;
+        boton.innerHTML = disponible
+            ? '<i class="bi bi-cart3" aria-hidden="true"></i> Échelo al carrito'
+            : 'Agotado';
+        boton.setAttribute('aria-label', disponible ? 'Échelo al carrito' : 'Agotado');
+        boton.classList.toggle('sin-stock', !disponible);
     }
 
 
@@ -322,15 +339,19 @@ import { pedir } from './api.js';
                     '.catalogo-producto-compra button, .inicio-btn-carrito, .catalogo-mas-pedidos-carrito'
                 );
                 if (!boton) return;
+                if (boton.disabled) return;
                 const tarjeta = boton.closest(
                     '.catalogo-producto-card[data-id], .inicio-popular[data-id], .catalogo-mas-pedidos-libro[data-id]'
                 );
                 if (!tarjeta) return;
+                const stock = Number(tarjeta.dataset.stock);
+                if (!Number.isFinite(stock) || stock <= 0) return;
                 agregarAlCarrito({
                     id: tarjeta.dataset.id,
                     nombre: tarjeta.dataset.nombre,
                     autor: tarjeta.dataset.autor,
                     precio: Number(tarjeta.dataset.precio),
+                    stock,
                     categoria: tarjeta.dataset.categorias,
                     region: tarjeta.dataset.region,
                     stock: tarjeta.dataset.stockUnidades,

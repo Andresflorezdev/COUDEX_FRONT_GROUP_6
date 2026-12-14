@@ -1,6 +1,10 @@
 import { obtenerLibrosApi } from './productosStorage.js';
 import { alternarFavorito, obtenerFavoritos } from './favoritosStorage.js';
+<<<<<<< HEAD
 import { agregarAlCarrito, pintarBotonCarrito } from './carrito.js';
+=======
+import { agregarAlCarrito, configurarBotonCarrito } from './carrito.js';
+>>>>>>> origin/main
 
 const NOMBRES_CATEGORIAS = {
     clasica: 'Literatura clásica colombiana',
@@ -38,7 +42,11 @@ function convertirTarjetaAProducto(tarjeta) {
         region: tarjeta.dataset.region || '',
         descripcion: tarjeta.dataset.descripcion || '',
         precio: Number(tarjeta.dataset.precio) || 0,
+<<<<<<< HEAD
         stock: Number(tarjeta.dataset.stockUnidades) || 0,
+=======
+        stock: tarjeta.dataset.stock === 'true' ? 1 : Number(tarjeta.dataset.stock) || 0,
+>>>>>>> origin/main
         imagen: tarjeta.querySelector('.catalogo-producto-portada')?.getAttribute('src') || '',
         insignia: tarjeta.querySelector('.catalogo-producto-insignia')?.textContent.trim() || '',
         calificacion: valoracion.match(/[\d]+(?:[,.][\d]+)?/)?.[0] || '',
@@ -145,6 +153,7 @@ function crearTarjetaRecomendacion(producto) {
     tarjeta.dataset.nombre = producto.nombre || '';
     tarjeta.dataset.autor = producto.autor || '';
     tarjeta.dataset.precio = String(Number(producto.precio) || 0);
+    tarjeta.dataset.stock = String(Number(producto.stock) || 0);
     tarjeta.dataset.categorias = producto.categorias || producto.categoria || '';
     tarjeta.dataset.region = producto.region || '';
     tarjeta.dataset.stockUnidades = String(Math.max(0, Math.floor(Number(producto.stock) || 0)));
@@ -190,7 +199,11 @@ function crearTarjetaRecomendacion(producto) {
     precio.textContent = `$${(Number(producto.precio) || 0).toLocaleString('es-CO')}`;
     const botonCarrito = document.createElement('button');
     botonCarrito.type = 'button';
+<<<<<<< HEAD
     pintarBotonCarrito(botonCarrito, producto.stock);
+=======
+    configurarBotonCarrito(botonCarrito, producto.stock);
+>>>>>>> origin/main
     compra.append(precio, botonCarrito);
     informacion.append(titulo, autor, valoracion, compra);
     tarjeta.append(visual, informacion);
@@ -402,11 +415,15 @@ function mostrarProducto(contenedor, producto, productosDisponibles) {
     botonCarrito.type = 'button';
     botonCarrito.className = 'detalle-compra-agregar';
     const hayStock = Number(producto.stock) > 0;
+<<<<<<< HEAD
     pintarBotonCarrito(botonCarrito, producto.stock);
     entradaCantidad.max = String(Math.max(1, Number(producto.stock) || 1));
     entradaCantidad.disabled = !hayStock;
     botonMenos.disabled = !hayStock;
     botonMas.disabled = !hayStock;
+=======
+    configurarBotonCarrito(botonCarrito, producto.stock);
+>>>>>>> origin/main
     botonCarrito.addEventListener('click', () => {
         const imagen = producto.imagen || '';
         agregarAlCarrito({
@@ -414,6 +431,7 @@ function mostrarProducto(contenedor, producto, productosDisponibles) {
             nombre: producto.nombre,
             autor: producto.autor || '',
             precio: Number(producto.precio) || 0,
+            stock: Number(producto.stock) || 0,
             categoria: producto.categoria || producto.categorias || '',
             region: producto.region || '',
             stock: producto.stock,

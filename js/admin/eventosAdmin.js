@@ -2,6 +2,7 @@ import { obtenerLibrosApi } from '../productosStorage.js';
 import { pedir } from '../api.js';
 
 const PRODUCTOS_POR_PAGINA = 10;
+const TAMANO_MAXIMO_PORTADA = 5 * 1024 * 1024;
 
 // obtiene desde la API los libros disponibles para administrar
 async function cargarProductosBaseCatalogo() {
@@ -81,6 +82,50 @@ function leerImagenComoDataURL(archivo) {
     });
 }
 
+function validarPortadaParaApi(archivo) {
+    if (!archivo) throw new Error('Selecciona la imagen de portada.');
+    if (!archivo.type.startsWith('image/')) {
+        throw new Error('La portada debe ser un archivo de imagen.');
+    }
+    if (archivo.size > TAMANO_MAXIMO_PORTADA) {
+        throw new Error('La portada debe pesar 5 MB o menos.');
+    }
+    return archivo;
+}
+
+function generarIdLibro(productos) {
+    const idsExistentes = new Set(productos.map((producto) =>
+        String(producto.idLibro ?? producto.id ?? '').toLocaleUpperCase('es')
+    ));
+
+    for (let intento = 0; intento < 100; intento += 1) {
+        const aleatorio = new Uint8Array(5);
+        if (globalThis.crypto?.getRandomValues) {
+            globalThis.crypto.getRandomValues(aleatorio);
+        } else {
+            aleatorio.forEach((_, indice) => {
+                aleatorio[indice] = Math.floor(Math.random() * 256);
+            });
+        }
+        const caracteres = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const id = `L${Array.from(aleatorio, (valor) => caracteres[valor % caracteres.length]).join('')}`;
+        if (!idsExistentes.has(id)) return id;
+    }
+
+    throw new Error('No se pudo generar un ID único para el libro. Inténtalo de nuevo.');
+}
+
+function crearLibroMultipart(libro, portada) {
+    const datos = new FormData();
+    Object.entries(libro).forEach(([campo, valor]) => {
+        if (valor !== null && valor !== undefined && campo !== 'imagenUrl') {
+            datos.append(campo, String(valor));
+        }
+    });
+    datos.append('imagen', portada);
+    return datos;
+}
+
 // normaliza texto para que el buscador ignore tildes y mayusculas
 function normalizarTexto(texto) {
     return String(texto)
@@ -96,10 +141,22 @@ function normalizarCategoriaAdmin(categoria = '') {
     if (valor.includes('poesia')) return 'poesia';
     if (valor.includes('historia') || valor.includes('cronica')) return 'historia';
     if (valor.includes('infantil') || valor.includes('juvenil')) return 'infantil';
-    if (valor.includes('clasica') || valor.includes('novela')) return 'clasica';
+    if (valor.includes('clasica') || valor.includes('novela') || valor.includes('literatura_colombiana')) return 'clasica';
     if (valor.includes('realismo')) return 'realismo-magico';
+    if (valor.includes('contemporanea')) return 'contemporanea';
 
     return 'contemporanea';
+}
+
+function normalizarRegionAdmin(region = '') {
+    const valor = normalizarTexto(region).replace(/[\s_-]+/g, '');
+    if (valor === 'caribe') return 'caribe';
+    if (valor === 'andina') return 'andina';
+    if (valor === 'pacifica') return 'pacifica';
+    if (valor === 'orinoquia') return 'orinoquia';
+    if (valor === 'amazonia') return 'amazonia';
+    if (valor === 'insular') return 'insular';
+    return '';
 }
 
 // prepara el formulario, la tabla, las ediciones y la paginacion de libros
@@ -122,25 +179,26 @@ export async function inicializarFormularioLibros() {
         errorCarga = error.message || 'No se pudieron cargar los libros desde la API.';
         console.error(errorCarga, error);
     }
-    let { ids: idsLibrosConPedidos, verificado: historialPedidosVerificado } = {
-        ids: new Set(),
-        verificado: false
-    };
-    try {
-        ({ ids: idsLibrosConPedidos, verificado: historialPedidosVerificado } = await consultarLibrosConPedidos());
-    } catch (error) {
-        console.error('No se pudo verificar qué libros tienen pedidos:', error);
-    }
+    let idsLibrosConPedidos = new Set();
+    let historialPedidosVerificado = false;
     let terminoBusqueda = '';
     let productoEnEdicion = null;
     let paginaActual = 1;
     const categoriasApi = {
         clasica: 'literatura_colombiana',
-        poesia: 'poesía_colombiana',
-        historia: 'historia_y_crónicas_de_colombia',
-        infantil: 'literatura_infantil_y_juvenil_colombiana',
-        contemporanea: 'literatura_contemporánea',
-        'realismo-magico': 'realismo_mágico'
+        poesia: 'Poesía_colombiana',
+        historia: 'Historia_y_Crónicas_de_Colombia',
+        infantil: 'Literatura_infantil_y_Juvenil_colombiana',
+        contemporanea: 'Literatura_contemporánea',
+        'realismo-magico': 'Realismo_mágico'
+    };
+    const regionesApi = {
+        caribe: 'Caribe',
+        andina: 'Andina',
+        pacifica: 'Pacífica',
+        orinoquia: 'Orinoquía',
+        amazonia: 'Amazónica',
+        insular: 'Insular'
     };
 
     const botonEnviar = formulario.querySelector('button[type="submit"]');
@@ -252,6 +310,7 @@ export async function inicializarFormularioLibros() {
             const fila = document.createElement('tr');
 
             const celdaId = document.createElement('td');
+            celdaId.className = 'admin-table-id';
             celdaId.textContent = producto.id;
 
             const celdaImagen = document.createElement('td');
@@ -282,10 +341,12 @@ export async function inicializarFormularioLibros() {
             const nombresRegiones = {
                 caribe: 'Caribe',
                 andina: 'Andina',
+                pacifica: 'Pacífica',
                 orinoquia: 'Orinoquía',
-                amazonia: 'Amazonía'
+                amazonia: 'Amazónica',
+                insular: 'Insular'
             };
-            celdaRegion.textContent = nombresRegiones[producto.region] || '—';
+            celdaRegion.textContent = nombresRegiones[normalizarRegionAdmin(producto.region)] || '—';
 
             const activo = productoEstaActivo(producto);
             const celdaEstado = document.createElement('td');
@@ -350,7 +411,7 @@ export async function inicializarFormularioLibros() {
         formulario.elements['paginas'].value = producto.paginas || '';
         formulario.elements['idioma'].value = producto.idioma || '';
         formulario.elements['categoria'].value = normalizarCategoriaAdmin(producto.categoria);
-        campoRegion.value = producto.region || '';
+        campoRegion.value = normalizarRegionAdmin(producto.region);
         formulario.elements['descripcion'].value = producto.descripcion;
         formulario.elements['precio'].value = producto.precio;
         formulario.elements['stock'].value = producto.stock;
@@ -495,15 +556,13 @@ export async function inicializarFormularioLibros() {
                 )
                 : null;
 
-            const imagenPrincipal = archivoImagen
-                ? await leerImagenComoDataURL(archivoImagen)
-                : productoOriginal?.imagen || '';
+            const imagenPrincipal = productoOriginal?.imagen || '';
             const nuevoProducto = {
                 titulo: valores.get('nombreLibro').toString().trim(),
                 autor: valores.get('autor').toString().trim(),
                 editorial: valores.get('editorial').toString().trim(),
                 categoria: categoriasApi[valores.get('categoria').toString()] || valores.get('categoria').toString(),
-                region: valores.get('region')?.toString().trim().toLocaleUpperCase('es') || null,
+                region: regionesApi[valores.get('region')?.toString().trim()] || null,
                 descripcion: valores.get('descripcion').toString().trim(),
                 precio: Number(valores.get('precio')),
                 stock: Number(valores.get('stock')),
@@ -515,11 +574,22 @@ export async function inicializarFormularioLibros() {
             };
 
             if (productoOriginal) {
+                const cuerpoActualizacion = archivoImagen
+                    ? crearLibroMultipart(nuevoProducto, validarPortadaParaApi(archivoImagen))
+                    : nuevoProducto;
                 await pedir(`/api/libros/${encodeURIComponent(productoOriginal.id)}`, {
-                    metodo: 'PUT', cuerpo: nuevoProducto
+                    metodo: 'PUT', cuerpo: cuerpoActualizacion
                 });
             } else {
-                await pedir('/api/libros', { metodo: 'POST', cuerpo: nuevoProducto });
+                const portada = validarPortadaParaApi(archivoImagen);
+                const libroNuevo = {
+                    ...nuevoProducto,
+                    idLibro: generarIdLibro(datos)
+                };
+                await pedir('/api/libros', {
+                    metodo: 'POST',
+                    cuerpo: crearLibroMultipart(libroNuevo, portada)
+                });
             }
             datos = await cargarProductosBaseCatalogo();
             errorCarga = '';
@@ -538,4 +608,18 @@ export async function inicializarFormularioLibros() {
             alert(error.message || 'No se pudo guardar el producto en la API.');
         }
     });
+
+    // La tabla aparece sin esperar a recorrer el historial de pedidos.
+    // Los botones de eliminación siguen bloqueados hasta terminar la comprobación.
+    consultarLibrosConPedidos()
+        .then(({ ids, verificado }) => {
+            idsLibrosConPedidos = ids;
+            historialPedidosVerificado = verificado;
+            renderizarTabla();
+        })
+        .catch((error) => {
+            console.error('No se pudo verificar qué libros tienen pedidos:', error);
+            historialPedidosVerificado = false;
+            renderizarTabla();
+        });
 }
