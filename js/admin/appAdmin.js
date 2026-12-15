@@ -11,11 +11,81 @@
 
 import { loadFragmentAdmin, loadPageAdmin } from './loadContentAdmin.js';
 import { inicializarFormularioLibros } from "./eventosAdmin.js";
+import { inicializarPedidosAdmin } from "./eventosPedidosAdmin.js";
+import { inicializarRegistrosAdmin } from "./eventosRegistrosAdmin.js";
+import { inicializarPerfilAdmin } from "./eventosPerfilAdmin.js";
+import { esRolAdministrador, cerrarSesion } from '../auth.js';
+import { pedir, hayToken } from '../api.js';
+import { fechaLarga, mostrarSesionExpirada, fijarAdminActual, actualizarSaludoAdmin } from './uiAdmin.js';
+
+/**
+ * Guardia de acceso: solo entra quien tenga sesión de administrador.
+ * Sin sesión va al login; con sesión de usuario normal va al sitio.
+ */
+async function validarAcceso() {
+    if (!hayToken()) {
+        window.location.replace('index.html?page=login');
+        return null;
+    }
+
+    try {
+        const usuario = await pedir('/api/auth/me');
+        if (esRolAdministrador(usuario?.rol)) return usuario;
+        window.location.replace('index.html');
+        return null;
+    } catch (error) {
+        console.error('No se pudo validar el acceso al panel:', error);
+        window.location.replace('index.html?page=login');
+        return null;
+    }
+}
+
+/** Muestra el saludo con el nombre del administrador y conecta el cierre de sesión del header. */
+function initSesionAdmin(sesion) {
+    fijarAdminActual(sesion);
+    actualizarSaludoAdmin(sesion);
+    const fecha = document.querySelector('#admin-fecha');
+    if (fecha) fecha.textContent = fechaLarga();
+
+    // una respuesta 401 del servidor limpia la sesión: se avisa y se pide volver a entrar
+    window.addEventListener('raton:sesion-expirada', mostrarSesionExpirada);
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('[data-admin-cerrar]')) return;
+        cerrarSesion();
+        window.location.replace('index.html?page=login');
+    });
+
+    // si la sesión se cierra o cambia en otra pestaña, se vuelve a validar
+    window.addEventListener('storage', () => { void validarAcceso(); });
+}
 
 /** paginas disponibles */
 const PAGES = {
-    panelAdmin: 'panelAdmin'
+    panelAdmin: 'panelAdmin',
+    pedidosAdmin: 'pedidosAdmin',
+    registrosAdmin: 'registrosAdmin',
+    perfilAdmin: 'perfilAdmin'
 };
+
+/** Lo que se activa al terminar de cargar cada vista (formularios, tablas, paneles). */
+const INICIALIZADORES = {
+    panelAdmin: inicializarFormularioLibros,
+    pedidosAdmin: inicializarPedidosAdmin,
+    registrosAdmin: inicializarRegistrosAdmin,
+    perfilAdmin: inicializarPerfilAdmin
+};
+
+// carga la vista y arranca su lógica
+async function mostrarPagina(page) {
+    const nombre = PAGES[page] ? page : DEFAULT_PAGE;
+    // el panel lateral es propio de cada vista: se vacía para que no se vea el de la anterior
+    const lateral = document.querySelector('#admin-panel-lateral');
+    if (lateral) { lateral.replaceChildren(); delete lateral.dataset.panel; }
+    await loadPageAdmin(PAGES[nombre]);
+    await INICIALIZADORES[nombre]();
+    return nombre;
+}
 
 const DEFAULT_PAGE = 'panelAdmin';
 
@@ -42,8 +112,7 @@ function getRequestedPage() {
 async function navigateTo(page) {
     if (!PAGES[page]) page = DEFAULT_PAGE;
 
-    await loadPageAdmin(PAGES[page]);
-    await inicializarFormularioLibros();
+    await mostrarPagina(page);
     history.pushState({ page }, '', `?page=${page}`);
 }
 
@@ -70,23 +139,29 @@ function initNavLinks() {
 // restaura la vista correcta al usar atras o adelante
 window.addEventListener('popstate', async (e) => {
     const page = e.state?.page ?? getRequestedPage();
-    await loadPageAdmin(PAGES[page] ?? DEFAULT_PAGE);
-    await inicializarFormularioLibros();
+    await mostrarPagina(page);
 });
 
 /** inicio del administrador */
 // carga componentes compartidos y prepara la pagina inicial
 (async () => {
+    // 0. validar el rol antes de mostrar nada
+    const usuarioAdmin = await validarAcceso();
+    if (!usuarioAdmin) return;
+    document.body.hidden = false;
+
     // cargar componentes compartidos
     await Promise.all([
         loadFragmentAdmin('./components/admin/header.html', '#admin-header'),
         loadFragmentAdmin('./components/admin/sidebar.html', '#admin-sidebar'),
     ]);
 
+    // el saludo y el aviso de sesión expirada se activan antes de pedir datos
+    initSesionAdmin(usuarioAdmin);
+
     // cargar pagina inicial
     const startPage = getRequestedPage();
-    await loadPageAdmin(PAGES[startPage] ?? DEFAULT_PAGE);
-    await inicializarFormularioLibros();
+    await mostrarPagina(startPage);
 
     // registrar eventos de navegacion
     initNavLinks();

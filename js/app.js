@@ -14,8 +14,9 @@
   import { initCatalogo } from './catalogo.js';
   import { initInicio } from './inicio.js';
   import { initInfoCompra } from './infoCompra.js';
-  import { initPerfil } from './perfil.js';
-  import { inicializarAuth } from './auth.js';
+  import { initPerfilApi } from './perfilApi.js';
+  import { inicializarAuth, obtenerSesion, limpiarEstadoAuth } from './auth.js';
+  import { initFooter } from './contactoConfig.js';
   import { mostrarModal,
     actualizarVistaCarrito,initCarrito} from './carrito.js';
 
@@ -29,9 +30,53 @@
     login:       'login',       // vista de inicio de sesión
     infoCompra:  'infoCompra', // detalle de producto antes de comprar
     perfil:      'perfil',     // datos de la cuenta y libros favoritos
+    terminos:    'terminos',   // términos y condiciones
+    privacidad:  'privacidad', // política de privacidad y tratamiento de datos
+    envios:      'envios',     // envíos, cambios y devoluciones
+    derechos:    'derechos',   // derechos de autor
   };
 
   const DEFAULT_PAGE = 'inicio';
+  const esAuth = (page) => page === 'login' || page === 'registro';
+  // vista que se está mostrando; sirve para animar solo el paso entre login y registro
+  let paginaActual = null;
+
+  /**
+   * Ejecuta el cambio de vista. Entre iniciar sesión y registrarse usa la API View Transitions:
+   * la pestaña activa se desliza y la tarjeta cambia de tamaño con un fundido (con "reducir
+   * movimiento" solo queda el fundido, el CSS quita los desplazamientos). Sin soporte del navegador
+   * el cambio es directo como siempre.
+   */
+  async function conTransicion(actualizar, animar) {
+    if (!animar || typeof document.startViewTransition !== 'function') {
+      await actualizar();
+      return;
+    }
+    const transicion = document.startViewTransition(actualizar);
+    try { await transicion.updateCallbackDone; } catch { /* si el cambio falla, el error ya quedó en consola */ }
+    // la pestaña nueva es otro elemento: se devuelve el foco ahí para quien navega con teclado
+    document.querySelector('.auth-pestanas a.active')?.focus({ preventScroll: true });
+  }
+  let eventosFichasEquipoConectados = false;
+
+  function initFichasEquipo() {
+    if (eventosFichasEquipoConectados) return;
+    eventosFichasEquipoConectados = true;
+    document.addEventListener('click', (evento) => {
+      const control = evento.target.closest('[popovertarget]');
+      if (!control) return;
+      const ficha = document.getElementById(control.getAttribute('popovertarget'));
+      if (!ficha) return;
+
+      evento.preventDefault();
+      const accion = control.getAttribute('popovertargetaction');
+      if (accion === 'hide') {
+        if (ficha.matches(':popover-open')) ficha.hidePopover();
+      } else if (!ficha.matches(':popover-open')) {
+        ficha.showPopover();
+      }
+    });
+  }
 
   // el scroll lo controla la app: cada sección empieza arriba, también con Atrás/Adelante
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -53,6 +98,14 @@
   }
 
   /**
+   * Con la sesión iniciada, login y registro no tienen sentido: se va al inicio.
+   */
+  function paginaPermitida(page) {
+    const esAuth = page === 'login' || page === 'registro';
+    return esAuth && obtenerSesion() ? DEFAULT_PAGE : page;
+  }
+
+  /**
    * Navega a una página SPA:
    *  - Carga el fragmento HTML en #main.
    *  - Actualiza la URL sin recargar.
@@ -60,15 +113,33 @@
    */
   async function navigateTo(page, productoId = null, categoria = null) {
     if (!PAGES[page]) page = DEFAULT_PAGE;
+    let reemplazar = false;
+    if (paginaPermitida(page) !== page) {
+      // se reemplaza la entrada del historial para que Atrás no vuelva a login
+      page = DEFAULT_PAGE;
+      productoId = null;
+      categoria = null;
+      reemplazar = true;
+    }
+    if (page !== 'login' && page !== 'registro') limpiarEstadoAuth();
     const file = PAGES[page];
-    await loadPage(file);
-    const parametros = new URLSearchParams({ page });
-    if (productoId) parametros.set('producto', productoId);
-    if (categoria) parametros.set('categoria', categoria);
-    history.pushState({ page, productoId, categoria }, '', `?${parametros.toString()}`);
+    const animar = esAuth(paginaActual) && esAuth(page) && paginaActual !== page;
+    await conTransicion(async () => {
+      await loadPage(file);
+      const parametros = new URLSearchParams({ page });
+      if (productoId) parametros.set('producto', productoId);
+      if (categoria) parametros.set('categoria', categoria);
+      const estado = { page, productoId, categoria };
+      if (reemplazar) {
+        history.replaceState(estado, '', `?${parametros.toString()}`);
+      } else {
+        history.pushState(estado, '', `?${parametros.toString()}`);
+      }
 
-    // Re-inicializa eventos que requieren elementos del DOM recién inyectado
-    initPageFeatures();
+      // Re-inicializa eventos que requieren elementos del DOM recién inyectado
+      initPageFeatures();
+    }, animar);
+    paginaActual = page;
   }
 
   /** Inicializa los eventos de la vista que acaba de insertarse en #main. */
@@ -78,7 +149,7 @@
     initCatalogo();
     initInicio();
     initInfoCompra();
-    initPerfil();
+    initPerfilApi();
     actualizarVistaCarrito();
   }
 
@@ -117,10 +188,18 @@
 
   /** Manejo del botón Atrás / Adelante del navegador */
   window.addEventListener('popstate', async (e) => {
-    const page = e.state?.page ?? getRequestedPage();
+    let page = e.state?.page ?? getRequestedPage();
+    if (paginaPermitida(page) !== page) {
+      page = DEFAULT_PAGE;
+      history.replaceState({ page }, '', `?page=${page}`);
+    }
+    if (page !== 'login' && page !== 'registro') limpiarEstadoAuth();
     const file = PAGES[page] ?? DEFAULT_PAGE;
-    await loadPage(file);
-    initPageFeatures();
+    await conTransicion(async () => {
+      await loadPage(file);
+      initPageFeatures();
+    }, esAuth(paginaActual) && esAuth(page) && paginaActual !== page);
+    paginaActual = page;
   });
 
   /** ── Arranque ── */
@@ -132,16 +211,24 @@
       loadFragment('components/modalesAuth.html', '#modales-auth'),
 
     ]);
+    initFooter();
 
     // 2. Cargar la página inicial
-    const startPage = getRequestedPage();
+    let startPage = getRequestedPage();
+    if (paginaPermitida(startPage) !== startPage) {
+      startPage = DEFAULT_PAGE;
+      history.replaceState({ page: startPage }, '', `?page=${startPage}`);
+    }
+    if (startPage !== 'login' && startPage !== 'registro') limpiarEstadoAuth();
     await loadPage(PAGES[startPage] ?? DEFAULT_PAGE);
     setActiveNav(startPage);
+    paginaActual = startPage;
 
     // 3. Registrar listeners
     initNavLinks();
     initProductNavigation();
     initNavCollapseOnClick();
+    initFichasEquipo();
     initPageFeatures();
     mostrarModal();
     initCarrito(navigateTo);

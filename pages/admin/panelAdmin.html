@@ -1,153 +1,195 @@
-<!-- panel admin -->
-<section class="admin-products container-fluid">
-    <!-- titulo de la pagina -->
-    <div class="admin-products-header mb-4">
-        <h2 class="h4">Gestión de los productos</h2>
-    </div>
+<!-- Admin · Productos -->
+<section class="admin-vista" aria-labelledby="admin-titulo-productos">
+    <h1 class="admin-titulo" id="admin-titulo-productos">Gestión de <span>productos</span></h1>
+
     <!-- formulario para crear o editar un libro -->
-    <!-- formulario para agregar un nuevo libro -->
-    <section class="admin-product-form card p-4 mb-4">
-        <h3 class="h5 mb-4">Agregar un nuevo libro</h3>
-        <form id="form-libro">
-            <div class="row g-4">
-                <!-- datos descriptivos, categoria, region, precio y stock -->
-                <!-- campos del libro -->
-                <div class="col-lg-8">
-                    <!-- nombre del libro -->
-                    <div class="mb-3">
-                        <label for="nombre-libro" class="form-label">Nombre del libro</label>
-                        <input type="text" class="form-control" id="nombre-libro" name="nombreLibro" required>
+    <section class="admin-panel-oscuro" aria-labelledby="admin-form-titulo">
+        <h2 class="admin-panel-titulo" id="admin-form-titulo">Agregar un nuevo libro</h2>
+        <p class="admin-form-error" id="form-libro-error" role="alert" hidden></p>
+        <form id="form-libro" novalidate>
+            <div class="admin-form-cuadricula">
+                <div class="admin-form-campos">
+                    <div class="admin-campo">
+                        <label for="nombre-libro">Nombre del libro</label>
+                        <input type="text" id="nombre-libro" name="nombreLibro" maxlength="200" placeholder="Ej. La hojarasca" required>
+                        <p class="admin-campo-error" data-error-de="nombreLibro" hidden></p>
                     </div>
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-6">
-                            <label for="autor-libro" class="form-label">Autor</label>
-                            <input type="text" class="form-control" id="autor-libro" name="autor" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="editorial-libro" class="form-label">Editorial</label>
-                            <input type="text" class="form-control" id="editorial-libro" name="editorial" required>
-                        </div>
+                    <div class="admin-campo">
+                        <label for="autor-libro">Autor</label>
+                        <input type="text" id="autor-libro" name="autor" maxlength="150" placeholder="Ej. Gabriel García Márquez" required>
+                        <p class="admin-campo-error" data-error-de="autor" hidden></p>
                     </div>
-                    <!-- categoria y region de clasificacion -->
-                    <!-- categoria -->
-                    <div class="mb-3">
-                        <label for="categoria-libro" class="form-label">Categoría</label>
-                        <select class="form-select" id="categoria-libro" name="categoria" required>
-                            <option value="" selected disabled>Seleccionar categoría</option>
-                            <option value="clasica">Literatura clásica colombiana</option>
-                            <option value="poesia">Poesía colombiana</option>
-                            <option value="historia">Historia y Crónicas de Colombia</option>
-                            <option value="infantil">Literatura infantil y Juvenil colombiana</option>
-                            <option value="contemporanea">Literatura contemporánea</option>
-                            <option value="realismo-magico">Realismo mágico</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label for="region-libro" class="form-label">Región</label>
-                        <select class="form-select" id="region-libro" name="region">
-                            <option value="">Sin región</option>
-                            <option value="caribe">Caribe</option>
-                            <option value="andina">Andina</option>
-                            <option value="orinoquia">Orinoquía</option>
-                            <option value="amazonia">Amazonía</option>
-                        </select>
-                    </div>
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-4">
-                            <label for="anio-libro" class="form-label">Año de publicación</label>
-                            <input type="number" class="form-control" id="anio-libro" name="anio" min="0" max="2100" required>
+                    <div class="admin-fila-2">
+                        <div class="admin-campo">
+                            <label for="categoria-libro">Categoría</label>
+                            <select id="categoria-libro" name="categoria" required>
+                                <option value="" selected disabled>Ej. Realismo mágico</option>
+                                <option value="clasica">Literatura colombiana</option>
+                                <option value="poesia">Poesía colombiana</option>
+                                <option value="historia">Historia y Crónicas de Colombia</option>
+                                <option value="infantil">Literatura infantil y Juvenil colombiana</option>
+                                <option value="contemporanea">Literatura contemporánea</option>
+                                <option value="realismo-magico">Realismo mágico</option>
+                            </select>
+                            <p class="admin-campo-error" data-error-de="categoria" hidden></p>
                         </div>
-                        <div class="col-md-4">
-                            <label for="formato-libro" class="form-label">Formato</label>
-                            <input type="text" class="form-control" id="formato-libro" name="formato" placeholder="Ej. Tapa blanda" required>
-                        </div>
-                        <div class="col-md-4">
-                            <label for="paginas-libro" class="form-label">Páginas</label>
-                            <input type="number" class="form-control" id="paginas-libro" name="paginas" min="1" step="1" required>
+                        <div class="admin-campo">
+                            <label for="region-libro">Región</label>
+                            <select id="region-libro" name="region" required>
+                                <option value="" selected disabled>Seleccionar región</option>
+                                <option value="caribe">Caribe</option>
+                                <option value="andina">Andina</option>
+                                <option value="pacifica">Pacífica</option>
+                                <option value="orinoquia">Orinoquía</option>
+                                <option value="amazonia">Amazónica</option>
+                                <option value="insular">Insular</option>
+                            </select>
+                            <p class="admin-campo-error" data-error-de="region" hidden></p>
                         </div>
                     </div>
-                    <div class="mb-3">
-                        <label for="idioma-libro" class="form-label">Idioma</label>
-                        <input type="text" class="form-control" id="idioma-libro" name="idioma" placeholder="Ej. Español" required>
+                    <div class="admin-campo">
+                        <label for="descripcion-libro">Descripción (sinopsis)</label>
+                        <textarea id="descripcion-libro" name="descripcion" rows="4" maxlength="2000" placeholder="Échele acá el cuento completo…" required></textarea>
+                        <p class="admin-campo-error" data-error-de="descripcion" hidden></p>
                     </div>
-                    <!-- descripcion del contenido del libro -->
-                    <!-- descripcion -->
-                    <div class="mb-3">
-                        <label for="descripcion-libro" class="form-label">Descripción (Sinopsis)</label>
-                        <textarea class="form-control" id="descripcion-libro" name="descripcion" rows="4" required></textarea>
-                    </div>
-                    <!-- precio y stock -->
-                    <div class="row g-4">
-                        <!-- precio -->
-                        <div class="col-md-6">
-                            <label for="precio-libro" class="form-label">Precio</label>
-                            <input type="number" class="form-control" id="precio-libro" name="precio" min="0" step="100" required>
+                    <div class="admin-fila-3">
+                        <div class="admin-campo">
+                            <label for="precio-libro">Precio (COP)</label>
+                            <input type="number" id="precio-libro" name="precio" min="0" step="100" inputmode="numeric" placeholder="Ej. 75000" required>
+                            <p class="admin-campo-error" data-error-de="precio" hidden></p>
                         </div>
-                        <!-- stock -->
-                        <div class="col-md-6">
-                            <label for="stock-libro" class="form-label">Stock</label>
-                            <input type="number" class="form-control" id="stock-libro" name="stock" min="0" step="1" required>
+                        <div class="admin-campo">
+                            <label for="stock-libro">Stock</label>
+                            <input type="number" id="stock-libro" name="stock" min="0" step="1" inputmode="numeric" placeholder="Ej. 35" required>
+                            <p class="admin-campo-error" data-error-de="stock" hidden></p>
+                        </div>
+                        <div class="admin-campo">
+                            <label for="anio-libro">Año de publicación</label>
+                            <input type="number" id="anio-libro" name="anio" min="1000" max="9999" step="1" inputmode="numeric" placeholder="Ej. 1955" required>
+                            <p class="admin-campo-error" data-error-de="anio" hidden></p>
                         </div>
                     </div>
+                    <details class="admin-mas-datos">
+                        <summary>Más detalles del libro (opcional)</summary>
+                        <div class="admin-fila-2">
+                            <div class="admin-campo">
+                                <label for="editorial-libro">Editorial</label>
+                                <input type="text" id="editorial-libro" name="editorial" maxlength="150">
+                            </div>
+                            <div class="admin-campo">
+                                <label for="idioma-libro">Idioma</label>
+                                <input type="text" id="idioma-libro" name="idioma" maxlength="50" placeholder="Ej. Español">
+                            </div>
+                            <div class="admin-campo">
+                                <label for="formato-libro">Formato</label>
+                                <input type="text" id="formato-libro" name="formato" maxlength="50" placeholder="Ej. Tapa blanda">
+                            </div>
+                            <div class="admin-campo">
+                                <label for="paginas-libro">Páginas</label>
+                                <input type="number" id="paginas-libro" name="paginas" min="1" step="1" inputmode="numeric">
+                                <p class="admin-campo-error" data-error-de="paginas" hidden></p>
+                            </div>
+                        </div>
+                    </details>
                 </div>
-                <!-- seleccion y vista previa de la portada -->
-                <!-- imagen del libro -->
-                <div class="col-lg-4">
-                    <div class="admin-product-image">
-                        <label for="imagen-libro" class="form-label">Imagen (Portada libro)</label>
-                        <!-- vista previa de la imagen -->
-                        <div class="admin-image-preview d-flex justify-content-center align-items-center mb-3" id="preview-imagen">
-                            <i class="bi bi-image fs-1"></i>
+
+                <!-- tres imágenes del libro: frontal (principal), lateral y abierta -->
+                <fieldset class="admin-form-imagenes">
+                    <legend>Imágenes del libro</legend>
+                    <p class="admin-imagenes-ayuda">JPG, PNG o WebP de hasta 5 MB cada una. La frontal es la portada del catálogo.</p>
+                    <div class="admin-imagen" data-slot="imagen">
+                        <div class="admin-imagen-cabecera">
+                            <label for="imagen-imagen" class="admin-imagen-titulo">Frontal (portada)</label>
+                            <span class="admin-imagen-obligatoria">Obligatoria</span>
                         </div>
-                        <!-- seleccionar archivo -->
-                        <input type="file" class="form-control" id="imagen-libro" name="imagen" accept="image/*" required>
+                        <div class="admin-image-preview" id="preview-imagen" data-vacio="true">
+                            <i class="bi bi-image" aria-hidden="true"></i>
+                            <span>Portada</span>
+                        </div>
+                        <p class="admin-imagen-estado" id="estado-imagen" aria-live="polite"></p>
+                        <div class="admin-imagen-botones">
+                            <input type="file" class="admin-archivo" id="imagen-imagen" name="imagen" accept="image/jpeg,image/png,image/webp" required>
+                            <label for="imagen-imagen" class="admin-boton admin-boton-blanco admin-boton-chico">Seleccionar archivo</label>
+                            <button type="button" class="admin-boton admin-boton-texto admin-boton-chico" data-quitar-imagen="imagen" hidden>Quitar selección</button>
+                        </div>
                     </div>
-                </div>
+                    <div class="admin-imagen" data-slot="imagenLateral">
+                        <div class="admin-imagen-cabecera">
+                            <label for="imagen-imagenLateral" class="admin-imagen-titulo">Lateral</label>
+                            <span class="admin-imagen-opcional">Opcional</span>
+                        </div>
+                        <div class="admin-image-preview" id="preview-imagenLateral" data-vacio="true">
+                            <i class="bi bi-image" aria-hidden="true"></i>
+                            <span>Lomo o costado</span>
+                        </div>
+                        <p class="admin-imagen-estado" id="estado-imagenLateral" aria-live="polite"></p>
+                        <div class="admin-imagen-botones">
+                            <input type="file" class="admin-archivo" id="imagen-imagenLateral" name="imagenLateral" accept="image/jpeg,image/png,image/webp">
+                            <label for="imagen-imagenLateral" class="admin-boton admin-boton-blanco admin-boton-chico">Seleccionar archivo</label>
+                            <button type="button" class="admin-boton admin-boton-texto admin-boton-chico" data-quitar-imagen="imagenLateral" hidden>Quitar selección</button>
+                        </div>
+                    </div>
+                    <div class="admin-imagen" data-slot="imagenAbierta">
+                        <div class="admin-imagen-cabecera">
+                            <label for="imagen-imagenAbierta" class="admin-imagen-titulo">Abierta</label>
+                            <span class="admin-imagen-opcional">Opcional</span>
+                        </div>
+                        <div class="admin-image-preview" id="preview-imagenAbierta" data-vacio="true">
+                            <i class="bi bi-image" aria-hidden="true"></i>
+                            <span>Páginas interiores</span>
+                        </div>
+                        <p class="admin-imagen-estado" id="estado-imagenAbierta" aria-live="polite"></p>
+                        <div class="admin-imagen-botones">
+                            <input type="file" class="admin-archivo" id="imagen-imagenAbierta" name="imagenAbierta" accept="image/jpeg,image/png,image/webp">
+                            <label for="imagen-imagenAbierta" class="admin-boton admin-boton-blanco admin-boton-chico">Seleccionar archivo</label>
+                            <button type="button" class="admin-boton admin-boton-texto admin-boton-chico" data-quitar-imagen="imagenAbierta" hidden>Quitar selección</button>
+                        </div>
+                    </div>
+                </fieldset>
             </div>
-            <!-- acciones para limpiar o guardar el formulario -->
-            <!-- botones del formulario -->
-            <div class="admin-form-actions d-flex justify-content-end gap-2 mt-4">
-                <button type="reset" class="btn btn-secondary">Limpiar</button>
-                <button type="submit" class="btn btn-primary">Agregar libro</button>
+
+            <div class="admin-form-acciones">
+                <button type="reset" class="admin-boton admin-boton-blanco" id="boton-limpiar">Limpiar</button>
+                <button type="submit" class="admin-boton admin-boton-dorado" id="boton-guardar">Agregar libro</button>
             </div>
         </form>
     </section>
-    <!-- tabla de libros registrados con sus acciones -->
+
     <!-- tabla de libros registrados -->
-    <section class="admin-products-list card p-4">
-        <div class="admin-products-list-header d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-            <h3 class="h5 mb-0">Libros registrados</h3>
-            <!-- buscador -->
-            <div class="admin-products-search">
-                <label for="buscar-libro" class="visually-hidden">Buscar libro</label>
-                <input type="search" class="form-control" id="buscar-libro" placeholder="Buscar">
+    <section class="admin-lista" aria-labelledby="admin-lista-titulo">
+        <div class="admin-lista-cabecera">
+            <h2 id="admin-lista-titulo">Libros registrados</h2>
+            <span class="admin-contador" id="contador-libros" aria-live="polite">—</span>
+            <div class="admin-lista-herramientas">
+                <div class="admin-buscador">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <label for="buscar-libro" class="visually-hidden">Buscar libro</label>
+                    <input type="search" id="buscar-libro" placeholder="Buscar libro…">
+                </div>
+                <button type="button" class="admin-boton admin-boton-dorado" id="boton-actualizar">
+                    <i class="bi bi-arrow-repeat" aria-hidden="true"></i> Actualizar
+                </button>
             </div>
         </div>
-        <!-- tabla -->
-        <div class="table-responsive">
-            <table class="table table-bordered table-hover align-middle admin-table">
-                <thead class="table-light">
+        <div class="admin-tabla-marco">
+            <table class="admin-tabla">
+                <caption class="visually-hidden">Libros registrados</caption>
+                <thead>
                     <tr>
                         <th scope="col">ID</th>
                         <th scope="col">Portada</th>
                         <th scope="col">Nombre del libro</th>
+                        <th scope="col">Categoría</th>
                         <th scope="col">Precio</th>
                         <th scope="col">Stock</th>
-                        <th scope="col">Región</th>
                         <th scope="col">Acciones</th>
                     </tr>
                 </thead>
-                <tbody id="tabla-libros">
-                    
-                    
-                </tbody>
+                <tbody id="tabla-libros"></tbody>
             </table>
         </div>
-        <!-- navegacion dinamica en paginas de diez productos -->
-        <!-- paginacion -->
-        <nav class="admin-pagination mt-3" aria-label="Paginación de libros">
-            <ul id="admin-paginas" class="pagination pagination-sm justify-content-end mb-0">
-            </ul>
+        <nav class="admin-paginacion" aria-label="Paginación de libros">
+            <ul id="admin-paginas"></ul>
         </nav>
     </section>
 </section>

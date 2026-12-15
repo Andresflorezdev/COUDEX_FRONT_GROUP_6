@@ -1,7 +1,11 @@
 import { obtenerSesion, mostrarModalMensaje, mostrarModalRequiereSesion } from './auth.js';
-import { guardarPedido } from './pedidosStorage.js';
+import { pedir } from './api.js';
 
     const CLAVE_CARRITO = 'carritoBiblioteca';
+
+    // Texto único para todos los botones que agregan un libro al carrito.
+    export const TEXTO_BOTON_CARRITO = 'Échalo al carrito';
+    export const TEXTO_BOTON_AGOTADO = 'Agotado';
     let carrito = cargarCarrito();
     let manejadorBotonesCarritoConectado = false;
     let navegarA = null;
@@ -48,22 +52,77 @@ import { guardarPedido } from './pedidosStorage.js';
     }
 
 
+    /**
+     * Convierte el stock recibido (número, texto o vacío) en un número de unidades.
+     * Devuelve null cuando no se conoce, y en ese caso el backend decide al comprar.
+     */
+    export function normalizarStock(stock) {
+        if (stock === undefined || stock === null || stock === '') return null;
+        const numero = Number(stock);
+        return Number.isFinite(numero) ? Math.max(0, Math.floor(numero)) : null;
+    }
+
+    /**
+     * Pinta un botón de compra: "Échalo al carrito" si hay unidades o "Agotado"
+     * (deshabilitado) si no. Es la única función que decide ese texto.
+     */
+    export function pintarBotonCarrito(boton, stock) {
+        if (!boton) return;
+        const unidades = normalizarStock(stock);
+        const agotado = unidades !== null && unidades <= 0;
+        boton.disabled = agotado;
+        boton.classList.toggle('agotado', agotado);
+        boton.setAttribute('aria-disabled', String(agotado));
+        if (agotado) {
+            boton.textContent = TEXTO_BOTON_AGOTADO;
+        } else {
+            boton.innerHTML = '<i class="bi bi-cart3" aria-hidden="true"></i> ' + TEXTO_BOTON_CARRITO;
+        }
+    }
+
+    /**
+     * Agrega un libro al carrito respetando el stock. Devuelve cuántas unidades se
+     * agregaron de verdad; 0 si el libro está agotado o ya no caben más.
+     */
     export function agregarAlCarrito(producto, cantidad = 1) {
-        if (!producto || !producto.id) return;
-        const cantidadAgregar = Math.max(1, Math.floor(Number(cantidad) || 1));
+        if (!producto || !producto.id) return 0;
+        const cantidadSolicitada = Math.max(1, Math.floor(Number(cantidad) || 1));
+        const stock = normalizarStock(producto.stock);
+        if (stock !== null && stock <= 0) {
+            mostrarModalMensaje('Libro agotado', `"${producto.nombre || 'Este libro'}" está agotado por ahora.`, 'error');
+            return 0;
+        }
         const existente = carrito.find(
             item => item.id === producto.id
         );
+        const yaEnCarrito = existente ? existente.cantidad : 0;
+        const disponibles = stock === null ? Infinity : stock - yaEnCarrito;
+        if (disponibles <= 0) {
+            mostrarModalMensaje('Ya tienes todas las unidades', `En tu carrito ya están las ${stock} unidades disponibles de "${producto.nombre}".`, 'error');
+            return 0;
+        }
+        const cantidadAgregar = Math.min(cantidadSolicitada, disponibles);
         if (existente) {
             existente.cantidad += cantidadAgregar;
+            if (stock !== null) existente.stock = stock;
         } else {
             carrito.push({
                 ...producto,
+                stock,
                 cantidad: cantidadAgregar
             });
         }
         guardarCarrito();
         actualizarVistaCarrito();
+        if (cantidadAgregar < cantidadSolicitada) {
+            mostrarModalMensaje('Cantidad ajustada', `Solo hay ${stock} unidades de "${producto.nombre}"; agregamos ${cantidadAgregar}.`, 'success');
+        }
+        return cantidadAgregar;
+    }
+
+    // Alias por compatibilidad: el texto y el estado del botón los decide pintarBotonCarrito.
+    export function configurarBotonCarrito(boton, stock) {
+        pintarBotonCarrito(boton, stock);
     }
 
 
@@ -93,6 +152,11 @@ import { guardarPedido } from './pedidosStorage.js';
         if (!producto) return;
         if (cantidad <= 0) {
             eliminarDelCarrito(id);
+            return;
+        }
+        const stock = normalizarStock(producto.stock);
+        if (stock !== null && cantidad > stock) {
+            mostrarModalMensaje('Sin más unidades', `Solo hay ${stock} unidades de "${producto.nombre}".`, 'error');
             return;
         }
         producto.cantidad = cantidad;
@@ -162,6 +226,11 @@ import { guardarPedido } from './pedidosStorage.js';
             sumar.type = 'button';
             sumar.className = 'btn btn-sm btn-outline-secondary';
             sumar.textContent = '+';
+            const stockItem = normalizarStock(producto.stock);
+            if (stockItem !== null && producto.cantidad >= stockItem) {
+                sumar.disabled = true;
+                sumar.title = 'No hay más unidades disponibles';
+            }
             sumar.addEventListener('click', () => {
                 actualizarCantidad(
                     producto.id,
@@ -212,7 +281,7 @@ import { guardarPedido } from './pedidosStorage.js';
         comprar.type = 'button';
         comprar.className = 'btn btn-success w-100';
         comprar.textContent = 'Comprar';
-        comprar.addEventListener('click', () => {
+        comprar.addEventListener('click', async () => {
             const sesion = obtenerSesion();
             if (!sesion) {
                 const panelCarrito = document.getElementById('panelCarrito');
@@ -225,24 +294,24 @@ import { guardarPedido } from './pedidosStorage.js';
                 mostrarModalRequiereSesion(navegarA);
                 return;
             }
-            const resultado = guardarPedido(carrito, sesion);
-            if (!resultado.correcto) {
-                mostrarModalMensaje('No se guardó el pedido', resultado.mensaje, 'error');
-                return;
-            }
-            vaciarCarrito();
-            const panelCarrito = document.getElementById('panelCarrito');
-            if (panelCarrito) {
-                const panelAbierto = bootstrap.Offcanvas.getInstance(panelCarrito);
-                if (panelAbierto) {
-                    panelAbierto.hide();
+            comprar.disabled = true;
+            try {
+                await pedir('/api/pedidos', { metodo: 'POST', cuerpo: {
+                    productos: carrito.map((producto) => ({ id_libro: String(producto.id), cantidad: producto.cantidad }))
+                } });
+                vaciarCarrito();
+                const panelCarrito = document.getElementById('panelCarrito');
+                if (panelCarrito) bootstrap.Offcanvas.getInstance(panelCarrito)?.hide();
+                mostrarModalMensaje(
+                    'Pedido recibido',
+                    'Gracias por realizar tu compra. Nos pondremos en contacto contigo.',
+                    'success'
+                );
+            } catch (error) {
+                mostrarModalMensaje('No se guardó el pedido', error.message, 'error');
+            } finally {
+                comprar.disabled = false;
                 }
-            }
-            mostrarModalMensaje(
-                'Pedido recibido',
-                'Gracias por realizar tu compra. Nos pondremos en contacto contigo.',
-                'success'
-            );
         });
         contenedorCompra.appendChild(comprar);
         lista.appendChild(contenedorCompra);
@@ -258,15 +327,20 @@ import { guardarPedido } from './pedidosStorage.js';
                     '.catalogo-producto-compra button, .inicio-btn-carrito, .catalogo-mas-pedidos-carrito'
                 );
                 if (!boton) return;
+                if (boton.disabled) return;
                 const tarjeta = boton.closest(
                     '.catalogo-producto-card[data-id], .inicio-popular[data-id], .catalogo-mas-pedidos-libro[data-id]'
                 );
                 if (!tarjeta) return;
+                // dataset.stock guarda las unidades; si falta, el backend decide al comprar
+                const stock = normalizarStock(tarjeta.dataset.stockUnidades ?? tarjeta.dataset.stock);
+                if (stock !== null && stock <= 0) return;
                 agregarAlCarrito({
                     id: tarjeta.dataset.id,
                     nombre: tarjeta.dataset.nombre,
                     autor: tarjeta.dataset.autor,
                     precio: Number(tarjeta.dataset.precio),
+                    stock,
                     categoria: tarjeta.dataset.categorias,
                     region: tarjeta.dataset.region,
                     imagen: tarjeta.querySelector('img')?.getAttribute('src') || ''

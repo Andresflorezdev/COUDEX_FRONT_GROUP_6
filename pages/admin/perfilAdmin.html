@@ -1,0 +1,99 @@
+<!-- Admin · Mi perfil -->
+<section class="admin-vista admin-perfil" aria-labelledby="admin-titulo-perfil">
+    <nav class="admin-migas" aria-label="Ruta de navegación">
+        <ol>
+            <li><a href="admin.html?page=panelAdmin" data-page="panelAdmin">Administración</a></li>
+            <li aria-current="page">Mi perfil</li>
+        </ol>
+    </nav>
+
+    <div class="admin-perfil-cabecera">
+        <div>
+            <h1 class="admin-perfil-titulo" id="admin-titulo-perfil">Mi perfil</h1>
+            <p class="admin-perfil-sub">Actualice sus datos y mantenga segura su cuenta de administración.</p>
+        </div>
+        <a class="admin-boton admin-boton-dorado" href="admin.html?page=panelAdmin" data-page="panelAdmin">Volver</a>
+    </div>
+
+    <div class="admin-perfil-cuadricula">
+        <section class="admin-perfil-tarjeta" aria-labelledby="perfil-datos-titulo">
+            <p class="admin-perfil-estado" id="perfil-estado" role="status" hidden></p>
+            <p class="admin-form-error" id="perfil-error" role="alert" hidden></p>
+
+            <form id="form-perfil" novalidate aria-busy="true">
+                <h2 id="perfil-datos-titulo">Información del Administrador</h2>
+                <p class="admin-perfil-ayuda">Sus datos de contacto para la gestión de Ratón de Biblioteca.</p>
+
+                <div class="admin-fila-2">
+                    <div class="admin-campo">
+                        <label for="perfil-nombres">Nombres</label>
+                        <input type="text" id="perfil-nombres" name="nombres" maxlength="100" autocomplete="given-name" required>
+                        <p class="admin-campo-error" data-error-de="nombres" hidden></p>
+                    </div>
+                    <div class="admin-campo">
+                        <label for="perfil-apellidos">Apellidos</label>
+                        <input type="text" id="perfil-apellidos" name="apellidos" maxlength="100" autocomplete="family-name" required>
+                        <p class="admin-campo-error" data-error-de="apellidos" hidden></p>
+                    </div>
+                    <div class="admin-campo">
+                        <label for="perfil-correo">Correo electrónico</label>
+                        <input type="email" id="perfil-correo" name="correo" maxlength="100" autocomplete="email" required>
+                        <p class="admin-campo-error" data-error-de="correo" hidden></p>
+                    </div>
+                    <div class="admin-campo">
+                        <label for="perfil-telefono">Teléfono / WhatsApp (opcional)</label>
+                        <input type="tel" id="perfil-telefono" name="telefono" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10 dígitos, ej. 3001234567">
+                        <p class="admin-campo-error" data-error-de="telefono" hidden></p>
+                    </div>
+                    <div class="admin-campo">
+                        <label for="perfil-rol">Cargo / Rol</label>
+                        <input type="text" id="perfil-rol" name="rol" readonly aria-describedby="perfil-rol-ayuda">
+                        <p class="admin-perfil-ayuda admin-perfil-ayuda-chica" id="perfil-rol-ayuda">El rol lo asigna el sistema; no se edita aquí.</p>
+                    </div>
+                </div>
+
+                <hr class="admin-perfil-separador">
+
+                <h2 id="perfil-seguridad-titulo">Seguridad y Contraseña</h2>
+                <p class="admin-perfil-ayuda">Deje estos campos en blanco si no desea cambiar su contraseña.</p>
+
+                <div class="admin-fila-2">
+                    <div class="admin-campo">
+                        <label for="perfil-actual">Contraseña actual</label>
+                        <input type="password" id="perfil-actual" name="actual" maxlength="72" autocomplete="current-password">
+                        <p class="admin-campo-error" data-error-de="actual" hidden></p>
+                    </div>
+                    <div class="admin-campo">
+                        <label for="perfil-nueva">Nueva contraseña</label>
+                        <input type="password" id="perfil-nueva" name="nueva" maxlength="72" autocomplete="new-password" placeholder="Ingrese una nueva contraseña">
+                        <p class="admin-campo-error" data-error-de="nueva" hidden></p>
+                    </div>
+                    <div class="admin-campo">
+                        <label for="perfil-confirmar">Confirmar contraseña</label>
+                        <input type="password" id="perfil-confirmar" name="confirmar" maxlength="72" autocomplete="new-password" placeholder="Confirme la nueva contraseña">
+                        <p class="admin-campo-error" data-error-de="confirmar" hidden></p>
+                    </div>
+                </div>
+                <p class="admin-perfil-ayuda admin-perfil-ayuda-chica">La nueva contraseña debe tener de 8 a 72 caracteres, con al menos una letra y un número.</p>
+
+                <div class="admin-perfil-acciones">
+                    <button type="submit" class="admin-boton admin-boton-oscuro" id="boton-guardar-perfil" disabled>Guardar cambios</button>
+                </div>
+            </form>
+        </section>
+
+        <aside class="admin-perfil-lateral" aria-label="Información de la cuenta">
+            <section class="admin-perfil-rol">
+                <p class="admin-perfil-rol-etiqueta">Su rol en la librería</p>
+                <h2>Un perfil para cuidar cada historia.</h2>
+                <p>Desde esta cuenta puede acompañar el catálogo, revisar pedidos y consultar los registros de la comunidad lectora.</p>
+                <p class="admin-perfil-rol-lema">Gestión con cuidado,<br>para cada lector.</p>
+            </section>
+            <section class="admin-perfil-nota">
+                <h2>Historias bien cuidadas.</h2>
+                <p>Mantenga al día los libros y sus detalles para que cada lector encuentre su próxima lectura.</p>
+                <a class="admin-perfil-enlace" href="admin.html?page=panelAdmin" data-page="panelAdmin">Ir a Productos <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+            </section>
+        </aside>
+    </div>
+</section>

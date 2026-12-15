@@ -156,6 +156,9 @@ Es el punto de entrada que ejecuta el siguiente ciclo de vida:
 - `iniciarSesion()` compara correo y contraseña con las cuentas guardadas y conserva los datos básicos de la sesión en `ratonBiblioteca_sesion`.
 - Al iniciar o cerrar sesión, el navbar cambia entre las opciones de acceso y el menú de cuenta. Los mensajes y el perfil se muestran con los modales compartidos; después del mensaje de éxito, el flujo continúa al login o a Inicio.
 - Los campos de contraseña usan un control de visibilidad propio para alternar entre texto oculto y visible.
+- **Roles:** cada cuenta tiene `rol`: `usuario` (todo registro público) o `administrador`. La sesión guarda el rol y `esAdministrador()` lo valida contra la cuenta guardada. Al iniciar sesión, el administrador va a `admin.html?page=panelAdmin` y el usuario sigue en el sitio. El navbar muestra “Panel de administración” solo al administrador y “Mis pedidos / Mi perfil / Mis favoritos” solo al usuario (atributos `data-rol-admin` y `data-rol-usuario`).
+- **Cuenta de administrador de prueba:** `asegurarAdministrador()` la crea en `localStorage` si no existe (`admin@ratondebiblioteca.co` / `Admin123*`). Cámbiela en `ADMIN_INICIAL` de `auth.js`.
+- **Guardia del panel:** `js/admin/appAdmin.js` valida el rol antes de mostrar `admin.html` (que arranca con `<body hidden>`). Sin sesión redirige al login; con sesión de usuario, al sitio. Es una protección de interfaz: sin backend no es seguridad real.
 
 #### E. `carrito.js` y conexión de productos
 - `agregarAlCarrito(producto)`: agrega un producto o aumenta su cantidad, guarda el estado en `localStorage` y actualiza el panel.

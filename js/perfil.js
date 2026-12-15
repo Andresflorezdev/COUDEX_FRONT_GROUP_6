@@ -1,5 +1,5 @@
 import { actualizarPerfil, mostrarModalMensaje, obtenerSesion, obtenerUsuarios } from './auth.js';
-import { agregarAlCarrito } from './carrito.js';
+import { agregarAlCarrito, pintarBotonCarrito } from './carrito.js';
 import { alternarFavorito, obtenerFavoritos } from './favoritosStorage.js';
 import { obtenerProductosDisponibles } from './infoCompra.js';
 import { obtenerPedidos } from './pedidosStorage.js';
@@ -393,6 +393,7 @@ function repetirPedido(id) {
             nombre: enCatalogo.nombre,
             autor: enCatalogo.autor,
             precio: Number(enCatalogo.precio),
+            stock: Number(enCatalogo.stock) || 0,
             categoria: enCatalogo.categorias || enCatalogo.categoria || '',
             region: enCatalogo.region || '',
             imagen: enCatalogo.imagen || enCatalogo.imagenes?.[0] || producto.imagen || ''
@@ -628,6 +629,7 @@ function crearTarjetaFavorito(favorito) {
     tarjeta.dataset.nombre = nombre;
     tarjeta.dataset.autor = autor;
     tarjeta.dataset.precio = String(precio);
+    tarjeta.dataset.stock = String(Number(datos.stock) || 0);
     tarjeta.dataset.categorias = producto ? (producto.categorias || producto.categoria || '') : '';
     tarjeta.dataset.region = producto ? (producto.region || '') : '';
 
@@ -667,7 +669,7 @@ function crearTarjetaFavorito(favorito) {
     textoPrecio.textContent = formatearPrecio(precio);
     const botonCarrito = document.createElement('button');
     botonCarrito.type = 'button';
-    botonCarrito.innerHTML = '<i class="bi bi-cart3" aria-hidden="true"></i> Añadir al carrito';
+    pintarBotonCarrito(botonCarrito, datos.stock);
     compra.append(textoPrecio, botonCarrito);
     informacion.append(titulo, textoAutor, compra);
 
