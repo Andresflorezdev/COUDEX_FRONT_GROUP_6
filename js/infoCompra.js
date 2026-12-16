@@ -4,7 +4,7 @@ import { agregarAlCarrito, pintarBotonCarrito } from './carrito.js';
 
 const NOMBRES_CATEGORIAS = {
     clasica: 'Literatura clásica colombiana',
-    poesia: 'Poesía_colombiana',
+    poesia: 'poesía_colombiana',
     historia: 'Historia y Crónicas de Colombia',
     infantil: 'Literatura infantil y Juvenil colombiana',
     contemporanea: 'Literatura contemporánea',
