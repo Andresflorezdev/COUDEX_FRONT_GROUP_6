@@ -21,7 +21,7 @@ const IMAGENES = [
 
 const CATEGORIAS_API = {
     clasica: 'literatura_colombiana',
-    poesia: 'Poesía_colombiana',
+    poesia: 'poesía_colombiana',
     historia: 'Historia_y_Crónicas_de_Colombia',
     infantil: 'Literatura_infantil_y_Juvenil_colombiana',
     contemporanea: 'Literatura_contemporánea',
