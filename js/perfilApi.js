@@ -8,15 +8,6 @@ import {
     dosDigitos, fechaDelPedido, formatearFecha, formatearPrecio, normalizarEstado, numeroPedido
 } from './pedidosFormato.js';
 
-/**
- * Panel de cliente (Mis pedidos, Mi perfil y Mis favoritos) con los datos reales del backend.
- *   GET /api/auth/me                      datos de la cuenta (incluye ciudad, dirección y preferencias)
- *   GET /api/pedidos?idUsuario=<id>       pedidos propios; cada uno trae sus "detalles" (libros)
- *   GET /api/pedidos/{id}/detalles        solo si el servidor aún no devuelve "detalles" dentro del pedido
- *   PUT /api/usuarios/{id}                guarda el perfil
- * Los favoritos viven en localStorage (favoritosStorage.js).
- */
-
 const PESTANAS = ['pedidos', 'perfil', 'favoritos'];
 const CLAVE_SESION = 'ratonBiblioteca_sesion';
 const CLAVE_FAVORITOS = 'ratonBiblioteca_favoritos';
@@ -28,10 +19,8 @@ let pedidos = [];
 let librosCatalogo = [];
 let pestanaActiva = 'pedidos';
 let filtroEstado = 'todos';
-// pedidos con el detalle desplegado; el más reciente se abre la primera vez
 let pedidosAbiertos = new Set();
 let detalleInicialAplicado = false;
-// descarta respuestas de una carga vieja si se vuelve a pedir la cuenta
 let cargaVigente = 0;
 let eventosGlobalesConectados = false;
 
@@ -62,8 +51,6 @@ function vistaActiva() {
     return document.querySelector('#perfil');
 }
 
-// ---------------------------------------------------------------- mensajes de error
-
 function textoDeError(error) {
     if (!error || error.status === 0) {
         return 'No pudimos conectarnos con el servidor. Revise su conexión e intente de nuevo.';
@@ -73,8 +60,6 @@ function textoDeError(error) {
     }
     return error.message || 'No se pudo completar la solicitud.';
 }
-
-// ---------------------------------------------------------------- sin sesión, sesión vencida, sin permiso
 
 const MENSAJES_SIN_SESION = {
     'sin-sesion': {
@@ -117,8 +102,6 @@ function mostrarContenido() {
     if (contenido) contenido.hidden = false;
 }
 
-// ---------------------------------------------------------------- pestañas
-
 function activarPestana(nombre, { enfocar = false } = {}) {
     if (!PESTANAS.includes(nombre)) return;
     pestanaActiva = nombre;
@@ -145,7 +128,6 @@ function conectarPestanas() {
         if (boton) activarPestana(boton.dataset.pestana);
     });
 
-    // flechas, inicio y fin mueven la selección como en cualquier lista de pestañas
     lista.addEventListener('keydown', (evento) => {
         const indice = PESTANAS.indexOf(pestanaActiva);
         let nuevo = -1;
@@ -161,8 +143,6 @@ function conectarPestanas() {
     const inicial = new URLSearchParams(window.location.search).get('seccion');
     activarPestana(PESTANAS.includes(inicial) ? inicial : pestanaActiva);
 }
-
-// ---------------------------------------------------------------- contacto (solo datos reales de contactoConfig.js)
 
 function enlaceDeContacto(mensaje) {
     if (/^\d{8,15}$/.test(CONTACTO.whatsapp)) {
@@ -188,8 +168,6 @@ function pintarEnlaceAyuda() {
     enlace.replaceChildren('Conversemos', icono('bi bi-arrow-up-right'));
 }
 
-// ---------------------------------------------------------------- libros de un pedido
-
 function obtenerLibroCatalogo(detalle) {
     const anidado = detalle.libro || detalle.producto || {};
     const idLibro = detalle.idLibro ?? detalle.id_libro ?? detalle.libroId ?? detalle.libro_id
@@ -197,7 +175,6 @@ function obtenerLibroCatalogo(detalle) {
     return { idLibro, libro: librosCatalogo.find((item) => String(item.id) === String(idLibro)) };
 }
 
-/** Une lo que trae el pedido con lo que se conoce del catálogo para pintar un libro. */
 function datosDeLibro(detalle) {
     const anidado = detalle.libro || detalle.producto || {};
     const { idLibro, libro } = obtenerLibroCatalogo(detalle);
@@ -229,7 +206,6 @@ function crearPortada(clase, imagen, titulo) {
         portada.src = imagen;
         portada.alt = `Portada de ${titulo}`;
         portada.loading = 'lazy';
-        // una imagen rota se cambia por el recuadro vacío para no dejar el ícono de error
         portada.addEventListener('error', () => {
             const vacia = elemento('span', `${clase} panel-portada-vacia`);
             vacia.setAttribute('role', 'img');
@@ -244,9 +220,6 @@ function crearPortada(clase, imagen, titulo) {
     return vacia;
 }
 
-// ---------------------------------------------------------------- resumen y saludo
-
-/** Reparte la cifra entre las dos páginas del libro: un dígito a la izquierda y el resto a la derecha. */
 function pintarCifra(selector, cifra) {
     const nodo = document.querySelector(selector);
     if (!nodo) return;
@@ -273,8 +246,6 @@ function saludoDeLaCuenta() {
     return [elemento('strong', '', nombre), ', aquí están sus historias: las que ya llegaron y las que vienen en camino.'];
 }
 
-// ---------------------------------------------------------------- Mis pedidos
-
 function crearCelda(etiqueta, clase) {
     const celda = elemento('div', `panel-celda ${clase || ''}`.trim());
     celda.append(elemento('span', 'panel-etiqueta', etiqueta));
@@ -286,7 +257,6 @@ function crearDetalle(pedido, estado) {
     detalle.id = `panel-detalle-${pedido.idPedido}`;
     detalle.hidden = !pedidosAbiertos.has(String(pedido.idPedido));
 
-    // libros del pedido
     const libros = elemento('div', 'panel-detalle-libros');
     const unidades = contarUnidades(pedido);
     const cantidadTexto = unidades === 1 ? 'una historia' : `${NUMEROS[unidades] || unidades} historias`;
@@ -308,7 +278,6 @@ function crearDetalle(pedido, estado) {
     });
     libros.append(lista);
 
-    // entrega: datos de la cuenta (el pedido no guarda una copia de la dirección)
     const entrega = elemento('div', 'panel-detalle-entrega');
     entrega.append(elemento('p', 'panel-detalle-titulo', 'Dirección de entrega'));
     if (usuarioActual?.direccion) {
@@ -406,7 +375,6 @@ function crearPedido(pedido) {
     return item;
 }
 
-/** Muestra carga, error o nada en el bloque de estado de Mis pedidos y oculta lo demás cuando hace falta. */
 function estadoPedidos(tipo, error) {
     const bloque = document.querySelector('#panel-pedidos-estado');
     if (!bloque) return;
@@ -496,7 +464,6 @@ function alternarDetalle(boton) {
     boton.querySelector('i').className = `bi ${abrir ? 'bi-chevron-up' : 'bi-chevron-down'}`;
 }
 
-/** Vuelve a poner en el carrito los libros de un pedido anterior, respetando el stock actual. */
 function repetirPedido(id) {
     const pedido = pedidos.find((item) => String(item.idPedido) === String(id));
     if (!pedido) return;
@@ -529,7 +496,7 @@ function repetirPedido(id) {
             categoria: actual.categorias || actual.categoria || '',
             region: actual.region || '',
             imagen: actual.imagen || libro.imagen || ''
-        }, cantidad);
+        }, cantidad, { avisar: false });
         enCarrito.set(String(actual.id), yaEnCarrito + puestos);
         agregados += puestos;
         if (puestos < libro.cantidad) agotados.push(libro.nombre);
@@ -540,14 +507,16 @@ function repetirPedido(id) {
         mostrarModalMensaje(
             'No pudimos repetir el pedido',
             'Los libros de este pedido ya no tienen existencias o ya no están en el catálogo.',
-            'error'
+            'error',
+            null,
+            { resaltar: 'repetir el pedido', icono: 'bi-bag-x' }
         );
         return;
     }
     let mensaje = `Agregamos ${agregados === 1 ? '1 libro' : `${agregados} libros`} del pedido ${numero} a su carrito.`;
     if (agotados.length > 0) mensaje += ` Sin existencias suficientes: ${agotados.join(', ')}.`;
     if (faltantes.length > 0) mensaje += ` Ya no está en el catálogo: ${faltantes.join(', ')}.`;
-    mostrarModalMensaje('Pedido agregado al carrito', mensaje, 'success');
+    mostrarModalMensaje('¡Pedido listo en su carrito!', mensaje, 'success', null, { resaltar: 'en su carrito!' });
 }
 
 function conectarPedidos() {
@@ -581,8 +550,6 @@ function conectarPedidos() {
         dibujarPedidos();
     });
 }
-
-// ---------------------------------------------------------------- Mi perfil (formulario)
 
 function mostrarError(campo, mensaje) {
     const entrada = document.querySelector(`#perfil-campo-${campo}`);
@@ -634,7 +601,6 @@ function llenarFormulario(usuario) {
     formulario.elements.celular.value = usuario.telefono || '';
     formulario.elements.direccion.value = usuario.direccion || '';
 
-    // una ciudad guardada que no esté en la lista se agrega para no perderla
     const ciudad = usuario.ciudad || '';
     const selector = formulario.elements.ciudad;
     if (ciudad && ![...selector.options].some((opcion) => opcion.value === ciudad)) {
@@ -642,7 +608,6 @@ function llenarFormulario(usuario) {
     }
     selector.value = ciudad;
 
-    // las preferencias guardadas que no tengan botón también se muestran, para no borrarlas al guardar
     const preferencias = Array.isArray(usuario.preferenciasLectoras) ? usuario.preferenciasLectoras : [];
     const contenedor = formulario.querySelector('.panel-chips');
     preferencias.forEach((preferencia) => {
@@ -656,7 +621,6 @@ function llenarFormulario(usuario) {
     CAMPOS_FORMULARIO.forEach((campo) => mostrarError(campo, ''));
 }
 
-/** Conserva nombres y apellidos guardados si el texto no cambió; si cambió, parte las palabras por la mitad. */
 function separarNombre(completo) {
     const anterior = [usuarioActual?.nombres, usuarioActual?.apellidos].filter(Boolean).join(' ');
     if (completo === anterior) return { nombres: usuarioActual.nombres, apellidos: usuarioActual.apellidos };
@@ -682,7 +646,6 @@ function validarFormulario(formulario) {
     return { errores, valores: { nombre, correo, celular, ciudad, direccion } };
 }
 
-/** Deja la sesión guardada y el menú de la cuenta con los datos nuevos. */
 function sincronizarSesion(usuario) {
     try {
         const sesion = JSON.parse(localStorage.getItem(CLAVE_SESION));
@@ -696,7 +659,6 @@ function sincronizarSesion(usuario) {
             }));
         }
     } catch {
-        // si la sesión guardada no se puede leer, el menú se actualizará en el próximo inicio de sesión
     }
     actualizarNavegacionAuth();
 }
@@ -741,7 +703,7 @@ async function guardarFormulario(evento) {
         dibujarPedidos();
         mostrarMensajeFormulario('Cambios guardados. Su perfil está al día.', 'exito');
     } catch (error) {
-        if (error.status === 401) return; // la vista ya cambió a "sesión vencida"
+        if (error.status === 401) return;
         if (error.status === 409) {
             mostrarError('correo', 'Ese correo ya está registrado con otra cuenta.');
             document.querySelector('#perfil-campo-correo')?.focus();
@@ -763,7 +725,6 @@ function conectarFormulario() {
 
     formulario.addEventListener('submit', guardarFormulario);
 
-    // al editar se limpia el aviso de guardado y el error del campo
     formulario.addEventListener('input', (evento) => {
         if (evento.target.name === 'celular') {
             evento.target.value = evento.target.value.replace(/\D/g, '').slice(0, 10);
@@ -783,8 +744,6 @@ function conectarFormulario() {
     });
 }
 
-// ---------------------------------------------------------------- Mis favoritos
-
 function crearTarjetaFavorito(favorito) {
     const libro = librosCatalogo.find((item) => String(item.id) === String(favorito.id));
     const datos = libro || favorito;
@@ -795,7 +754,6 @@ function crearTarjetaFavorito(favorito) {
     tarjeta.dataset.autor = datos.autor || '';
     tarjeta.dataset.precio = String(Number(datos.precio) || 0);
     tarjeta.dataset.stock = String(Number(datos.stock) || 0);
-    // El stock real solo se conoce si el libro sigue en el catálogo del servidor.
     if (libro) {
         tarjeta.dataset.stock = String(Math.max(0, Math.floor(Number(libro.stock) || 0)));
         tarjeta.dataset.stockUnidades = tarjeta.dataset.stock;
@@ -858,7 +816,6 @@ function dibujarFavoritos() {
                 });
                 dibujarFavoritos();
             }
-            // El botón de carrito lo atiende el manejador único de carrito.js.
         });
     }
 }
@@ -872,9 +829,6 @@ async function cargarCatalogo() {
     }
 }
 
-// ---------------------------------------------------------------- carga de la cuenta
-
-/** Si el servidor aún no manda los libros dentro del pedido, se piden aparte (servidores anteriores). */
 async function completarDetalles(lista) {
     return Promise.all(lista.map(async (pedido) => {
         if (Array.isArray(pedido.detalles) || Array.isArray(pedido.productos)) return pedido;
@@ -894,7 +848,6 @@ function ordenarPedidos(lista) {
         .sort((a, b) => (new Date(fechaDelPedido(b)) - new Date(fechaDelPedido(a))) || (Number(b.idPedido) - Number(a.idPedido)));
 }
 
-/** Una respuesta 401 o 403 cambia toda la vista; cualquier otro error se muestra en su sección. */
 function esErrorDeAcceso(error) {
     if (error?.status === 401) {
         mostrarSinSesion('expirada');
@@ -958,13 +911,10 @@ async function cargarCuenta() {
     dibujarFavoritos();
 }
 
-// ---------------------------------------------------------------- arranque
-
 function conectarEventosGlobales() {
     if (eventosGlobalesConectados) return;
     eventosGlobalesConectados = true;
 
-    // api.js avisa cuando el servidor rechaza el token; auth.js ya borró la sesión
     window.addEventListener('raton:sesion-expirada', () => {
         if (vistaActiva()) {
             cargaVigente += 1;
@@ -972,7 +922,6 @@ function conectarEventosGlobales() {
         }
     });
 
-    // mantiene los favoritos al día si cambian en otra pestaña del navegador
     window.addEventListener('storage', (evento) => {
         if (evento.key?.startsWith(CLAVE_FAVORITOS) && vistaActiva() && usuarioActual) dibujarFavoritos();
     });
@@ -981,7 +930,6 @@ function conectarEventosGlobales() {
 export function initPerfilApi() {
     if (!vistaActiva()) return;
     conectarEventosGlobales();
-    // al volver a la página se parte de la primera pestaña y del filtro por defecto
     pestanaActiva = 'pedidos';
     filtroEstado = 'todos';
     pedidosAbiertos = new Set();

@@ -1,18 +1,11 @@
-/**
- * eventosPerfilAdmin.js - Admin · Mi perfil
- * Datos propios (PUT /api/usuarios/{id}) y cambio de contraseña (PATCH /api/usuarios/{id}/password).
- * El backend no pide la contraseña actual, así que se comprueba aquí iniciando sesión con ella
- * (sin tocar la sesión abierta) antes de aceptar la nueva.
- */
 import { pedir } from '../api.js';
 import { cerrarSesion } from '../auth.js';
-import { avisar, mensajeDeError, fijarAdminActual, actualizarSaludoAdmin } from './uiAdmin.js';
+import { avisar, mensajeDeError, fijarAdminActual, actualizarSaludoAdmin, medallon } from './uiAdmin.js';
 
 const CLAVE_SESION = 'ratonBiblioteca_sesion';
 const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CAMPOS_PERFIL = ['nombres', 'apellidos', 'correo', 'telefono'];
 
-/** Guarda en la sesión del navegador los datos que muestran el header y el sitio. */
 function sincronizarSesionLocal(p) {
     try {
         const actual = JSON.parse(localStorage.getItem(CLAVE_SESION)) || {};
@@ -20,10 +13,9 @@ function sincronizarSesionLocal(p) {
             ...actual, id: p.idUsuario, nombre: p.nombres, apellido: p.apellidos,
             correo: p.correo, celular: p.telefono, rol: p.rol
         }));
-    } catch { /* si el almacenamiento no está disponible, la sesión sigue siendo válida */ }
+    } catch { }
 }
 
-/** Diálogo informativo con un solo botón. Devuelve una promesa que se cumple al cerrarlo. */
 function avisoDeSalida(titulo, mensaje, textoBoton) {
     return new Promise((resolver) => {
         const dialogo = document.createElement('dialog');
@@ -35,12 +27,12 @@ function avisoDeSalida(titulo, mensaje, textoBoton) {
         const p = document.createElement('p'); p.textContent = mensaje;
         const acciones = document.createElement('div'); acciones.className = 'admin-dialogo-acciones';
         const b = document.createElement('button');
-        b.type = 'button'; b.className = 'admin-boton admin-boton-dorado'; b.textContent = textoBoton;
+        b.type = 'button'; b.className = 'admin-boton admin-boton-cafe'; b.textContent = textoBoton;
         b.addEventListener('click', () => dialogo.close());
         acciones.appendChild(b);
-        cuerpo.append(h, p, acciones);
+        cuerpo.append(medallon('bi-envelope-check'), h, p, acciones);
         dialogo.appendChild(cuerpo);
-        dialogo.addEventListener('cancel', (e) => e.preventDefault()); // Esc no lo cierra: hay que seguir el aviso
+        dialogo.addEventListener('cancel', (e) => e.preventDefault());
         dialogo.addEventListener('close', () => { dialogo.remove(); resolver(); });
         document.body.appendChild(dialogo);
         dialogo.showModal();
@@ -56,8 +48,6 @@ export async function inicializarPerfilAdmin() {
 
     let perfil = null;
     let guardando = false;
-
-    /* ----- utilidades de formulario ----- */
 
     const valor = (n) => formulario.elements[n].value.trim();
 
@@ -110,8 +100,6 @@ export async function inicializarPerfilAdmin() {
         ['actual', 'nueva', 'confirmar'].forEach((n) => { formulario.elements[n].value = ''; });
     }
 
-    /* ----- carga ----- */
-
     async function cargarPerfil() {
         limpiarErrores();
         bloquearFormulario(true);
@@ -129,8 +117,6 @@ export async function inicializarPerfilAdmin() {
             mostrarEstado(mensajeDeError(error, 'ver tu perfil'), { reintentar: reintentable });
         }
     }
-
-    /* ----- validación ----- */
 
     function validar() {
         limpiarErrores();
@@ -161,8 +147,6 @@ export async function inicializarPerfilAdmin() {
             clave: quiereClave ? { actual, nueva, confirmar } : null
         };
     }
-
-    /* ----- guardado ----- */
 
     function bloqueadoPorGuardado(b) {
         guardando = b;
@@ -202,7 +186,6 @@ export async function inicializarPerfilAdmin() {
         bloqueadoPorGuardado(true);
         let perfilGuardado = false;
         try {
-            // 1) la contraseña actual se comprueba antes de tocar nada
             if (datos.clave) {
                 try {
                     await pedir('/api/auth/login', { metodo: 'POST', cuerpo: { correo: perfil.correo, password: datos.clave.actual }, sinSesion: true });
@@ -216,7 +199,6 @@ export async function inicializarPerfilAdmin() {
                 }
             }
 
-            // 2) datos de contacto
             if (cambioPerfil) {
                 const actualizado = await pedir(`/api/usuarios/${encodeURIComponent(perfil.idUsuario)}`, { metodo: 'PUT', cuerpo: datos.perfil });
                 perfil = { ...perfil, ...(actualizado || datos.perfil) };
@@ -226,7 +208,6 @@ export async function inicializarPerfilAdmin() {
                 actualizarSaludoAdmin(perfil);
             }
 
-            // 3) contraseña nueva
             if (datos.clave) {
                 await pedir(`/api/usuarios/${encodeURIComponent(perfil.idUsuario)}/password`, {
                     metodo: 'PATCH', cuerpo: { passwordNueva: datos.clave.nueva, confirmarPassword: datos.clave.confirmar }
@@ -234,7 +215,7 @@ export async function inicializarPerfilAdmin() {
             }
         } catch (error) {
             console.error('No se pudo guardar el perfil:', error);
-            if (error?.status === 401) return; // api.js ya avisó de la sesión vencida
+            if (error?.status === 401) return;
             const conCampos = erroresDelServidor(error);
             if (perfilGuardado) {
                 errorGlobal(`Tus datos se guardaron, pero la contraseña no se pudo cambiar. ${conCampos ? 'Revisa los campos marcados.' : mensajeDeError(error, 'cambiar tu contraseña')}`);
@@ -247,7 +228,6 @@ export async function inicializarPerfilAdmin() {
             if (perfilGuardado) llenarFormularioConservandoClaves();
         }
 
-        // el token se emite con el correo: al cambiarlo hay que entrar de nuevo
         if (cambioCorreo) {
             await avisoDeSalida(
                 'Correo actualizado',

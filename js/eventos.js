@@ -1,21 +1,11 @@
-/**
- * eventos.js
- * Validaciones, formulario de contacto y listeners de UI.
- */
-
-/**
- * Inicializa el formulario de contacto con Formspree y validación de Bootstrap.
- * Se llama después de que la página Contáctanos se inyecte en #main.
- */
 export function initFormContacto() {
   const form = document.getElementById('form-contacto');
   const aviso = document.getElementById('aviso');
-  if (!form) return; // La página puede no estar cargada todavía
+  if (!form) return;
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    // Si falta algún campo, Bootstrap marca los errores
     if (!form.checkValidity()) {
       form.classList.add('was-validated');
       return;
@@ -51,10 +41,6 @@ export function initFormContacto() {
   });
 }
 
-/**
- * Cierra el menú móvil de Bootstrap al hacer clic en un enlace de navegación.
- * Evita que el colapso quede abierto tras la navegación SPA.
- */
 export function initNavCollapseOnClick() {
   document.addEventListener('click', (e) => {
     const enlaceNavegacion = e.target.closest('#menu [data-page], #menu [data-auth-perfil]');

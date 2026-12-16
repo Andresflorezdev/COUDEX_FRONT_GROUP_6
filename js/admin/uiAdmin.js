@@ -1,18 +1,10 @@
-/**
- * uiAdmin.js - piezas de interfaz compartidas por las vistas del administrador:
- * avisos, diálogos de confirmación y mensajes de error según el estado HTTP.
- */
-
 const MESES_LARGOS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
 let adminActual = null;
-/** Guarda quién tiene la sesión abierta en el panel (lo que devolvió /api/auth/me). */
 export function fijarAdminActual(usuario) { adminActual = usuario || null; }
-/** id del administrador con sesión, o null. */
 export function idAdminActual() { return adminActual?.idUsuario ?? adminActual?.id ?? null; }
 
-/** Pinta en el saludo de la barra lateral el primer nombre y la inicial del administrador. */
 export function actualizarSaludoAdmin(usuario) {
     const completo = usuario?.nombre || usuario?.nombres || '';
     const primero = completo.trim().split(/\s+/)[0] || 'administrador';
@@ -22,12 +14,10 @@ export function actualizarSaludoAdmin(usuario) {
     if (avatar) avatar.textContent = primero.charAt(0).toLocaleUpperCase('es');
 }
 
-/** "Jueves 17 de diciembre" */
 export function fechaLarga(fecha = new Date()) {
     return `${DIAS[fecha.getDay()]} ${fecha.getDate()} de ${MESES_LARGOS[fecha.getMonth()]}`;
 }
 
-/** Texto claro para el administrador según lo que respondió el servidor. */
 const ETIQUETAS_CAMPO = {
     titulo: 'Título', autor: 'Autor', descripcion: 'Descripción', editorial: 'Editorial', formato: 'Formato',
     paginas: 'Páginas', idioma: 'Idioma', anio: 'Año', categoria: 'Categoría', region: 'Región', precio: 'Precio',
@@ -36,11 +26,7 @@ const ETIQUETAS_CAMPO = {
     ciudad: 'Ciudad', password: 'Contraseña', rol: 'Rol'
 };
 
-/**
- * El backend responde los errores de validación (400) como un mapa { campo: mensaje } sin "message".
- * Devuelve "Campo: motivo · Campo: motivo" o '' si la respuesta no tiene ese formato.
- */
-export function detalleDeValidacion(datos) {
+function detalleDeValidacion(datos) {
     if (!datos || typeof datos !== 'object' || Array.isArray(datos) || datos.message || datos.error) return '';
     return Object.entries(datos)
         .filter(([, valor]) => typeof valor === 'string' && valor.trim())
@@ -64,16 +50,11 @@ export function mensajeDeError(error, accion = 'completar la acción') {
     return error?.message || `No se pudo ${accion}.`;
 }
 
-/** Cierra de forma ordenada el aviso mostrado. */
 function quitarAviso(aviso) {
     aviso.classList.add('admin-aviso-saliendo');
     setTimeout(() => aviso.remove(), 220);
 }
 
-/**
- * Muestra un aviso arriba a la derecha. tipo: 'exito' | 'error' | 'info'.
- * Los de error se quedan hasta que se cierran; los demás desaparecen solos.
- */
 export function avisar(texto, tipo = 'exito') {
     const zona = document.querySelector('#admin-avisos');
     if (!zona) return;
@@ -101,11 +82,14 @@ export function avisar(texto, tipo = 'exito') {
     if (tipo !== 'error') setTimeout(() => quitarAviso(aviso), 5000);
 }
 
-/**
- * Diálogo de confirmación propio (reemplaza confirm()).
- * Devuelve una promesa con true si el administrador acepta.
- */
-export function confirmarAdmin({ titulo, mensaje, textoConfirmar = 'Confirmar', peligro = false }) {
+export function medallon(icono, tono = '') {
+    const circulo = document.createElement('div');
+    circulo.className = `admin-medallon ${tono ? `admin-medallon-${tono}` : ''}`.trim();
+    circulo.innerHTML = `<i class="bi ${icono}" aria-hidden="true"></i>`;
+    return circulo;
+}
+
+export function confirmarAdmin({ titulo, mensaje, textoConfirmar = 'Confirmar', peligro = false, icono = peligro ? 'bi-exclamation-lg' : 'bi-question-lg' }) {
     return new Promise((resolver) => {
         const dialogo = document.createElement('dialog');
         dialogo.className = 'admin-dialogo';
@@ -126,15 +110,15 @@ export function confirmarAdmin({ titulo, mensaje, textoConfirmar = 'Confirmar', 
         const cancelar = document.createElement('button');
         cancelar.type = 'button';
         cancelar.className = 'admin-boton admin-boton-claro';
-        cancelar.textContent = 'Cancelar';
+        cancelar.textContent = 'No, volver';
         const aceptar = document.createElement('button');
         aceptar.type = 'submit';
         aceptar.value = 'si';
-        aceptar.className = `admin-boton ${peligro ? 'admin-boton-peligro' : 'admin-boton-dorado'}`;
+        aceptar.className = `admin-boton ${peligro ? 'admin-boton-peligro' : 'admin-boton-cafe'}`;
         aceptar.textContent = textoConfirmar;
-        acciones.append(cancelar, aceptar);
+        acciones.append(aceptar, cancelar);
 
-        cuerpo.append(h, p, acciones);
+        cuerpo.append(medallon(icono, peligro ? 'peligro' : ''), h, p, acciones);
         dialogo.appendChild(cuerpo);
         document.body.appendChild(dialogo);
 
@@ -150,10 +134,6 @@ export function confirmarAdmin({ titulo, mensaje, textoConfirmar = 'Confirmar', 
     });
 }
 
-/**
- * Bloquea la pantalla cuando la sesión expira. No se puede cerrar:
- * la única salida es volver a iniciar sesión.
- */
 export function mostrarSesionExpirada() {
     if (document.querySelector('#admin-sesion-expirada')) return;
     const dialogo = document.createElement('dialog');
@@ -162,10 +142,11 @@ export function mostrarSesionExpirada() {
     dialogo.setAttribute('aria-labelledby', 'admin-sesion-titulo');
     dialogo.innerHTML = `
         <div class="admin-dialogo-cuerpo">
+            ${medallon('bi-hourglass-bottom').outerHTML}
             <h2 id="admin-sesion-titulo">Tu sesión expiró</h2>
             <p>Por seguridad cerramos tu sesión. Inicia sesión de nuevo para seguir administrando.</p>
             <div class="admin-dialogo-acciones">
-                <a class="admin-boton admin-boton-dorado" href="index.html?page=login">Iniciar sesión</a>
+                <a class="admin-boton admin-boton-cafe" href="index.html?page=login">Iniciar sesión</a>
             </div>
         </div>`;
     dialogo.addEventListener('cancel', (e) => e.preventDefault());
@@ -173,10 +154,6 @@ export function mostrarSesionExpirada() {
     dialogo.showModal();
 }
 
-/**
- * Muestra una contraseña temporal una sola vez. El servidor no la vuelve a entregar,
- * así que el diálogo explica que hay que copiarla ahora. Al cerrarse se borra del DOM.
- */
 export function mostrarClaveTemporal({ nombre, correo, clave }) {
     return new Promise((resolver) => {
         const dialogo = document.createElement('dialog');
@@ -222,12 +199,12 @@ export function mostrarClaveTemporal({ nombre, correo, clave }) {
         acciones.className = 'admin-dialogo-acciones';
         const cerrar = document.createElement('button');
         cerrar.type = 'button';
-        cerrar.className = 'admin-boton admin-boton-dorado';
+        cerrar.className = 'admin-boton admin-boton-cafe';
         cerrar.textContent = 'Ya la guardé';
         acciones.appendChild(cerrar);
         cerrar.addEventListener('click', () => dialogo.close());
 
-        cuerpo.append(h, p1, fila, estado, acciones);
+        cuerpo.append(medallon('bi-key'), h, p1, fila, estado, acciones);
         dialogo.appendChild(cuerpo);
         document.body.appendChild(dialogo);
         dialogo.addEventListener('close', () => { campo.value = ''; dialogo.remove(); resolver(); });

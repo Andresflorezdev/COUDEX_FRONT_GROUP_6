@@ -55,6 +55,8 @@ COUDEX_FRONT_GROUP_6/
 │   └── libros-locales-para-api.json # Datos locales de demostración para futura migración
 ├── css/
 │   ├── styles.css              # Estilos globales y diseño base
+│   ├── estanteria.css          # Estantería de libros de Inicio
+│   ├── avisoCarrito.css        # Aviso de libro agregado al carrito
 │   ├── responsive.css          # Adaptaciones responsivas del sitio
 │   └── admin/
 │       ├── stylesAdmin.css    # Estilos del panel administrativo
@@ -64,14 +66,15 @@ COUDEX_FRONT_GROUP_6/
 │   ├── catalogo.js            # Filtros, paginación, carrusel y ajustes de productos
 │   ├── infoCompra.js          # Detalles de libros, favoritos y recomendaciones
 │   ├── favoritosStorage.js    # Favoritos persistidos en localStorage
-│   ├── pedidosStorage.js      # Pedidos locales
 │   ├── carrito.js             # Carrito persistente y conexión de botones de compra
+│   ├── avisoCarrito.js        # Aviso temporal al agregar un libro al carrito
+│   ├── estanteria.js          # Estantería de libros de Inicio
 │   ├── inicio.js              # Carrusel de testimonios de Inicio
 │   ├── loadContent.js         # fetch + inyección de components/ y pages/ en el DOM
 │   ├── eventos.js             # Formulario de contacto y eventos del sitio
 │   ├── auth.js                # Registro e inicio/cierre de sesión
 │   ├── api.js                 # Cliente HTTP y manejo de JWT/errores de API
-│   ├── productosStorage.js    # Consulta/adaptación de libros API y helpers locales heredados
+│   ├── productosStorage.js    # Consulta/adaptación de libros de la API
 │   └── admin/
 │       ├── appAdmin.js         # Arranque y navegación del panel
 │       ├── loadContentAdmin.js # Carga de fragmentos y vistas del administrador

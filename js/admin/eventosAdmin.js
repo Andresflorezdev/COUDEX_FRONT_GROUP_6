@@ -1,8 +1,3 @@
-/**
- * eventosAdmin.js - Admin · Productos
- * Formulario de libros con tres imágenes, tabla de libros registrados y panel de stock.
- * Todo el contenido viene del backend; no se guardan libros en el navegador.
- */
 import { obtenerLibrosApi } from '../productosStorage.js';
 import { pedir } from '../api.js';
 import { avisar, confirmarAdmin, mensajeDeError } from './uiAdmin.js';
@@ -12,7 +7,6 @@ const LIBROS_POR_PAGINA = 10;
 const TAMANO_MAXIMO_IMAGEN = 5 * 1024 * 1024;
 const UMBRAL_STOCK_BAJO = 5;
 
-/** Las tres imágenes de un libro: campo del formulario → campo de la respuesta del servidor. */
 const IMAGENES = [
     { campo: 'imagen', url: 'imagenUrl', nombre: 'frontal', obligatoria: true },
     { campo: 'imagenLateral', url: 'imagenLateralUrl', nombre: 'lateral', obligatoria: false },
@@ -46,9 +40,6 @@ const REGIONES_API = {
 
 const formatoPesos = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
 
-/* ---------- utilidades ---------- */
-
-// normaliza texto para que el buscador ignore tildes y mayúsculas
 function normalizarTexto(texto) {
     return String(texto ?? '')
         .normalize('NFD')
@@ -98,14 +89,11 @@ function generarIdLibro(libros) {
     throw new Error('No se pudo generar un ID único para el libro. Inténtalo de nuevo.');
 }
 
-/** Valida una imagen elegida; devuelve el texto del problema o '' si está bien. */
 function problemaDeImagen(archivo) {
     if (!archivo.type.startsWith('image/')) return 'El archivo debe ser una imagen (JPG, PNG o WebP).';
     if (archivo.size > TAMANO_MAXIMO_IMAGEN) return 'La imagen pesa más de 5 MB.';
     return '';
 }
-
-/* ---------- vista ---------- */
 
 export async function inicializarFormularioLibros() {
     const tbody = document.querySelector('#tabla-libros');
@@ -122,7 +110,7 @@ export async function inicializarFormularioLibros() {
     const errorFormulario = document.querySelector('#form-libro-error');
 
     let libros = [];
-    let estadoLista = 'cargando'; // cargando | listo | error
+    let estadoLista = 'cargando';
     let errorLista = null;
     let busqueda = '';
     let paginaActual = 1;
@@ -131,8 +119,6 @@ export async function inicializarFormularioLibros() {
     let ignorarReset = false;
     const archivos = { imagen: null, imagenLateral: null, imagenAbierta: null };
     const urlsTemporales = {};
-
-    /* ----- imágenes ----- */
 
     function ranura(campo) {
         return {
@@ -205,8 +191,6 @@ export async function inicializarFormularioLibros() {
         pintarRanura(campo);
     }
 
-    /* ----- errores del formulario ----- */
-
     function limpiarErrores() {
         errorFormulario.hidden = true;
         errorFormulario.textContent = '';
@@ -227,7 +211,6 @@ export async function inicializarFormularioLibros() {
         errorFormulario.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
-    /** Devuelve los valores limpios o null si hay errores (que ya quedan marcados). */
     function validarFormulario() {
         limpiarErrores();
         const v = (n) => formulario.elements[n].value.trim();
@@ -288,8 +271,6 @@ export async function inicializarFormularioLibros() {
         return cuerpo;
     }
 
-    /* ----- modo crear / editar ----- */
-
     function ponerModoCrear() {
         enEdicion = null;
         botonGuardar.textContent = 'Agregar libro';
@@ -320,7 +301,6 @@ export async function inicializarFormularioLibros() {
         f.descripcion.value = libro.descripcion || '';
         f.precio.value = libro.precio ?? '';
         f.stock.value = libro.stock ?? '';
-        // un input file no se puede rellenar por código: la imagen actual se conserva si no se elige otra
         f.imagen.required = false;
         pintarTodasLasRanuras();
         if (libro.editorial || libro.formato || libro.paginas || libro.idioma) {
@@ -341,8 +321,6 @@ export async function inicializarFormularioLibros() {
         else botonGuardar.textContent = enEdicion ? 'Actualizar libro' : 'Agregar libro';
         formulario.setAttribute('aria-busy', String(bloqueado));
     }
-
-    /* ----- datos y tabla ----- */
 
     async function cargarLibros() {
         estadoLista = 'cargando';
@@ -397,7 +375,6 @@ export async function inicializarFormularioLibros() {
         boton.append(i, ` ${texto}`);
         boton.setAttribute('aria-label', `${texto}: ${libro.nombre}`);
         if (accion === 'eliminar') {
-            // solo icono para que quepan las tres acciones; el nombre accesible y el título dicen "Eliminar"
             boton.replaceChildren(i);
             boton.title = `Eliminar: ${libro.nombre}`;
         }
@@ -521,8 +498,6 @@ export async function inicializarFormularioLibros() {
         await Promise.all([cargarLibros(), cargarEstadoStock()]);
     }
 
-    /* ----- acciones sobre un libro ----- */
-
     async function ejecutar(descripcion, tarea, exito) {
         try {
             await tarea();
@@ -539,6 +514,7 @@ export async function inicializarFormularioLibros() {
     async function desactivar(libro) {
         const ok = await confirmarAdmin({
             titulo: 'Desactivar libro',
+            icono: 'bi-eye-slash',
             mensaje: `"${libro.nombre}" dejará de aparecer en el catálogo, pero se conserva su historial. Puedes reactivarlo cuando quieras.`,
             textoConfirmar: 'Desactivar',
             peligro: true
@@ -559,6 +535,7 @@ export async function inicializarFormularioLibros() {
     async function eliminar(libro) {
         const ok = await confirmarAdmin({
             titulo: 'Eliminar libro para siempre',
+            icono: 'bi-trash3',
             mensaje: `Vas a eliminar "${libro.nombre}" junto con sus imágenes. No se puede deshacer. Si el libro ya tiene pedidos, el sistema no lo permitirá y podrás desactivarlo.`,
             textoConfirmar: 'Eliminar definitivamente',
             peligro: true
@@ -579,8 +556,6 @@ export async function inicializarFormularioLibros() {
         if (enEdicion && String(enEdicion.id) === String(libro.id)) formulario.reset();
         await recargarTodo();
     }
-
-    /* ----- eventos ----- */
 
     buscador?.addEventListener('input', (e) => {
         busqueda = e.target.value;
@@ -622,7 +597,6 @@ export async function inicializarFormularioLibros() {
     formulario.addEventListener('reset', () => {
         if (ignorarReset) return;
         limpiarErrores();
-        // el reset del navegador vacía los inputs al terminar el evento; el estado se alinea después
         setTimeout(ponerModoCrear, 0);
     });
 
@@ -638,7 +612,6 @@ export async function inicializarFormularioLibros() {
         try {
             if (editando) {
                 const ruta = `/api/libros/${encodeURIComponent(editando.id)}`;
-                // con imágenes nuevas va multipart (solo las elegidas; las demás se conservan); sin ellas, JSON
                 const cuerpo = hayImagenNueva ? crearMultipart(datos, { incluirVacios: true }) : { ...datos };
                 await pedir(ruta, { metodo: 'PUT', cuerpo });
             } else {

@@ -1,8 +1,3 @@
-/**
- * estadisticasAdmin.js - panel "Estado del Stock" de la barra lateral.
- * Todo sale de GET /api/admin/estadisticas; si el servidor no responde se
- * muestra el error con su botón de reintento, nunca cifras inventadas.
- */
 import { pedir } from '../api.js';
 import { mensajeDeError } from './uiAdmin.js';
 import { ESTADOS_PEDIDO } from '../pedidosFormato.js';
@@ -16,7 +11,6 @@ function crear(etiqueta, clase, texto) {
     return el;
 }
 
-/** Arco de medio círculo: 0 a 100 % de ejemplares disponibles. */
 function crearMedidor(porcentaje) {
     const NS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(NS, 'svg');
@@ -43,7 +37,6 @@ function crearMedidor(porcentaje) {
     return svg;
 }
 
-/** Lista de barras horizontales: [{nombre, valor}] con el mayor valor como 100 %. */
 function crearBarras(items) {
     const maximo = Math.max(...items.map((c) => c.valor), 1);
     const lista = crear('ul', 'admin-barras');
@@ -145,12 +138,11 @@ const NOMBRES_CATEGORIA = {
     'realismo_mágico': 'Realismo mágico'
 };
 
-export function nombreCategoria(valor = '') {
+function nombreCategoria(valor = '') {
     const clave = String(valor).toLocaleLowerCase('es');
     return NOMBRES_CATEGORIA[clave] || String(valor).replaceAll('_', ' ');
 }
 
-/** Panel "Estado de Pedidos": avance de entregas y pedidos por estado, con las cifras del backend. */
 function pintarPedidos(contenedor, datos) {
     const pedidos = datos?.pedidos || {};
     const porEstado = pedidos.porEstado || {};
@@ -191,10 +183,6 @@ function pintarPedidos(contenedor, datos) {
     contenedor.replaceChildren(tarjeta);
 }
 
-/**
- * Panel "Comunidad Lectora" de la vista de registros. Se calcula con la lista de usuarios que
- * ya trajo la vista (GET /api/usuarios), así las cifras siempre coinciden con la tabla.
- */
 export function pintarComunidad(contenedor, usuarios) {
     const total = usuarios.length;
     const activos = usuarios.filter((u) => u.activo !== false).length;
@@ -226,7 +214,6 @@ export function pintarComunidad(contenedor, usuarios) {
     const administradores = usuarios.filter((u) => String(u.rol).toLowerCase() === 'admin' && u.activo !== false).length;
     tarjeta.appendChild(crear('p', 'admin-stock-bajo', `${nf.format(administradores)} ${administradores === 1 ? 'administrador activo' : 'administradores activos'}.`));
 
-    // registros por ciudad: las 4 ciudades con más usuarios; el resto se agrupa
     const porCiudad = new Map();
     usuarios.forEach((u) => {
         const ciudad = (u.ciudad || '').trim() || 'Sin ciudad';
@@ -249,11 +236,7 @@ const PANELES = {
     pedidos: { titulo: 'Estado de Pedidos', pintar: pintarPedidos }
 };
 
-/**
- * Pide las estadísticas y dibuja el panel lateral de la vista actual ('stock' o 'pedidos').
- * Devuelve los datos (o null si falló) para que la vista pueda usarlos también.
- */
-export async function cargarPanelLateral(tipo) {
+async function cargarPanelLateral(tipo) {
     const panel = PANELES[tipo];
     const contenedor = document.querySelector('#admin-panel-lateral');
     if (!panel || !contenedor) return null;
@@ -263,7 +246,6 @@ export async function cargarPanelLateral(tipo) {
     }
     try {
         const datos = await pedir('/api/admin/estadisticas');
-        // si mientras tanto se abrió otra vista, no se pinta el panel viejo
         if (contenedor.dataset.panel === tipo && contenedor.isConnected) panel.pintar(contenedor, datos);
         return datos;
     } catch (error) {

@@ -1,4 +1,3 @@
-<!-- vista parcial: index.html inyecta el header y el footer compartidos. -->
 <div id="perfil" class="panel">
     <div class="panel-contenedor">
         <nav class="panel-migas" aria-label="Ruta de navegación">
@@ -7,7 +6,6 @@
             <span aria-current="page">Mi Cuenta</span>
         </nav>
 
-        <!-- se muestra cuando no hay una sesión iniciada -->
         <section id="perfil-sin-sesion" class="panel-sin-sesion" aria-labelledby="perfil-sin-sesion-titulo" hidden>
             <span class="panel-sin-sesion-icono" aria-hidden="true"><i class="bi bi-person-fill"></i></span>
             <h1 id="perfil-sin-sesion-titulo">Inicie sesión para ver su cuenta</h1>
@@ -27,7 +25,6 @@
                 <button type="button" class="panel-cerrar" data-auth-cerrar>Cerrar sesión <i class="bi bi-arrow-up-right" aria-hidden="true"></i></button>
             </header>
 
-            <!-- resumen calculado con los pedidos de la cuenta -->
             <ul class="panel-resumen" aria-label="Resumen de su cuenta">
                 <li class="panel-dato panel-dato-cafe">
                     <span class="panel-dato-libro">
@@ -69,7 +66,6 @@
                 </div>
             </div>
 
-            <!-- Mis pedidos -->
             <section id="panel-pedidos" class="panel-seccion" role="tabpanel" aria-labelledby="pestana-pedidos" tabindex="0">
                 <div class="panel-seccion-encabezado">
                     <div>
@@ -91,7 +87,6 @@
                     </div>
                 </div>
 
-                <!-- carga o error al pedir los pedidos al servidor -->
                 <div id="panel-pedidos-estado" class="panel-estado-carga" role="status" aria-live="polite" hidden>
                     <span class="panel-cargando-icono" aria-hidden="true"></span>
                     <h3 id="panel-pedidos-estado-titulo">Buscando sus pedidos…</h3>
@@ -124,7 +119,6 @@
                 </div>
             </section>
 
-            <!-- Mi perfil -->
             <section id="panel-perfil" class="panel-seccion" role="tabpanel" aria-labelledby="pestana-perfil" tabindex="0" hidden>
                 <div class="panel-seccion-encabezado">
                     <div>
@@ -228,7 +222,6 @@
                 </div>
             </section>
 
-            <!-- Mis favoritos: libros guardados con el corazón del catálogo -->
             <section id="panel-favoritos" class="panel-seccion panel-favoritos" role="tabpanel" aria-labelledby="pestana-favoritos" tabindex="0" hidden>
                 <div class="panel-seccion-encabezado">
                     <div>
@@ -264,7 +257,6 @@
                     <h2 id="panel-ayuda-titulo">¿Un enredo con su pedido?</h2>
                     <p>Aquí le ayudamos, de persona a persona.</p>
                 </div>
-                <!-- js/perfilApi.js le pone el destino con los datos de js/contactoConfig.js; sin datos se oculta -->
                 <a id="panel-ayuda-enlace" class="panel-boton-whatsapp" href="index.html" target="_blank" rel="noopener noreferrer" hidden>Conversemos <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
             </aside>
         </div>

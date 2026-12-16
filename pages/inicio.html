@@ -1,4 +1,3 @@
- 
 <section class="inicio-hero p-0 overflow-hidden">
     <div class="container-fluid p-0">
         <img src="img/Biblioteca.optimized.svg" alt="Biblioteca clásica - Ratón de Biblioteca" class="img-fluid w-100 banner-biblioteca" width="1437" height="617" fetchpriority="high" decoding="async">
@@ -15,17 +14,27 @@
     </div>
 </section>
 
-<!-- Sección: De la montaña al Caribe -->
 <section class="container-xxl py-5 my-md-4 inicio-bienvenida">
     <img src="img/grupo_mariposas1.png" alt="" aria-hidden="true" class="inicio-mariposa inicio-mariposa-izq" loading="lazy">
     <img src="img/grupo_mariposas2.png" alt="" aria-hidden="true" class="inicio-mariposa inicio-mariposa-der" loading="lazy">
     <div class="row justify-content-center">
-        <div class="col-12 col-xl-11">
-            
+        <div class="col-12">
             <h2 class="inicio-viaje-titulo">UN VIAJE A TRAVÉS DE LA <span>HISTORIA</span></h2>
 
-            <!-- Trilogía de portadas en abanico -->
-            <div class="abanico-libros">
+            <div class="estante">
+                <div class="estante-guia">
+                    <p>Pulse un lomo para ver la portada</p>
+                    <div class="estante-flechas" hidden>
+                        <button type="button" class="inicio-flecha" data-estante="-1" aria-label="Ver libros anteriores"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+                        <button type="button" class="inicio-flecha" data-estante="1" aria-label="Ver más libros"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+                    </div>
+                </div>
+                <ul class="estante-lista" aria-label="Libros en la estantería"></ul>
+                <div class="estante-tabla"></div>
+                <div id="estante-ficha" class="estante-ficha" aria-live="polite"></div>
+            </div>
+
+            <div class="abanico-libros" hidden>
                 <img src="img/lavoragine.optimized.svg" alt="La vorágine - José Eustasio Rivera" class="img-fluid libro-item libro-izq" width="414" height="497" loading="lazy" decoding="async">
                 <img src="img/cienaños.optimized.svg" alt="Cien años de soledad - Gabriel García Márquez" class="img-fluid libro-item libro-centro" width="318" height="433" loading="lazy" decoding="async">
                 <img src="img/payasos.optimized.svg" alt="Donde mueren los payasos - Luis Noriega" class="img-fluid libro-item libro-der" width="417" height="499" loading="lazy" decoding="async">
@@ -35,7 +44,6 @@
     </div>
 </section>
 
-<!-- Sección: libros destacados cargados desde la API -->
 <section class="inicio-populares" aria-labelledby="titulo-populares">
     <div class="inicio-populares-contenedor">
         <div class="inicio-populares-encabezado">
@@ -51,7 +59,6 @@
     </div>
 </section>
 
-<!-- Cita -->
 <section class="container-xxl inicio-cita">
     <blockquote class="inicio-cita-texto">
         <p>Échele un <span>ojo</span> a los tesoros literarios que nos parió esta <span>patria</span>...</p>
@@ -62,7 +69,6 @@
     </div>
 </section>
 
-<!-- Categorías (parches literarios) -->
 <section class="container-xxl inicio-categorias" aria-label="Categorías de literatura colombiana">
     <div class="row g-3 g-lg-4">
         <div class="col-12 col-md-6">
@@ -110,7 +116,6 @@
     </div>
 </section>
 
-<!-- Beneficios -->
 <section class="inicio-beneficios" aria-label="Por qué comprar en Ratón de Biblioteca">
     <div class="container-xxl">
         <div class="row gy-5">
@@ -138,7 +143,6 @@
     </div>
 </section>
 
-<!-- Testimonios -->
 <section class="container-xxl inicio-testimonios" aria-labelledby="titulo-testimonios">
     <div class="inicio-testimonios-encabezado">
         <h2 id="titulo-testimonios">LO QUE DICE LA GENTE DEL <span>PARCHE LECTOR</span></h2>
@@ -169,7 +173,6 @@
     </div>
 </section>
 
-<!-- Llamado final -->
 <section class="container-xxl inicio-final">
     <hr>
     <div class="inicio-final-fila">

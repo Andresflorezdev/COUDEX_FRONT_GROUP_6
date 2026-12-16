@@ -1,12 +1,7 @@
 import { obtenerLibrosApi } from './productosStorage.js';
 import { pintarBotonCarrito } from './carrito.js';
+import { mostrarAbanico, pintarEstanteria } from './estanteria.js';
 
-/**
- * inicio.js
- * Interactividad de la página de inicio (carrusel de testimonios).
- */
-
-/** Conecta las flechas del carrusel de testimonios. Se llama tras inyectar inicio.html. */
 export function initInicio() {
   cargarDestacadosDesdeApi();
   const carrusel = document.querySelector('#carrusel-testimonios');
@@ -24,7 +19,6 @@ export function initInicio() {
   });
 }
 
-// los cuatro populares del diseño, en orden; si alguno no está, se completa con otros del catálogo
 const POPULARES = [/nocturno/, /coronel/, /que viva la m/, /cien a.os de soledad edici.n/];
 
 function elegirPopulares(libros) {
@@ -40,6 +34,7 @@ async function cargarDestacadosDesdeApi() {
   try {
     const libros = await obtenerLibrosApi();
     if (!grid.isConnected) return;
+    pintarEstanteria(libros);
     grid.replaceChildren();
     elegirPopulares(libros).forEach((libro) => {
       const tarjeta = document.createElement('article');
@@ -76,6 +71,7 @@ async function cargarDestacadosDesdeApi() {
     });
   } catch (error) {
     console.error('No se pudieron cargar los libros destacados:', error);
+    mostrarAbanico();
     if (grid.isConnected) grid.textContent = 'No se pudieron cargar los libros del catálogo.';
   }
 }

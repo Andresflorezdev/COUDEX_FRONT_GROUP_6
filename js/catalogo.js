@@ -2,15 +2,12 @@ import { obtenerLibrosApi } from './productosStorage.js';
 import { alternarFavorito, obtenerFavoritos } from './favoritosStorage.js';
 import { pintarBotonCarrito } from './carrito.js';
 
-// cantidad de libros que se muestran en cada pagina del catalogo
 const LIBROS_POR_PAGINA = 8;
 
-// prepara texto para comparar busquedas sin distinguir tildes ni mayusculas
 function normalizarTexto(texto = '') {
     return String(texto).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 }
 
-// asigna una categoria compatible con los filtros del catalogo
 function normalizarCategoria(categoria = '') {
     const valor = normalizarTexto(categoria);
     if (valor.includes('poesia')) return 'poesia';
@@ -38,7 +35,6 @@ function actualizarBotonFavorito(boton, esFavorito, nombreProducto) {
     }
 }
 
-// construye la tarjeta de un producto guardado desde el administrador
 function crearTarjetaProducto(producto, indice) {
     const tarjeta = document.createElement('article');
     tarjeta.className = 'catalogo-producto-card';
@@ -128,7 +124,6 @@ function crearTarjetaCarrusel(libro) {
     return tarjeta;
 }
 
-// conecta carrusel, formulario de suscripcion, filtros y paginacion
 async function inicializarCatalogo() {
     const grid = document.querySelector('#catalogo-libros-grid');
     if (!grid) return;
@@ -215,7 +210,6 @@ async function inicializarCatalogo() {
         const boton = evento.target.closest('.catalogo-producto-favorito');
         if (boton) mostrarVistaPreviaFavorito(boton, false);
     });
-    // desplaza el carrusel una tarjeta por cada clic en sus flechas
     const carruselMasPedidos = document.querySelector('#carrusel-mas-pedidos');
     carruselMasPedidos?.addEventListener('pointerover', (evento) => {
         const tarjeta = evento.target.closest('.catalogo-mas-pedidos-libro');
@@ -243,7 +237,6 @@ async function inicializarCatalogo() {
         });
     });
 
-    // envia el correo de suscripcion sin salir de la pagina
     const formularioParche = document.querySelector('.catalogo-unirse-formulario');
     if (formularioParche) {
         const campoCorreo = formularioParche.querySelector('#correo-parche');
@@ -310,7 +303,6 @@ async function inicializarCatalogo() {
     const maximoTexto = document.querySelector('#precio-maximo-valor');
     let paginaActual = 1;
 
-    // permite abrir el catalogo con una categoria elegida desde otra vista
     const categoriaInicial = new URLSearchParams(window.location.search).get('categoria');
     if (categoriaInicial && [...categoriaSelect.options].some((opcion) => opcion.value === categoriaInicial)) {
         categoriaSelect.value = categoriaInicial;
@@ -322,7 +314,6 @@ async function inicializarCatalogo() {
         if (opcion.value) nombresCategorias[opcion.value] = opcion.textContent.trim();
     });
 
-    // muestra cuantos libros hay en cada categoria segun lo que existe en el catalogo
     function actualizarConteoCategorias() {
         [...categoriaSelect.options].forEach((opcion) => {
             if (!opcion.value) return;
@@ -331,7 +322,6 @@ async function inicializarCatalogo() {
         });
     }
 
-    // resalta el parche que coincide con la categoria elegida
     function marcarParche() {
         parches.forEach((parche) => {
             const activo = parche.dataset.categoria === categoriaSelect.value;
@@ -340,7 +330,6 @@ async function inicializarCatalogo() {
         });
     }
 
-    // al pulsar un parche se filtra por su categoria; pulsarlo de nuevo la quita
     function elegirParche(parche) {
         const categoria = parche.dataset.categoria;
         categoriaSelect.value = categoriaSelect.value === categoria ? '' : categoria;
@@ -363,7 +352,6 @@ async function inicializarCatalogo() {
         });
     });
 
-    // ajusta el rango para incluir todos los libros, también los agregados desde admin
     function ajustarRangoPrecios() {
         const precios = tarjetas
             .map((tarjeta) => Number(tarjeta.dataset.precio))
@@ -383,7 +371,6 @@ async function inicializarCatalogo() {
         actualizarConteoCategorias();
     }
 
-    // filtra libros por titulo, autor, editorial, categoria y precio
     function obtenerFiltradas() {
         const consulta = normalizarTexto(buscar.value);
         const categoriaSeleccionada = categoriaSelect.value;
@@ -400,7 +387,6 @@ async function inicializarCatalogo() {
         });
     }
 
-    // actualiza los valores visibles del rango de precio
     function actualizarTextoPrecio() {
         const pista = document.querySelector('.catalogo-rango-pista');
         const limite = Number(maximo.max) - Number(minimo.min) || 1;
@@ -410,7 +396,6 @@ async function inicializarCatalogo() {
         maximoTexto.textContent = `$${Number(maximo.value).toLocaleString('es-CO')}`;
     }
 
-    // crea los botones de navegacion segun el total de paginas
     function dibujarPaginacion(totalPaginas) {
         paginas.replaceChildren();
         for (let numero = 1; numero <= totalPaginas; numero += 1) {
@@ -428,7 +413,6 @@ async function inicializarCatalogo() {
         paginacion.classList.remove('d-none');
     }
 
-    // actualiza tarjetas visibles, conteo de resultados y paginacion
     function renderizar() {
         const filtradas = obtenerFiltradas();
         const totalPaginas = Math.max(1, Math.ceil(filtradas.length / LIBROS_POR_PAGINA));
@@ -454,7 +438,6 @@ async function inicializarCatalogo() {
         marcarParche();
     }
 
-    // vuelve a la primera pagina despues de cambiar un filtro
     function aplicarFiltros() {
         paginaActual = 1;
         renderizar();
@@ -485,12 +468,10 @@ async function inicializarCatalogo() {
         }
     });
 
-    // sincroniza los productos cuando otra pestana los guarda en localstorage
     ajustarRangoPrecios();
     renderizar();
 }
 
-// inicializa el catalogo despues de cargar su fragmento html
 export function initCatalogo() {
     return inicializarCatalogo();
 }

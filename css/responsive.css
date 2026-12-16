@@ -1,13 +1,3 @@
-/**
- * responsive.css
- * Adaptaciones responsivas (Media Queries) para móvil, tablet y escritorio.
- */
-
-/* ==========================================================================
-   1. PANTALLAS GRANDES Y ESCRITORIO
-   ========================================================================== */
-
-/* Banner de inicio: proporción del diseño, 1440 × 617 */
 @media (min-width: 992px) {
     .banner-biblioteca {
         height: 42.85vw;
@@ -26,7 +16,6 @@
     background-color: #fff;
 }
 
-/* Hero de Inicio: reserva altura para que la imagen y su contenido quepan en móvil. */
 @media (max-width: 767.98px) {
     .inicio-hero {
         height: clamp(350px, 60svh, 430px);
@@ -90,17 +79,14 @@
     }
 }
 
-/* Evitar que el contenido quede debajo del navbar */
 #main {
     padding-top: 90px;
 }
 
-/* alinea el hero justo debajo del navbar quitando franja blanca */
 body:has(#main .inicio-hero) #main {
     padding-top: 76px;
 }
 @media (max-width: 768px) {
-
     #navbar {
         position: fixed;
         top: 0;
@@ -112,7 +98,6 @@ body:has(#main .inicio-hero) #main {
         padding-top: 75px;
     }
 }
-/* cabecera de escritorio de 104px: el contenido empieza justo debajo */
 @media (min-width: 1200px) {
     #main {
         padding-top: 112px;
@@ -123,11 +108,6 @@ body:has(#main .inicio-hero) #main {
     }
 }
 
-/* ==========================================================================
-   2. LAPTOPS Y PANTALLAS INTERMEDIAS (≤ 1199px)
-   ========================================================================== */
-
-/* catalogo */
 @media (min-width: 768px) and (max-width: 1199.98px) {
     .catalogo-parches {
         padding: 24px 0 32px;
@@ -329,31 +309,7 @@ body:has(#main .inicio-hero) #main {
     .catalogo-libros-grid {
         grid-template-columns: minmax(0, 1fr);
     }
-
-    .catalogo-libro-card {
-        display: grid;
-        grid-template-columns: 115px minmax(0, 1fr);
-    }
-
-    .catalogo-libro-portada {
-        height: 100%;
-        min-height: 175px;
-    }
-
-    .catalogo-libro-info {
-        min-height: 175px;
-        padding: 12px;
-    }
 }
-
-
-/* ==========================================================================
-   3. TABLETS Y PANTALLAS MEDIANAS (≤ 991px)
-   ========================================================================== */
-
-/* ==========================================================================
-   4. MENÚ COMPACTO Y NAVEGACIÓN COLAPSABLE (≤ 1199px)
-   ========================================================================== */
 
 @media (max-width: 1199.98px) {
     header {
@@ -368,7 +324,6 @@ body:has(#main .inicio-hero) #main {
         flex-wrap: wrap;
     }
 
-    /* la cinta y el logo del diseño, a escala para pantallas pequeñas */
     .sitio-marca {
         min-height: 3.75rem;
         padding-left: 5.75rem;
@@ -444,7 +399,6 @@ body:has(#main .inicio-hero) #main {
         margin-top: .75rem;
     }
 
-    /* en el menú desplegable el carrito ya está arriba, junto al botón del menú */
     .sitio-acciones .sitio-carrito {
         display: none;
     }
@@ -577,8 +531,6 @@ body:has(#main .inicio-hero) #main {
     }
 }
 
-/* Pie de página compacto */
-/* sin margen lateral suficiente, el logo del pie vuelve dentro de la retícula */
 @media (max-width: 1399.98px) {
     .footer-marca { padding-left: 6.5rem; }
     .footer-marca img { left: 0; }
@@ -628,11 +580,6 @@ body:has(#main .inicio-hero) #main {
     }
 }
 
-
-/* ==========================================================================
-   5. TELÉFONOS MÓVILES (≤ 576px)
-   ========================================================================== */
-
 @media (max-width: 991.98px) {
     .catalogo-libros-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -644,7 +591,6 @@ body:has(#main .inicio-hero) #main {
         flex-direction: column;
     }
 
-    /* ajusta la cantidad de portadas visibles en el carrusel */
     .catalogo-mas-pedidos-carrusel {
         grid-auto-columns: calc((100% - 54px) / 3);
     }
@@ -666,7 +612,6 @@ body:has(#main .inicio-hero) #main {
         flex-wrap: wrap;
     }
 
-    /* reorganiza carrusel y suscripcion en tabletas */
     .catalogo-mas-pedidos-encabezado { align-items: flex-start; }
     .catalogo-mas-pedidos-encabezado p { text-align: left; }
     .catalogo-mas-pedidos-carrusel { grid-auto-columns: calc((100% - 36px) / 2.5); }
@@ -725,7 +670,6 @@ body:has(#main .inicio-hero) #main {
         flex-wrap: nowrap;
     }
 
-    /* compacta carrusel y formulario de suscripcion en moviles */
     .catalogo-mas-pedidos { border-radius: 24px 24px 0 0; }
     .catalogo-mas-pedidos-encabezado { gap: 10px; }
     .catalogo-mas-pedidos-controles { gap: 5px; }
@@ -742,10 +686,6 @@ body:has(#main .inicio-hero) #main {
     .catalogo-unirse-mariposa-arriba { right: -12px; top: -24px; width: 56px; height: 56px; }
 }
 
-
-/* ==========================================================================
-   Inicio: secciones inferiores
-   ========================================================================== */
 @media (max-width: 1199.98px) {
     .inicio-mariposa-izq,
     .inicio-mariposa-der { width: 100px; }
@@ -796,7 +736,6 @@ body:has(#main .inicio-hero) #main {
     .inicio-btn-cafe { min-width: 14rem; min-height: 3.5rem; font-size: 1.25rem; }
 }
 
-/* Inicio de sesión y registro */
 @media (max-width: 991.98px) {
     .auth-cita { gap: 2rem; padding-bottom: 4rem; }
 }
@@ -880,12 +819,6 @@ body:has(#main .inicio-hero) #main {
     .detalle-compra-recomendados-grid .catalogo-producto-card { max-width: 360px; width: 100%; margin: 0 auto; }
 }
 
-
-/* ==========================================================================
-   PÁGINA ¿QUIÉNES SOMOS? (NOSOTROS)
-   ========================================================================== */
-
-/* Los saltos de línea del diseño solo aplican en escritorio */
 @media (max-width: 1199.98px) {
     .nosotros-salto {
         display: none;
@@ -955,7 +888,6 @@ body:has(#main .inicio-hero) #main {
     }
 }
 
-/* El globo baja debajo de las fotos cuando ya no cabe a un lado */
 @media (max-width: 1339.98px) {
     .nosotros-nota {
         position: relative;
@@ -968,7 +900,6 @@ body:has(#main .inicio-hero) #main {
 @media (max-width: 991.98px) {
     .nosotros-hero {
         min-height: 0;
-        /* deja libre la cinta del logo que cuelga del navbar */
         padding-top: 4rem;
     }
 
@@ -1176,7 +1107,6 @@ body:has(#main .inicio-hero) #main {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    /* En una sola columna se intercalan fondos claros y oscuros */
     .nosotros-faq-pagos {
         order: 1;
     }
@@ -1190,7 +1120,6 @@ body:has(#main .inicio-hero) #main {
         display: none;
     }
 
-    /* en pantallas pequeñas la foto volteada crece al centro para que sus datos se lean */
     .nosotros-polaroid.volteada {
         top: 0;
         left: calc(50% - min(9.75rem, 50%));
@@ -1217,9 +1146,6 @@ body:has(#main .inicio-hero) #main {
     }
 }
 
-/* ==========================================================================
-   PÁGINA CONTÁCTANOS
-   ========================================================================== */
 @media (max-width: 1199.98px) {
     .contactanos .contactanos-texto h1 {
         font-size: clamp(2rem, calc(6.9vw - 2.1rem), 3.25rem);
@@ -1268,7 +1194,6 @@ body:has(#main .inicio-hero) #main {
         min-height: 0;
     }
 
-    /* deja libre la cinta del logo que cuelga del navbar */
     .contactanos-texto {
         padding-top: 4rem;
     }
@@ -1305,7 +1230,7 @@ body:has(#main .inicio-hero) #main {
 
     .contactanos .contactanos-campo .form-control,
     .contactanos .contactanos-campo .form-select {
-        font-size: 1rem; /* evita el zoom automático en celulares */
+        font-size: 1rem;
     }
 
     .contactanos .contactanos-campo .form-select {
@@ -1362,9 +1287,6 @@ body:has(#main .inicio-hero) #main {
     }
 }
 
-/* ========================================================================
-   PANEL DE CLIENTE (MIS PEDIDOS, MI PERFIL Y MIS FAVORITOS)
-   ======================================================================== */
 @media (max-width: 991.98px) {
     .panel-perfil-cuerpo {
         grid-template-columns: minmax(0, 1fr);
@@ -1380,7 +1302,6 @@ body:has(#main .inicio-hero) #main {
         min-height: 0;
     }
 
-    /* la tabla pasa a tarjetas: cada dato lleva su etiqueta visible */
     .panel-tabla-cabecera {
         display: none;
     }
@@ -1600,7 +1521,6 @@ body:has(#main .inicio-hero) #main {
         margin-top: 0;
     }
 
-    /* en celular cada favorito se muestra en horizontal: portada a la izquierda y datos a la derecha */
     .panel-favoritos .catalogo-libros-grid {
         gap: 1rem;
     }

@@ -56,12 +56,13 @@ COUDEX_FRONT_GROUP_6/
 │   ├── infoCompra.js           # Detalle de productos, favoritos y recomendaciones
 │   ├── carrito.js              # Carrito persistente y conexión de botones de compra
 │   ├── favoritosStorage.js     # Lectura y escritura de favoritos en localStorage
-│   ├── pedidosStorage.js       # Persistencia local de pedidos
+│   ├── avisoCarrito.js         # Aviso temporal al agregar un libro al carrito
+│   ├── estanteria.js           # Estantería de libros de Inicio
 │   ├── inicio.js               # Interacción del carrusel de testimonios de Inicio
 │   ├── loadContent.js          # Carga de fragmentos y páginas del sitio
 │   ├── eventos.js              # Formulario de contacto y eventos del sitio
 │   ├── auth.js                 # Registro, inicio/cierre de sesión y perfil
-│   ├── productosStorage.js     # Productos nuevos y ajustes de productos base en localStorage
+│   ├── productosStorage.js     # Consulta y adaptación de los libros de la API
 │   └── admin/
 │       ├── appAdmin.js         # Arranque y navegación del panel
 │       ├── loadContentAdmin.js # Carga de fragmentos y vistas del panel
@@ -243,7 +244,7 @@ El panel se abre desde `admin.html?page=panelAdmin` y tiene su propio shell, car
 - **`js/admin/appAdmin.js`**: carga los componentes, la página inicial y registra navegación e historial.
 - **`js/admin/loadContentAdmin.js`**: carga fragmentos y páginas parciales mediante `fetch()`.
 - **`js/admin/eventosAdmin.js`**: lee los productos base del HTML del catálogo, combina sus ajustes con los productos nuevos, gestiona búsquedas, paginación, regiones, vista previa, altas, ediciones y eliminaciones, y conserva la salida JSON en consola.
-- **`js/productosStorage.js`**: comparte las funciones de lectura y escritura de productos nuevos y de ajustes para productos base.
+- **`js/productosStorage.js`**: consulta los libros de la API y los adapta al formato del sitio.
 - **`css/admin/`**: contiene los estilos base y responsivos del panel.
 
 El HTML del catálogo es la fuente de los diez productos base. Al abrirse, el panel los lee con `fetch()` y `DOMParser`; los cambios y eliminaciones se guardan en `localStorage` como ajustes sin reescribir las tarjetas del HTML. Los productos nuevos se guardan por separado. El catálogo aplica esos ajustes cuando carga, y la consola del navegador muestra el JSON combinado de productos base y guardados. La tabla administra diez productos por página y permite editar categoría, región, descripción, precio, stock e imagen. Las imágenes cargadas desde el panel se almacenan como Data URL. Esta persistencia es local al navegador y no usa una base de datos.

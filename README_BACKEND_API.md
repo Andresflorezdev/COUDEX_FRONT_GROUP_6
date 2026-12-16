@@ -183,9 +183,8 @@ Durante la transición no conviene mantener simultáneamente dos fuentes de verd
 
 - `js/auth.js`: registro, login, sesión y perfil local.
 - `js/carrito.js`: estado del carrito y confirmación de compra.
-- `js/pedidosStorage.js`: creación y lectura local de pedidos.
 - `js/favoritosStorage.js`: favoritos por usuario o visitante.
-- `js/productosStorage.js`: productos nuevos y ajustes del catálogo.
+- `js/productosStorage.js`: consulta y adaptación de los libros de la API.
 - `js/admin/eventosAdmin.js`: operaciones de administración actualmente locales.
 - `js/catalogo.js`: catálogo, favoritos, productos guardados y suscripción.
 - `js/infoCompra.js`: detalle de producto y favoritos.

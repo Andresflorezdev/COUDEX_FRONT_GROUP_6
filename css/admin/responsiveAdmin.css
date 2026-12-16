@@ -1,4 +1,3 @@
-/* panel de administración: adaptación a pantallas medianas y pequeñas */
 @media (max-width: 1199px) {
     .admin-layout { grid-template-columns: 16rem minmax(0, 1fr); gap: 1.75rem; }
     .admin-form-cuadricula { grid-template-columns: minmax(0, 1fr); }
