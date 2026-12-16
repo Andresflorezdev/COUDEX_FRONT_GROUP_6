@@ -49,3 +49,23 @@
         </div>
     </div>
 </div>
+
+<!-- Confirmación de compra: js/carrito.js la llena con los datos del pedido -->
+<div class="modal fade modal-auth modal-gracias" id="modal-gracias-compra" tabindex="-1" aria-labelledby="modal-gracias-titulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <img class="modal-gracias-imagen" src="img/compra/libro-mariposas.webp" alt="" width="148" height="108">
+            <h2 id="modal-gracias-titulo">¡Muchas gracias <span>por su compra!</span></h2>
+            <p class="modal-gracias-lema">Su biblioteca personal tiene nuevas historias en camino.</p>
+            <p class="modal-gracias-texto">Su pedido ya quedó en nuestras manos y pronto emprenderá viaje hacia su hogar. Recibirá una confirmación detallada por correo electrónico en breve.</p>
+            <dl class="modal-gracias-datos">
+                <div><dt>Pedido:</dt><dd data-gracias="pedido"></dd></div>
+                <div><dt>Estado:</dt><dd data-gracias="estado"></dd></div>
+                <div><dt>Enviado a:</dt><dd data-gracias="envio"></dd></div>
+            </dl>
+            <button type="button" class="modal-gracias-boton modal-gracias-boton-lleno" data-gracias-ir="perfil">Ver mis pedidos <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+            <button type="button" class="modal-gracias-boton" data-gracias-ir="catalogo">Seguir explorando libros</button>
+            <p class="modal-gracias-pie">Ratón de Biblioteca • Literatura colombiana con alma</p>
+        </div>
+    </div>
+</div>

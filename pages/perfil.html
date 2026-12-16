@@ -20,20 +20,19 @@
 
         <div id="perfil-contenido" hidden>
             <header class="panel-encabezado">
-                <h1 class="panel-titulo">¡Qué bueno tenerlo de vuelta por el <span>parche</span>!</h1>
-                <p id="panel-saludo" class="panel-saludo"></p>
+                <div>
+                    <h1 class="panel-titulo">¡Qué bueno tenerlo de vuelta por el <span>parche</span>!</h1>
+                    <p id="panel-saludo" class="panel-saludo"></p>
+                </div>
+                <button type="button" class="panel-cerrar" data-auth-cerrar>Cerrar sesión <i class="bi bi-arrow-up-right" aria-hidden="true"></i></button>
             </header>
 
             <!-- resumen calculado con los pedidos de la cuenta -->
             <ul class="panel-resumen" aria-label="Resumen de su cuenta">
                 <li class="panel-dato panel-dato-cafe">
                     <span class="panel-dato-libro">
-                        <svg class="panel-dato-icono" viewBox="0 0 130 100" aria-hidden="true" focusable="false">
-                            <path class="panel-dato-pagina" d="M6 14Q6 8 12 8Q44 8 62 24V82Q44 68 12 70Q6 70 6 64Z"/>
-                            <path class="panel-dato-pagina" d="M124 14Q124 8 118 8Q86 8 68 24V82Q86 68 118 70Q124 70 124 64Z"/>
-                            <path class="panel-dato-base" d="M4 79Q40 74 65 94Q90 74 126 79"/>
-                        </svg>
-                        <span class="panel-dato-numero" id="panel-total-pedidos">00</span>
+                        <span class="panel-dato-icono" aria-hidden="true"></span>
+                        <span class="panel-dato-numero" id="panel-total-pedidos"><span>0</span><span>0</span></span>
                     </span>
                     <div class="panel-dato-texto">
                         <p class="panel-dato-titulo">Total pedidos</p>
@@ -42,12 +41,8 @@
                 </li>
                 <li class="panel-dato panel-dato-amarillo">
                     <span class="panel-dato-libro">
-                        <svg class="panel-dato-icono" viewBox="0 0 130 100" aria-hidden="true" focusable="false">
-                            <path class="panel-dato-pagina" d="M6 14Q6 8 12 8Q44 8 62 24V82Q44 68 12 70Q6 70 6 64Z"/>
-                            <path class="panel-dato-pagina" d="M124 14Q124 8 118 8Q86 8 68 24V82Q86 68 118 70Q124 70 124 64Z"/>
-                            <path class="panel-dato-base" d="M4 79Q40 74 65 94Q90 74 126 79"/>
-                        </svg>
-                        <span class="panel-dato-numero" id="panel-en-camino">00</span>
+                        <span class="panel-dato-icono" aria-hidden="true"></span>
+                        <span class="panel-dato-numero" id="panel-en-camino"><span>0</span><span>0</span></span>
                     </span>
                     <div class="panel-dato-texto">
                         <p class="panel-dato-titulo">En camino</p>
@@ -56,12 +51,8 @@
                 </li>
                 <li class="panel-dato panel-dato-verde">
                     <span class="panel-dato-libro">
-                        <svg class="panel-dato-icono" viewBox="0 0 130 100" aria-hidden="true" focusable="false">
-                            <path class="panel-dato-pagina" d="M6 14Q6 8 12 8Q44 8 62 24V82Q44 68 12 70Q6 70 6 64Z"/>
-                            <path class="panel-dato-pagina" d="M124 14Q124 8 118 8Q86 8 68 24V82Q86 68 118 70Q124 70 124 64Z"/>
-                            <path class="panel-dato-base" d="M4 79Q40 74 65 94Q90 74 126 79"/>
-                        </svg>
-                        <span class="panel-dato-numero" id="panel-libros">00</span>
+                        <span class="panel-dato-icono" aria-hidden="true"></span>
+                        <span class="panel-dato-numero" id="panel-libros"><span>0</span><span>0</span></span>
                     </span>
                     <div class="panel-dato-texto">
                         <p class="panel-dato-titulo">Libros comprados</p>
@@ -76,7 +67,6 @@
                     <button type="button" class="panel-pestana" role="tab" id="pestana-perfil" data-pestana="perfil" aria-controls="panel-perfil" aria-selected="false" tabindex="-1">Mi perfil</button>
                     <button type="button" class="panel-pestana" role="tab" id="pestana-favoritos" data-pestana="favoritos" aria-controls="panel-favoritos" aria-selected="false" tabindex="-1">Mis favoritos</button>
                 </div>
-                <button type="button" class="panel-cerrar" data-auth-cerrar>Cerrar sesión <i class="bi bi-arrow-up-right" aria-hidden="true"></i></button>
             </div>
 
             <!-- Mis pedidos -->
@@ -123,7 +113,7 @@
 
                 <div id="panel-pedidos-pie" class="panel-tabla-pie">
                     <p id="panel-pedidos-conteo" aria-live="polite"></p>
-                    <p>Valores en pesos colombianos (COP).</p>
+                    <p>Todos los valores incluyen IVA y envío.</p>
                 </div>
 
                 <div id="panel-pedidos-vacio" class="panel-vacio" hidden>
@@ -136,12 +126,11 @@
 
             <!-- Mi perfil -->
             <section id="panel-perfil" class="panel-seccion" role="tabpanel" aria-labelledby="pestana-perfil" tabindex="0" hidden>
-                <div class="panel-seccion-encabezado panel-perfil-encabezado">
+                <div class="panel-seccion-encabezado">
                     <div>
                         <h2 class="panel-seccion-titulo">Mi perfil</h2>
                         <p class="panel-seccion-texto">Sus datos al día, sus libros en el lugar correcto.</p>
                     </div>
-                    <p class="panel-sobretitulo">Su cuenta, a su manera</p>
                 </div>
 
                 <div class="panel-perfil-cuerpo">
@@ -260,8 +249,14 @@
             </section>
 
             <section class="panel-cita" aria-labelledby="panel-cita-titulo">
-                <p class="panel-cita-texto" id="panel-cita-titulo">El dolor pasa, las historias <em>se quedan</em>. Arme su biblioteca con <em>buena literatura</em>.</p>
-                <a class="panel-cita-boton" href="index.html" data-page="catalogo">Escoja su próximo libro</a>
+                <div class="panel-cita-cuerpo">
+                    <p class="panel-cita-texto" id="panel-cita-titulo">El dolor pasa, las historias <em>se quedan</em>. <br class="panel-cita-salto">Arme su biblioteca con <em>buena literatura</em>.</p>
+                    <a class="panel-cita-boton" href="index.html" data-page="catalogo">Escoja su próximo libro</a>
+                </div>
+                <figure class="panel-cita-autora">
+                    <img src="img/perfil/piedad-bonnet.webp" alt="Retrato ilustrado de Piedad Bonnet" width="203" height="275" loading="lazy">
+                    <figcaption>Piedad Bonnet</figcaption>
+                </figure>
             </section>
 
             <aside class="panel-ayuda" aria-labelledby="panel-ayuda-titulo">

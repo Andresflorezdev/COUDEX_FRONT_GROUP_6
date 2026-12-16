@@ -4,7 +4,7 @@ import { agregarAlCarrito, pintarBotonCarrito } from './carrito.js';
 
 const NOMBRES_CATEGORIAS = {
     clasica: 'Literatura clásica colombiana',
-    poesia: 'Poesía_colombiana',
+    poesia: 'Poesía colombiana',
     historia: 'Historia y Crónicas de Colombia',
     infantil: 'Literatura infantil y Juvenil colombiana',
     contemporanea: 'Literatura contemporánea',
@@ -56,12 +56,15 @@ async function obtenerProductosDisponibles() {
     return libros.map((libro) => ({ ...libro, categoria: libro.categoria, categorias: libro.categorias }));
 }
 
-/** Imágenes del libro que sí existen: frontal (principal), lateral y abierta. */
+/**
+ * Portada, contraportada e interior, como en el diseño. Si el libro no trae las dos últimas
+ * se usan las ilustraciones genéricas de la librería.
+ */
 function obtenerImagenesProducto(producto) {
     return [
-        { etiqueta: 'Portada frontal', url: producto.imagenUrl || producto.imagen },
-        { etiqueta: 'Vista lateral', url: producto.imagenLateralUrl },
-        { etiqueta: 'Libro abierto', url: producto.imagenAbiertaUrl }
+        { etiqueta: 'Portada', url: producto.imagenUrl || producto.imagen },
+        { etiqueta: 'Contraportada', url: producto.imagenLateralUrl || 'img/detalle/contraportada.webp' },
+        { etiqueta: 'Interior', url: producto.imagenAbiertaUrl || 'img/detalle/interior.webp' }
     ].filter((imagen) => imagen.url);
 }
 
@@ -236,6 +239,23 @@ function mostrarRecomendaciones(contenedor, producto, productos) {
     contenedor.appendChild(seccion);
 }
 
+function crearCitaAutora() {
+    const seccion = document.createElement('section');
+    seccion.className = 'detalle-compra-cita';
+    seccion.setAttribute('aria-label', 'Frase de Pilar Quintana');
+    seccion.innerHTML = `
+        <img class="detalle-compra-cita-mariposa detalle-compra-cita-mariposa-izq" src="img/vistaCatalogo/Mariposa2.svg" alt="" loading="lazy">
+        <blockquote>
+            <p>«La literatura nos permite asomarnos a los abismos sin caer en ellos. <span>Descubra su próxima lectura.</span>»</p>
+        </blockquote>
+        <figure>
+            <img src="img/detalle/pilar-quintana.webp" alt="Retrato ilustrado de Pilar Quintana" width="208" height="245" loading="lazy">
+            <img class="detalle-compra-cita-mariposa detalle-compra-cita-mariposa-der" src="img/vistaCatalogo/Mariposa2.svg" alt="" loading="lazy">
+            <figcaption>Pilar Quintana</figcaption>
+        </figure>`;
+    return seccion;
+}
+
 function mostrarProducto(contenedor, producto, productosDisponibles) {
     contenedor.replaceChildren();
     const distribucion = document.createElement('div');
@@ -272,11 +292,11 @@ function mostrarProducto(contenedor, producto, productosDisponibles) {
         const resultado = alternarFavorito(producto);
         if (resultado.correcto) actualizarEstadoFavorito(botonFavorito, producto, resultado.guardado);
     });
-    panelPortada.append(portada, botonFavorito);
+    const repisa = Object.assign(document.createElement('div'), { className: 'detalle-compra-repisa' });
+    panelPortada.append(portada, botonFavorito, repisa);
 
     columnaPortada.appendChild(panelPortada);
 
-    // Con una sola imagen (libros antiguos) no hay nada que elegir: no se muestran miniaturas.
     if (imagenes.length > 1) {
         const miniaturas = document.createElement('div');
         miniaturas.className = 'detalle-compra-miniaturas';
@@ -335,6 +355,10 @@ function mostrarProducto(contenedor, producto, productosDisponibles) {
             ? `(${Number(producto.cantidadResenas).toLocaleString('es-CO')} reseñas)`
             : '';
         valoracion.append(estrellas, puntuacion, resenas);
+    } else {
+        // el catálogo todavía no guarda calificaciones: no se inventa una nota
+        valoracion.innerHTML = '<span class="catalogo-estrellas" aria-hidden="true">☆☆☆☆☆</span>';
+        valoracion.append(Object.assign(document.createElement('small'), { textContent: 'Aún sin reseñas' }));
     }
     const etiquetasCompra = document.createElement('div');
     etiquetasCompra.className = 'detalle-compra-etiquetas';
@@ -435,8 +459,7 @@ function mostrarProducto(contenedor, producto, productosDisponibles) {
     envio.append('Envío a todo Colombia');
     disponibilidad.append(estadoStock, envio);
     zonaCompra.append(precio, cantidad, botonCarrito, disponibilidad);
-    informacion.append(categoria, titulo, autor);
-    if (producto.calificacion) informacion.appendChild(valoracion);
+    informacion.append(categoria, titulo, autor, valoracion);
     if (producto.descripcion) {
         const resumen = document.createElement('p');
         resumen.className = 'detalle-compra-resumen';
@@ -456,7 +479,7 @@ function mostrarProducto(contenedor, producto, productosDisponibles) {
 
     // Panel 1: sinopsis con el resumen de datos a un lado
     const tituloSinopsis = document.createElement('h2');
-    tituloSinopsis.textContent = 'Sinopsis';
+    tituloSinopsis.textContent = 'Una historia que vive para siempre';
     const textoSinopsis = document.createElement('p');
     textoSinopsis.className = 'detalle-compra-sinopsis';
     textoSinopsis.textContent = producto.descripcion || 'La sinopsis de este libro aún no está disponible.';
@@ -487,9 +510,25 @@ function mostrarProducto(contenedor, producto, productosDisponibles) {
     const contenidoFicha = document.createElement('div');
     contenidoFicha.append(tituloFicha, fichaCompleta);
 
+    // Panel 3: reseñas (el backend aún no las ofrece)
+    const contenidoResenas = document.createElement('div');
+    contenidoResenas.append(
+        Object.assign(document.createElement('h2'), { textContent: 'Lo que dicen los lectores' }),
+        Object.assign(document.createElement('p'), {
+            className: 'detalle-compra-sinopsis',
+            textContent: 'Este libro todavía no tiene reseñas.'
+        })
+    );
+    const totalResenas = Number(producto.cantidadResenas) || 0;
+
     const definicion = [
         { id: 'sinopsis', texto: 'Sinopsis', contenido: contenidoSinopsis },
-        { id: 'ficha', texto: 'Detalles del libro', contenido: contenidoFicha }
+        { id: 'ficha', texto: 'Detalles del libro', contenido: contenidoFicha },
+        {
+            id: 'resenas',
+            texto: totalResenas ? `Reseñas (${totalResenas.toLocaleString('es-CO')})` : 'Reseñas',
+            contenido: contenidoResenas
+        }
     ];
     const botonesPestana = [];
     const paneles = [];
@@ -532,6 +571,7 @@ function mostrarProducto(contenedor, producto, productosDisponibles) {
     pestanas.append(listaPestanas, ...paneles);
     contenedor.append(distribucion, pestanas);
     mostrarRecomendaciones(contenedor, producto, productosDisponibles);
+    contenedor.appendChild(crearCitaAutora());
 
     const miga = document.querySelector('#detalle-compra-miga-libro');
     if (miga) miga.textContent = producto.nombre || 'Libro';

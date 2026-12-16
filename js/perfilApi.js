@@ -184,10 +184,8 @@ function pintarEnlaceAyuda() {
     }
     enlace.href = contacto.url;
     enlace.hidden = false;
-    enlace.replaceChildren(
-        contacto.canal === 'whatsapp' ? 'Conversemos por WhatsApp ' : 'Escríbanos por correo ',
-        icono('bi bi-arrow-up-right')
-    );
+    enlace.setAttribute('aria-label', `Conversemos por ${contacto.canal === 'whatsapp' ? 'WhatsApp' : 'correo'}`);
+    enlace.replaceChildren('Conversemos', icono('bi bi-arrow-up-right'));
 }
 
 // ---------------------------------------------------------------- libros de un pedido
@@ -248,23 +246,31 @@ function crearPortada(clase, imagen, titulo) {
 
 // ---------------------------------------------------------------- resumen y saludo
 
+/** Reparte la cifra entre las dos páginas del libro: un dígito a la izquierda y el resto a la derecha. */
+function pintarCifra(selector, cifra) {
+    const nodo = document.querySelector(selector);
+    if (!nodo) return;
+    const mitad = Math.floor(cifra.length / 2);
+    nodo.replaceChildren(elemento('span', '', cifra.slice(0, mitad)), elemento('span', '', cifra.slice(mitad)));
+}
+
 function pintarResumen() {
     const vigentes = pedidos.filter((pedido) => normalizarEstado(pedido.estado).valor !== 'cancelado');
     const enCamino = pedidos.filter((pedido) => normalizarEstado(pedido.estado).valor === 'en_camino').length;
     const libros = vigentes.reduce((suma, pedido) => suma + contarUnidades(pedido), 0);
-    document.querySelector('#panel-total-pedidos').textContent = dosDigitos(pedidos.length);
-    document.querySelector('#panel-en-camino').textContent = dosDigitos(enCamino);
-    document.querySelector('#panel-libros').textContent = dosDigitos(libros);
+    pintarCifra('#panel-total-pedidos', dosDigitos(pedidos.length));
+    pintarCifra('#panel-en-camino', dosDigitos(enCamino));
+    pintarCifra('#panel-libros', dosDigitos(libros));
 }
 
 function pintarSaludo(texto) {
     const saludo = document.querySelector('#panel-saludo');
-    if (saludo) saludo.textContent = texto;
+    if (saludo) saludo.replaceChildren(...[].concat(texto));
 }
 
 function saludoDeLaCuenta() {
     const nombre = usuarioActual?.nombres || 'Lector';
-    return `${nombre}, aquí están sus historias: las que ya llegaron y las que vienen en camino.`;
+    return [elemento('strong', '', nombre), ', aquí están sus historias: las que ya llegaron y las que vienen en camino.'];
 }
 
 // ---------------------------------------------------------------- Mis pedidos
@@ -320,10 +326,8 @@ function crearDetalle(pedido, estado) {
         aviso.append(enlace);
         entrega.append(aviso);
     }
-    if (Number(pedido.costoEnvio) > 0) {
-        entrega.append(elemento('p', 'panel-detalle-fecha', `Subtotal ${formatearPrecio(pedido.subtotal)} · Envío ${formatearPrecio(pedido.costoEnvio)}`));
-    }
-    entrega.append(elemento('p', 'panel-detalle-fecha', `Pedido realizado el ${formatearFecha(fechaDelPedido(pedido))}`));
+    const envio = Number(pedido.costoEnvio) > 0 ? `Envío: ${formatearPrecio(pedido.costoEnvio)} · ` : '';
+    entrega.append(elemento('p', 'panel-detalle-fecha', `${envio}Pedido realizado el ${formatearFecha(fechaDelPedido(pedido))}`));
 
     const acciones = elemento('div', 'panel-detalle-acciones');
     const enCurso = ['pendiente', 'confirmado', 'preparando', 'en_camino'].includes(estado.valor);
@@ -335,7 +339,8 @@ function crearDetalle(pedido, estado) {
         seguimiento.href = contacto.url;
         seguimiento.target = '_blank';
         seguimiento.rel = 'noopener noreferrer';
-        seguimiento.append(contacto.canal === 'whatsapp' ? 'Ver seguimiento ' : 'Consultar por correo ', icono('bi bi-arrow-up-right'));
+        seguimiento.title = `Consultar el estado por ${contacto.canal === 'whatsapp' ? 'WhatsApp' : 'correo'}`;
+        seguimiento.append('Ver seguimiento ', icono('bi bi-arrow-up-right'));
         acciones.append(seguimiento);
     }
     const repetir = elemento('button', 'panel-boton panel-boton-borde panel-boton-chico', 'Repetir pedido');

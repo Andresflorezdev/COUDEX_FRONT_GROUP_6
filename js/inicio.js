@@ -24,6 +24,15 @@ export function initInicio() {
   });
 }
 
+// los cuatro populares del diseño, en orden; si alguno no está, se completa con otros del catálogo
+const POPULARES = [/nocturno/, /coronel/, /que viva la m/, /cien a.os de soledad edici.n/];
+
+function elegirPopulares(libros) {
+  const titulo = (libro) => String(libro.nombre || '').toLocaleLowerCase('es');
+  const elegidos = POPULARES.map((patron) => libros.find((libro) => patron.test(titulo(libro)))).filter(Boolean);
+  return [...new Set([...elegidos, ...libros])].slice(0, 4);
+}
+
 async function cargarDestacadosDesdeApi() {
   const grid = document.querySelector('.inicio-populares-grid');
   if (!grid) return;
@@ -32,7 +41,7 @@ async function cargarDestacadosDesdeApi() {
     const libros = await obtenerLibrosApi();
     if (!grid.isConnected) return;
     grid.replaceChildren();
-    libros.slice(0, 4).forEach((libro) => {
+    elegirPopulares(libros).forEach((libro) => {
       const tarjeta = document.createElement('article');
       tarjeta.className = 'inicio-popular';
       tarjeta.dataset.id = libro.id;
