@@ -1,0 +1,83 @@
+.aviso-carrito {
+    position: fixed;
+    z-index: 1040;
+    top: 7.25rem;
+    right: max(1rem, calc(50% - 41rem));
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    width: min(27rem, 100% - 2rem);
+    padding: .75rem 1.125rem .75rem .75rem;
+    border: 2px solid var(--cafe);
+    border-radius: 14px;
+    background: #FBF7F6;
+    box-shadow: 0 12px 28px -8px rgba(33, 16, 3, .4);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-.75rem);
+    transition: opacity .2s, transform .2s, visibility .2s;
+}
+
+.aviso-carrito.visible {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    animation: aviso-entra .3s cubic-bezier(.2, .8, .3, 1);
+}
+
+@keyframes aviso-entra {
+    from { opacity: 0; transform: translateY(-.75rem); }
+}
+
+.aviso-carrito-portada {
+    width: 2.75rem;
+    height: 4.125rem;
+    border-radius: 3px;
+    object-fit: cover;
+}
+
+.aviso-carrito-texto strong {
+    display: block;
+    color: #130901;
+    font: 700 1.0625rem/1.3 var(--fuente-baskervville);
+}
+
+.aviso-carrito-texto span {
+    display: block;
+    overflow: hidden;
+    margin-top: .125rem;
+    color: #6B4A31;
+    font: 400 .9375rem/1.4 var(--fuente-baskervville);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.aviso-carrito-ver {
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--cafe);
+    color: #FBF7F6;
+    font-size: .875rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.aviso-carrito-ver:hover { background: var(--cafe-claro); }
+.aviso-carrito-ver:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; }
+
+@media (max-width: 1199.98px) {
+    .aviso-carrito { top: 5.5rem; right: 1rem; }
+}
+
+@media (max-width: 575.98px) {
+    .aviso-carrito { top: auto; bottom: 1rem; gap: .75rem; }
+    .aviso-carrito-texto strong { font-size: .9375rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .aviso-carrito { transform: none; transition: none; }
+    .aviso-carrito.visible { animation: none; }
+}

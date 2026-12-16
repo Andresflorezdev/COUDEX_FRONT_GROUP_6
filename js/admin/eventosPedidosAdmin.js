@@ -1,8 +1,3 @@
-/**
- * eventosPedidosAdmin.js - Admin · Pedidos
- * Lista todos los pedidos (GET /api/pedidos como admin), cambia su estado
- * (PATCH /api/pedidos/{id}/estado) y los elimina. Las cifras vienen de /api/admin/estadisticas.
- */
 import { pedir } from '../api.js';
 import {
     ESTADOS_PEDIDO, normalizarEstado, siguientesEstados, fechaDelPedido,
@@ -54,15 +49,13 @@ export async function inicializarPedidosAdmin() {
     const paginacion = document.querySelector('#admin-paginas');
 
     let pedidos = [];
-    let estadoLista = 'cargando'; // cargando | listo | error
+    let estadoLista = 'cargando';
     let errorLista = null;
     let filtro = 'todos';
     let busqueda = '';
     let pagina = 1;
     let guardando = false;
     const abiertos = new Set();
-
-    /* ----- resumen y panel lateral ----- */
 
     async function actualizarCifras() {
         const datos = await cargarEstadoPedidos();
@@ -80,8 +73,6 @@ export async function inicializarPedidosAdmin() {
         pendientes.textContent = String(cuenta('pendiente') + cuenta('confirmado') + cuenta('preparando'));
     }
 
-    /* ----- formulario de estado ----- */
-
     function limpiarErrores() {
         errorFormulario.hidden = true;
         errorFormulario.textContent = '';
@@ -95,7 +86,6 @@ export async function inicializarPedidosAdmin() {
         if (aviso) { aviso.textContent = mensaje; aviso.hidden = false; }
     }
 
-    /** Pedidos a los que todavía se les puede cambiar el estado. */
     function pedidosEditables() {
         return ordenarRecientes(pedidos).filter((p) => siguientesEstados(p.estado).length > 0);
     }
@@ -186,6 +176,7 @@ export async function inicializarPedidosAdmin() {
         if (nuevo === 'cancelado') {
             const ok = await confirmarAdmin({
                 titulo: 'Cancelar pedido',
+                icono: 'bi-bag-x',
                 mensaje: `Vas a cancelar ${numeroPedido(pedido)} de ${clienteDe(pedido)}. Los libros vuelven al inventario y el pedido ya no podrá cambiar de estado.`,
                 textoConfirmar: 'Cancelar pedido',
                 peligro: true
@@ -210,12 +201,9 @@ export async function inicializarPedidosAdmin() {
             if (error?.status === 401) return;
             errorFormulario.textContent = mensajeDeError(error, 'cambiar el estado de pedidos');
             errorFormulario.hidden = false;
-            // si el pedido cambió o ya no existe, la lista local quedó vieja: se vuelve a pedir
             if (error?.status === 400 || error?.status === 404) await cargarPedidos({ conservarSeleccion: false });
         }
     });
-
-    /* ----- tabla ----- */
 
     async function cargarPedidos() {
         estadoLista = 'cargando';
@@ -464,11 +452,10 @@ export async function inicializarPedidosAdmin() {
         pintarPaginacion(total);
     }
 
-    /* ----- acciones ----- */
-
     async function eliminar(pedido) {
         const ok = await confirmarAdmin({
             titulo: 'Eliminar pedido',
+            icono: 'bi-trash3',
             mensaje: `Vas a eliminar ${numeroPedido(pedido)} de ${clienteDe(pedido)}. Si aún no estaba entregado ni cancelado, los libros vuelven al inventario. No se puede deshacer.`,
             textoConfirmar: 'Eliminar pedido',
             peligro: true
@@ -489,8 +476,6 @@ export async function inicializarPedidosAdmin() {
         renderizar();
         void actualizarCifras();
     }
-
-    /* ----- eventos ----- */
 
     buscador?.addEventListener('input', (e) => { busqueda = e.target.value; pagina = 1; renderizar(); });
 

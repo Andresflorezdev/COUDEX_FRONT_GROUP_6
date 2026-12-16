@@ -1,8 +1,3 @@
-/**
- * eventosRegistrosAdmin.js - Admin · Registros
- * Alta de clientes y administradores (POST /api/usuarios) y activar o desactivar cuentas
- * (PATCH /api/usuarios/{id}/activar|desactivar). Todo sale y se guarda en el backend.
- */
 import { pedir } from '../api.js';
 import { formatearFecha } from '../pedidosFormato.js';
 import { avisar, confirmarAdmin, mensajeDeError, mostrarClaveTemporal, idAdminActual } from './uiAdmin.js';
@@ -46,14 +41,12 @@ export async function inicializarRegistrosAdmin() {
     const lateral = document.querySelector('#admin-panel-lateral');
 
     let usuarios = [];
-    let estadoLista = 'cargando'; // cargando | listo | error
+    let estadoLista = 'cargando';
     let errorLista = null;
     let filtro = 'todos';
     let busqueda = '';
     let pagina = 1;
     let guardando = false;
-
-    /* ----- formulario ----- */
 
     function limpiarErrores() {
         errorFormulario.hidden = true;
@@ -116,6 +109,7 @@ export async function inicializarRegistrosAdmin() {
         if (datos.rol === 'admin') {
             const ok = await confirmarAdmin({
                 titulo: 'Crear administrador',
+                icono: 'bi-person-gear',
                 mensaje: `${datos.nombres} ${datos.apellidos} tendrá acceso completo al panel: libros, pedidos y usuarios. ¿Confirmas que debe ser administrador?`,
                 textoConfirmar: 'Crear administrador'
             });
@@ -145,11 +139,9 @@ export async function inicializarRegistrosAdmin() {
         if (respuesta?.passwordTemporal) {
             await mostrarClaveTemporal({ nombre, correo: creado?.correo || datos.correo, clave: respuesta.passwordTemporal });
         }
-        // se vuelve a pedir la lista para tener los datos exactos del servidor
         void cargarUsuarios({ silencioso: true });
     });
 
-    /** Errores del servidor: 400 con campos (mapa campo→mensaje), 409 de correo repetido, etc. */
     function manejarErrorAlta(error) {
         if (error?.status === 409) {
             errorDeCampo('correo', 'Ya existe una cuenta con este correo.');
@@ -166,8 +158,6 @@ export async function inicializarRegistrosAdmin() {
         errorFormulario.hidden = false;
         errorFormulario.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
-
-    /* ----- datos ----- */
 
     function pintarLateral() {
         if (!lateral) return;
@@ -200,8 +190,6 @@ export async function inicializarRegistrosAdmin() {
         }
         pintarTodo();
     }
-
-    /* ----- tabla ----- */
 
     function filtrados() {
         const consulta = normalizarTexto(busqueda.trim()).replace(/^#/, '');
@@ -352,12 +340,11 @@ export async function inicializarRegistrosAdmin() {
         pintarCiudades();
     }
 
-    /* ----- activar / desactivar ----- */
-
     async function cambiarEstado(usuario, accion) {
         if (accion === 'desactivar') {
             const ok = await confirmarAdmin({
                 titulo: 'Desactivar cuenta',
+                icono: 'bi-person-slash',
                 mensaje: `${nombreDe(usuario)} no podrá iniciar sesión mientras esté inactiva. Sus pedidos y datos se conservan y puedes reactivarla cuando quieras.`,
                 textoConfirmar: 'Desactivar',
                 peligro: true
@@ -367,7 +354,6 @@ export async function inicializarRegistrosAdmin() {
         try {
             const actualizado = await pedir(`/api/usuarios/${encodeURIComponent(usuario.idUsuario)}/${accion}`, { metodo: 'PATCH' });
             const i = usuarios.findIndex((u) => u.idUsuario === usuario.idUsuario);
-            // la respuesta de estos endpoints no trae el total de pedidos: se conserva el que ya teníamos
             if (i >= 0) usuarios[i] = { ...usuarios[i], ...(actualizado || {}), totalPedidos: usuarios[i].totalPedidos, activo: accion === 'activar' };
             avisar(accion === 'desactivar' ? `Desactivaste la cuenta de ${nombreDe(usuario)}.` : `Reactivaste la cuenta de ${nombreDe(usuario)}.`, 'exito');
             pintarTodo();
@@ -378,8 +364,6 @@ export async function inicializarRegistrosAdmin() {
             if (error?.status === 404) await cargarUsuarios();
         }
     }
-
-    /* ----- eventos ----- */
 
     buscador.addEventListener('input', (e) => { busqueda = e.target.value; pagina = 1; pintarTabla(); });
 

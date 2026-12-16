@@ -1,7 +1,3 @@
-/* ============================================================
-   Panel de administración · Ratón de Biblioteca
-   Paleta del sitio: café, crema, dorado y rojo vino.
-   ============================================================ */
 :root {
     --admin-cafe: #5B371B;
     --admin-cafe-oscuro: #452a16;
@@ -26,14 +22,12 @@ body {
     font-family: var(--admin-serif);
 }
 
-/* Regla del diseño: todos los botones y enlaces van en Inter */
 a,
 button,
 .btn {
     font-family: var(--admin-sans);
 }
 
-/* ---------- cabecera ---------- */
 .admin-cabecera {
     position: relative;
     display: flex;
@@ -108,7 +102,6 @@ button,
     text-decoration: underline;
 }
 
-/* ---------- botones ---------- */
 .admin-boton {
     display: inline-flex;
     align-items: center;
@@ -140,6 +133,8 @@ button,
 .admin-boton-blanco:hover:not(:disabled) { background: var(--admin-crema); }
 .admin-boton-dorado { background: var(--admin-dorado); color: var(--admin-texto); }
 .admin-boton-dorado:hover:not(:disabled) { background: var(--admin-dorado-oscuro); }
+.admin-boton-cafe { background: #4A2A17; color: #FAF6F2; }
+.admin-boton-cafe:hover:not(:disabled) { background: #6A4228; }
 .admin-boton-claro { background: transparent; color: var(--admin-cafe); border-color: var(--admin-cafe); }
 .admin-boton-claro:hover:not(:disabled) { background: var(--admin-crema); }
 .admin-boton-peligro { background: var(--admin-vino); color: #fff; }
@@ -148,7 +143,6 @@ button,
 .admin-tarjeta-oscura .admin-boton-claro { color: #fff; border-color: rgba(255,255,255,.6); }
 .admin-tarjeta-oscura .admin-boton-claro:hover:not(:disabled) { background: rgba(255,255,255,.12); }
 
-/* ---------- estructura ---------- */
 .admin-layout {
     display: grid;
     grid-template-columns: 18.5rem minmax(0, 1fr);
@@ -178,7 +172,6 @@ button,
     color: #fff;
 }
 
-/* saludo */
 .admin-saludo {
     background: #fff;
     border: 2px solid var(--admin-cafe-medio);
@@ -213,7 +206,6 @@ button,
 
 .admin-saludo-texto em { color: var(--admin-vino); font-style: normal; }
 
-/* navegación */
 .admin-nav {
     background: var(--admin-cafe);
     padding: 1.1rem;
@@ -237,7 +229,6 @@ button,
 .admin-nav-enlace.active { background: var(--admin-cafe-medio); color: var(--admin-dorado); font-weight: 700; }
 .admin-nav-enlace.active::after { content: ''; margin-left: auto; width: .4rem; height: .4rem; border-radius: 50%; background: var(--admin-dorado); }
 
-/* estado del stock */
 .admin-tarjeta-titulo {
     margin: 0 0 1rem;
     font-family: var(--admin-titulos);
@@ -271,7 +262,6 @@ button,
 .admin-barra-relleno { display: block; height: 100%; border-radius: 999px; background: var(--admin-dorado); }
 .admin-barra-valor { text-align: right; font-weight: 700; font-family: var(--admin-sans); }
 
-/* ---------- vista de productos ---------- */
 .admin-titulo {
     margin: 0 0 2rem;
     font-family: var(--admin-titulos);
@@ -337,7 +327,6 @@ button,
 .admin-mas-datos summary:focus-visible { outline: 3px solid var(--admin-dorado); outline-offset: 3px; }
 .admin-mas-datos[open] summary { margin-bottom: .9rem; }
 
-/* imágenes del libro */
 .admin-form-imagenes { min-width: 0; margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 1rem; }
 .admin-form-imagenes legend { float: none; width: auto; padding: 0; margin: 0 0 .5rem; font-size: 1rem; }
 .admin-imagenes-ayuda { margin: -.4rem 0 0; color: rgba(255,255,255,.75); font-size: .8rem; }
@@ -371,7 +360,6 @@ button,
 .admin-imagen-estado-error { color: #ffb4ab; font-weight: 600; }
 .admin-imagen-botones { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 
-/* el input de archivo queda accesible pero oculto; su etiqueta hace de botón */
 .admin-archivo { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 .admin-imagen { position: relative; }
 .admin-archivo:focus-visible + label { outline: 3px solid var(--admin-dorado); outline-offset: 2px; }
@@ -379,7 +367,6 @@ button,
 
 .admin-form-acciones { display: flex; justify-content: flex-end; gap: .75rem; margin-top: 1.75rem; }
 
-/* ---------- lista de libros ---------- */
 .admin-lista { margin-top: 3rem; }
 
 .admin-lista-cabecera { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1rem; margin-bottom: 1.25rem; }
@@ -438,7 +425,6 @@ button,
 .admin-pagina:disabled { color: #b4aaa0; cursor: not-allowed; }
 .admin-pagina-activa { background: #f7dcab; font-weight: 700; }
 
-/* ---------- Admin · Pedidos ---------- */
 .admin-panel-sub { margin: -1rem 0 1.5rem; color: rgba(255,255,255,.85); font-size: .95rem; }
 .admin-panel-subtitulo { margin: 0 0 1.25rem; color: var(--admin-dorado); font: 700 1.35rem var(--admin-titulos); }
 .admin-separador { margin: 1.75rem 0; border: 0; border-top: 1px solid rgba(255,255,255,.25); opacity: 1; }
@@ -490,7 +476,6 @@ button,
 .admin-detalle-totales dd { display: inline; margin: 0; font-weight: 700; }
 .admin-detalle-total dd { color: var(--admin-vino); }
 
-/* ---------- Admin · Registros ---------- */
 .admin-campo-clave { max-width: calc(50% - .55rem); margin-top: 1.1rem; }
 .admin-celda-pedidos { text-align: center; font-weight: 700; }
 .admin-pastilla-yo { margin-left: .3rem; padding-block: 0; font-size: .65rem; vertical-align: .1em; }
@@ -498,7 +483,6 @@ button,
 .admin-clave input { flex: 1; min-width: 0; padding: .7rem .9rem; border: 2px solid var(--admin-borde); border-radius: .5rem; background: #faf3ea; font: 700 1.05rem ui-monospace, Consolas, monospace; letter-spacing: .05em; }
 .admin-clave-estado { min-height: 1.3rem; margin: 0 0 1rem; color: #23521b; font: 500 .85rem var(--admin-sans); }
 
-/* ---------- Admin · Mi perfil ---------- */
 .admin-saludo-perfil { display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .8rem; border: 1.5px solid var(--admin-cafe); border-radius: 999px; color: var(--admin-cafe); font: 600 .8rem var(--admin-sans); text-decoration: none; }
 .admin-saludo-perfil:hover, .admin-saludo-perfil.active { background: var(--admin-cafe); color: var(--admin-dorado); }
 .admin-saludo-perfil:focus-visible { outline: 3px solid var(--admin-dorado); outline-offset: 2px; }
@@ -545,25 +529,32 @@ button,
 .admin-perfil-enlace:hover { text-decoration: underline; }
 .admin-perfil-enlace:focus-visible { outline: 3px solid var(--admin-dorado); outline-offset: 3px; }
 
-/* ---------- avisos y diálogos ---------- */
 .admin-avisos { position: fixed; top: 1rem; right: 1rem; z-index: 1080; display: flex; flex-direction: column; gap: .5rem; width: min(24rem, calc(100vw - 2rem)); }
-.admin-aviso { display: flex; align-items: flex-start; gap: .6rem; padding: .8rem .9rem; border-radius: .7rem; background: #fff; border-left: 5px solid var(--admin-cafe); box-shadow: 0 6px 20px rgba(33,16,3,.25); font: 500 .9rem/1.35 var(--admin-sans); animation: admin-entrada 180ms ease; }
+.admin-aviso { display: flex; align-items: center; gap: .75rem; padding: .75rem .875rem; border: 2px solid var(--admin-cafe); border-radius: 14px; background: var(--admin-fondo); color: var(--admin-texto); box-shadow: 0 12px 28px -8px rgba(33,16,3,.4); font: 500 .9rem/1.4 var(--admin-sans); animation: admin-entrada 180ms ease; }
+.admin-aviso > i:first-child { display: grid; width: 2.5rem; height: 2.5rem; flex-shrink: 0; place-items: center; border-radius: 50%; background: #F3EAE2; font-size: 1.25rem; }
 .admin-aviso span { flex: 1; }
-.admin-aviso-exito { border-color: #3d8b2f; }
-.admin-aviso-exito > i:first-child { color: #3d8b2f; }
-.admin-aviso-error { border-color: #c0392b; background: #fff6f5; }
-.admin-aviso-error > i:first-child { color: #c0392b; }
-.admin-aviso-info { border-color: var(--admin-dorado); }
+.admin-aviso-exito > i:first-child { background: #E8F0E2; color: #2F6B24; }
+.admin-aviso-error { border-color: var(--admin-vino); }
+.admin-aviso-error > i:first-child { background: #F7E6E3; color: var(--admin-vino); }
 .admin-aviso-cerrar { border: 0; background: transparent; color: var(--admin-gris); padding: .1rem .3rem; border-radius: .3rem; cursor: pointer; }
 .admin-aviso-saliendo { opacity: 0; translate: 1rem 0; transition: opacity 200ms ease, translate 200ms ease; }
 @keyframes admin-entrada { from { opacity: 0; translate: 1rem 0; } }
 
-.admin-dialogo { width: min(28rem, calc(100vw - 2rem)); padding: 0; border: 0; border-radius: 1rem; background: #fff; color: var(--admin-texto); box-shadow: 0 20px 50px rgba(33,16,3,.4); }
+.admin-dialogo { width: min(26.5rem, calc(100vw - 2rem)); padding: 0; border: 2px solid #4A2A17; border-radius: 18px; background: #FAF6F2; color: #4A2A17; box-shadow: 0 20px 50px rgba(33,16,3,.4); }
 .admin-dialogo::backdrop { background: rgba(33,16,3,.55); }
-.admin-dialogo-cuerpo { margin: 0; padding: 1.75rem; }
-.admin-dialogo h2 { margin: 0 0 .6rem; font: 700 1.3rem var(--admin-titulos); }
-.admin-dialogo p { margin: 0 0 1.5rem; font-size: 1rem; line-height: 1.5; }
-.admin-dialogo-acciones { display: flex; justify-content: flex-end; gap: .6rem; flex-wrap: wrap; }
+.admin-dialogo-cuerpo { display: flex; flex-direction: column; align-items: center; margin: 0; padding: 2rem 2.375rem 1.75rem; text-align: center; }
+.admin-dialogo h2 { margin: 1rem 0 .5rem; color: #4A2A17; font: 700 1.5625rem/1.25 var(--admin-serif); text-wrap: balance; }
+.admin-dialogo p { margin: 0 0 1.5rem; color: #6B4A31; font: 400 1rem/1.5 var(--admin-serif); overflow-wrap: anywhere; }
+.admin-dialogo-acciones { display: grid; width: 100%; gap: .5rem; }
+.admin-dialogo .admin-boton { width: 100%; border-width: 1px; border-radius: 9px; }
+.admin-dialogo .admin-clave { width: 100%; }
+.admin-dialogo .admin-clave .admin-boton { width: auto; min-height: 2.75rem; }
+.admin-dialogo .admin-clave-estado { margin: 0 0 .75rem; color: #23521b; font: 500 .85rem/1.4 var(--admin-sans); }
+
+.admin-medallon { position: relative; display: grid; width: 5.25rem; height: 5.25rem; margin-top: .5rem; place-items: center; border: 2px solid #DDCEBA; border-radius: 50%; background: #F3EAE2; color: #4A2A17; font-size: 2.25rem; }
+.admin-medallon i { line-height: 1; }
+.admin-medallon::after { content: ""; position: absolute; top: -.875rem; right: -1.125rem; width: 2.5rem; height: 2.5rem; background: url("../../img/vistaCatalogo/Mariposa1.svg") center / contain no-repeat; }
+.admin-medallon-peligro { border-color: #E3C3C3; background: #F7E6E3; color: var(--admin-vino); }
 
 @media (prefers-reduced-motion: reduce) {
     .admin-aviso, .admin-aviso-saliendo, .admin-medidor-valor, .admin-mensaje-carga::before { animation: none; transition: none; }

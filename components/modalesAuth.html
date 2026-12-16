@@ -1,71 +1,60 @@
-<!-- Modal reutilizable para avisos de registro e inicio de sesión -->
-<div class="modal fade modal-auth" id="modal-auth-mensaje" tabindex="-1" aria-labelledby="modal-auth-titulo" aria-hidden="true">
+<div class="modal fade modal-auth modal-raton" id="modal-auth-mensaje" tabindex="-1" aria-labelledby="modal-auth-titulo" aria-describedby="modal-auth-mensaje-texto" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-            <div class="modal-header">
-                <h2 class="modal-title fs-5" id="modal-auth-titulo">Aviso</h2>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-            </div>
-            <div class="modal-body" id="modal-auth-mensaje-texto"></div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-auth-primary" data-bs-dismiss="modal">Entendido</button>
-            </div>
+            <img class="modal-raton-imagen" src="img/compra/libro-mariposas.webp" alt="" width="148" height="108">
+            <div class="modal-raton-medallon"><i class="bi" aria-hidden="true"></i></div>
+            <h2 id="modal-auth-titulo">Aviso</h2>
+            <p class="modal-raton-lema" id="modal-auth-mensaje-texto"></p>
+            <dl class="modal-raton-datos" hidden></dl>
+            <button type="button" class="modal-raton-boton modal-raton-boton-lleno" id="modal-auth-mensaje-boton" data-bs-dismiss="modal">Entendido</button>
         </div>
     </div>
 </div>
 
-<!-- Confirmación para vaciar el carrito -->
-<div class="modal fade modal-auth" id="modal-vaciar-carrito" tabindex="-1" aria-labelledby="modal-vaciar-carrito-titulo" aria-hidden="true">
+<div class="modal fade modal-auth modal-raton" id="modal-vaciar-carrito" tabindex="-1" aria-labelledby="modal-vaciar-carrito-titulo" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-            <div class="modal-header">
-                <h2 class="modal-title fs-5" id="modal-vaciar-carrito-titulo">Vaciar carrito</h2>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-            </div>
-            <div class="modal-body">¿Estás seguro de que quieres quitar todos los productos de tu carrito?</div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                <button type="button" class="btn btn-auth-primary" id="modal-vaciar-carrito-confirmar">Vaciar carrito</button>
-            </div>
+            <div class="modal-raton-medallon"><i class="bi bi-cart-x" aria-hidden="true"></i></div>
+            <h2 id="modal-vaciar-carrito-titulo">¿Vaciar <span>su carrito?</span></h2>
+            <p class="modal-raton-lema">Se quitarán todos los libros que había escogido.</p>
+            <dl class="modal-raton-datos">
+                <div><dt>Libros:</dt><dd data-vaciar="libros"></dd></div>
+                <div><dt>Total:</dt><dd data-vaciar="total"></dd></div>
+            </dl>
+            <button type="button" class="modal-raton-boton modal-raton-boton-lleno" data-bs-dismiss="modal">Conservar mis libros</button>
+            <button type="button" class="modal-raton-boton" id="modal-vaciar-carrito-confirmar">Sí, vaciar carrito</button>
         </div>
     </div>
 </div>
 
-<!-- Modal que solicita autenticación antes de confirmar una compra -->
-<div class="modal fade modal-auth" id="modal-auth-requiere-sesion" tabindex="-1" aria-labelledby="modal-auth-requiere-sesion-titulo" aria-hidden="true">
+<div class="modal fade modal-auth modal-raton" id="modal-auth-requiere-sesion" tabindex="-1" aria-labelledby="modal-auth-requiere-sesion-titulo" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-            <div class="modal-header">
-                <h2 class="modal-title fs-5" id="modal-auth-requiere-sesion-titulo">Inicia sesión para comprar</h2>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-            </div>
-            <div class="modal-body">
-                Para confirmar tu compra debes iniciar sesión. Tus productos seguirán guardados en el carrito.
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Ahora no</button>
-                <button type="button" class="btn btn-auth-primary" id="modal-auth-ir-login">Iniciar sesión</button>
-            </div>
+            <div class="modal-raton-medallon"><i class="bi bi-person-heart" aria-hidden="true"></i></div>
+            <h2 id="modal-auth-requiere-sesion-titulo">Inicie sesión <span>para comprar</span></h2>
+            <p class="modal-raton-lema">Sus libros siguen guardados en el carrito.</p>
+            <p class="modal-raton-texto">Entre a su cuenta y le guardamos el puesto: volverá a este mismo punto para terminar la compra.</p>
+            <button type="button" class="modal-raton-boton modal-raton-boton-lleno" id="modal-auth-ir-login">Iniciar sesión <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+            <button type="button" class="modal-raton-boton" data-bs-dismiss="modal">Ahora no</button>
         </div>
     </div>
 </div>
 
-<!-- Confirmación de compra: js/carrito.js la llena con los datos del pedido -->
-<div class="modal fade modal-auth modal-gracias" id="modal-gracias-compra" tabindex="-1" aria-labelledby="modal-gracias-titulo" aria-hidden="true">
+<div class="modal fade modal-auth modal-raton" id="modal-gracias-compra" tabindex="-1" aria-labelledby="modal-gracias-titulo" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-            <img class="modal-gracias-imagen" src="img/compra/libro-mariposas.webp" alt="" width="148" height="108">
+            <img class="modal-raton-imagen" src="img/compra/libro-mariposas.webp" alt="" width="148" height="108">
             <h2 id="modal-gracias-titulo">¡Muchas gracias <span>por su compra!</span></h2>
-            <p class="modal-gracias-lema">Su biblioteca personal tiene nuevas historias en camino.</p>
-            <p class="modal-gracias-texto">Su pedido ya quedó en nuestras manos y pronto emprenderá viaje hacia su hogar. Recibirá una confirmación detallada por correo electrónico en breve.</p>
-            <dl class="modal-gracias-datos">
+            <p class="modal-raton-lema">Su biblioteca personal tiene nuevas historias en camino.</p>
+            <p class="modal-raton-texto">Su pedido ya quedó en nuestras manos y pronto emprenderá viaje hacia su hogar. Recibirá una confirmación detallada por correo electrónico en breve.</p>
+            <dl class="modal-raton-datos">
                 <div><dt>Pedido:</dt><dd data-gracias="pedido"></dd></div>
                 <div><dt>Estado:</dt><dd data-gracias="estado"></dd></div>
                 <div><dt>Enviado a:</dt><dd data-gracias="envio"></dd></div>
             </dl>
-            <button type="button" class="modal-gracias-boton modal-gracias-boton-lleno" data-gracias-ir="perfil">Ver mis pedidos <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
-            <button type="button" class="modal-gracias-boton" data-gracias-ir="catalogo">Seguir explorando libros</button>
-            <p class="modal-gracias-pie">Ratón de Biblioteca • Literatura colombiana con alma</p>
+            <button type="button" class="modal-raton-boton modal-raton-boton-lleno" data-gracias-ir="perfil">Ver mis pedidos <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+            <button type="button" class="modal-raton-boton" data-gracias-ir="catalogo">Seguir explorando libros</button>
+            <p class="modal-raton-pie">Ratón de Biblioteca • Literatura colombiana con alma</p>
         </div>
     </div>
 </div>

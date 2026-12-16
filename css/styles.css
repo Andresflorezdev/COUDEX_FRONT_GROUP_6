@@ -1,4 +1,3 @@
-/* Solo lo que Bootstrap no trae: paleta y detalles del diseño base */
 :root {
     --cafe: #5B371B;
     --cafe-claro: #8B6D47;
@@ -36,17 +35,11 @@ h6,
     background: var(--cafe);
 }
 
-.bg-beige {
-    background: var(--beige);
-}
-
 .text-crema,
 .text-crema a {
     color: var(--crema);
 }
 
-/* Regla del diseño: todos los botones y enlaces van en Inter.
-   Excepciones de Figma: el nombre de la marca y los títulos dentro de las tarjetas de categoría. */
 a,
 button,
 .btn,
@@ -55,7 +48,6 @@ input[type="button"] {
     font-family: var(--fuente-inter);
 }
 
-/* ---------- Botones ---------- */
 .btn-cafe {
     background: var(--cafe-claro);
     color: #fff;
@@ -124,7 +116,6 @@ input[type="button"] {
     z-index: 1055;
 }
 
-/* Los modales compartidos deben quedar por encima del carrito abierto. */
 .modal-backdrop {
     z-index: 1065;
 }
@@ -180,7 +171,6 @@ input[type="button"] {
     text-align: center;
 }
 
-/* ---------- Cabecera del sitio ---------- */
 .sitio-header {
     --cab-oscuro: #5B371B;
     --cab-crema: #F7F2E9;
@@ -203,7 +193,6 @@ input[type="button"] {
     text-decoration: none;
 }
 
-/* la cinta y el logo se posicionan sobre la cabecera, como en el diseño */
 .cinta {
     position: absolute;
     top: 0;
@@ -267,7 +256,6 @@ input[type="button"] {
     gap: 1.75rem;
 }
 
-/* sin sesión: botón crema con borde dorado */
 .sitio-boton-sesion {
     display: inline-flex;
     align-items: center;
@@ -290,7 +278,6 @@ input[type="button"] {
     color: var(--cab-oscuro);
 }
 
-/* con sesión: saludo con el nombre y menú de la cuenta */
 #nav-cuenta {
     margin-right: .5rem;
 }
@@ -374,7 +361,6 @@ input[type="button"] {
     border-color: #ded6ca;
 }
 
-/* carrito: icono + "Carrito (n)" siempre visible */
 .sitio-carrito {
     display: flex;
     align-items: center;
@@ -406,12 +392,6 @@ input[type="button"] {
     line-height: inherit;
 }
 
-/* ---------- Cajas con borde café y círculos ---------- */
-.borde-cafe {
-    border: 2px solid var(--cafe);
-    border-radius: .5rem;
-}
-
 .circulo {
     width: 80px;
     height: 80px;
@@ -422,16 +402,6 @@ input[type="button"] {
     font-size: 1.5rem;
 }
 
-.circulo-beige {
-    background: var(--beige);
-}
-
-.circulo-cafe {
-    background: var(--cafe);
-    color: var(--crema);
-}
-
-/* ---------- Acordeón de Bootstrap ---------- */
 .accordion-item {
     border: 0;
     margin-bottom: .75rem;
@@ -458,7 +428,6 @@ input[type="button"] {
     box-shadow: none;
 }
 
-/* Icono del acordeón: círculo con + (cerrado) y − (abierto) */
 .accordion-button::after,
 .accordion-button:not(.collapsed)::after {
     background-image: none;
@@ -489,18 +458,6 @@ input[type="button"] {
     border: 1px solid var(--cafe);
     border-top: 0;
     font-size: .9rem;
-}
-
-/* ---------- Página Contáctanos ---------- */
-.bg-crema {
-    background: var(--crema);
-}
-
-.icono-sm {
-    width: 44px;
-    height: 44px;
-    font-size: 1.1rem;
-    flex-shrink: 0;
 }
 
 .etiqueta {
@@ -565,9 +522,6 @@ input[type="button"] {
     text-decoration: none;
 }
 
-/* ==========================================================================
-   Página Contáctanos
-   ========================================================================== */
 .contactanos {
     --contactanos-rojo: #830002;
     --contactanos-campo: rgba(217, 217, 217, .49);
@@ -599,7 +553,6 @@ input[type="button"] {
     margin-inline: auto;
 }
 
-/* ---------- Título e ilustración ---------- */
 .contactanos-texto {
     grid-area: texto;
     padding-top: 5.6875rem;
@@ -669,7 +622,6 @@ input[type="button"] {
     text-align: center;
 }
 
-/* ---------- Formulario ---------- */
 .contactanos-formulario {
     grid-area: formulario;
     align-self: start;
@@ -688,7 +640,6 @@ input[type="button"] {
     padding-left: .125rem;
 }
 
-/* línea bajo el encabezado */
 .contactanos-encabezado::after {
     content: "";
     position: absolute;
@@ -783,7 +734,6 @@ input[type="button"] {
     cursor: pointer;
 }
 
-/* mientras no se elige nada, se ve como texto de ayuda */
 .contactanos .contactanos-campo .form-select:has(option[value=""]:checked) { color: #6B6B6B; }
 .contactanos-campo .form-select option { color: #000; }
 
@@ -797,7 +747,7 @@ input[type="button"] {
     margin-top: .75rem;
     padding-block: .625rem;
     resize: vertical;
-    field-sizing: content; /* crece con el texto donde el navegador lo permite */
+    field-sizing: content;
 }
 
 .contactanos .contactanos-campo .form-control:focus {
@@ -814,7 +764,6 @@ input[type="button"] {
 .contactanos .was-validated .contactanos-campo .form-control:valid { border-bottom-color: var(--bs-form-valid-border-color); }
 .contactanos .was-validated .contactanos-campo .form-select:invalid { outline: 2px solid var(--bs-form-invalid-border-color); }
 
-/* ---------- Botones ---------- */
 .contactanos-boton {
     display: inline-flex;
     flex-shrink: 0;
@@ -856,7 +805,6 @@ input[type="button"] {
     font: 400 .9375rem/1.375rem 'Inter', system-ui, sans-serif;
 }
 
-/* ---------- Redes sociales y preguntas frecuentes ---------- */
 .contactanos-inferior {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -938,7 +886,6 @@ input[type="button"] {
     fill: #fff;
 }
 
-/* el párrafo y el botón ocupan todo el ancho, debajo del ícono y el título */
 .contactanos-preguntas-texto { display: contents; }
 
 .contactanos .contactanos-preguntas h2 {
@@ -966,11 +913,6 @@ input[type="button"] {
 
 .contactanos-ver:hover { color: #fff; }
 
-/* ==========================================================================
-   Página ¿Quiénes somos? (Nosotros)
-   ========================================================================== */
-
-/* Pesos que solo usa esta página; con nombre propio para no afectar a las demás */
 @font-face {
     font-family: 'Libre Baskerville Nosotros';
     src: url('../fonts/libre-baskerville-latin-600-normal.woff2') format('woff2');
@@ -1016,7 +958,6 @@ input[type="button"] {
     margin-inline: auto;
 }
 
-/* ---------- Hero ---------- */
 .nosotros-hero {
     min-height: 54.0625rem;
     padding-top: 4.5625rem;
@@ -1131,7 +1072,6 @@ input[type="button"] {
     height: auto;
 }
 
-/* ---------- Así soñamos: misión y visión ---------- */
 .nosotros .nosotros-suenos h2 {
     margin-left: .75rem;
     font-size: clamp(1.375rem, 1.875vw, 1.6875rem);
@@ -1192,7 +1132,6 @@ input[type="button"] {
     line-height: 1.9375rem;
 }
 
-/* ---------- Cómo funciona: tres pasos ---------- */
 .nosotros-pasos {
     margin-top: 9.875rem;
 }
@@ -1212,7 +1151,6 @@ input[type="button"] {
     align-items: center;
 }
 
-/* Línea que une cada círculo con el siguiente */
 .nosotros-paso:not(:last-child)::after {
     content: "";
     position: absolute;
@@ -1255,7 +1193,6 @@ input[type="button"] {
     line-height: 1.75rem;
 }
 
-/* ---------- ¿Qué ofrecemos? ---------- */
 .nosotros-ofrecemos {
     margin-top: 12.4375rem;
     padding: 7.5rem 0 7.8125rem;
@@ -1300,7 +1237,6 @@ input[type="button"] {
     margin: 5.875rem max(-2.1875rem, calc((100% - 100vw) / 2 + 1rem)) 0 1.5rem;
 }
 
-/* Línea punteada que separa las dos columnas */
 .nosotros-beneficios::before {
     content: "";
     position: absolute;
@@ -1367,7 +1303,6 @@ input[type="button"] {
     min-height: 18.25rem;
 }
 
-/* Desfases propios del diseño: solo en escritorio y sin mover el resto */
 @media (min-width: 1200px) {
     .nosotros-paso:nth-child(2) h3 { translate: 7px 0; }
     .nosotros-paso:nth-child(2) p { translate: 10px 3px; }
@@ -1393,7 +1328,6 @@ input[type="button"] {
     .nosotros-beneficio-admin .nosotros-beneficio-numero { translate: 0 -12px; }
 }
 
-/* ---------- Preguntas frecuentes ---------- */
 .nosotros .nosotros-faq h2 {
     padding: 10.8125rem 1rem 0;
     color: #000;
@@ -1414,7 +1348,6 @@ input[type="button"] {
     margin-top: 12rem;
 }
 
-/* --x desplaza cada bloque respecto al centro de su celda, como en el diseño */
 .nosotros-faq-item {
     --x: 6.875rem;
     --fondo: var(--nosotros-fondo);
@@ -1459,7 +1392,6 @@ input[type="button"] {
 .nosotros .nosotros-faq-envios p { margin: 6.25rem 0 0 .125rem; }
 .nosotros .nosotros-faq-pagos p { margin: 6.25rem 0 0 .25rem; }
 
-/* Puntas triangulares entre las cuatro respuestas */
 .nosotros-faq-dano::after,
 .nosotros-faq-pedido::before,
 .nosotros-faq-envios::after,
@@ -1502,7 +1434,6 @@ input[type="button"] {
     clip-path: polygon(0 100%, 41.2% 0, 100% 100%);
 }
 
-/* ---------- Más dudas: José Asunción Silva ---------- */
 .nosotros-dudas {
     display: flex;
     align-items: flex-start;
@@ -1576,7 +1507,6 @@ input[type="button"] {
     line-height: 1.625rem;
 }
 
-/* ---------- Equipo de desarrollo ---------- */
 .nosotros-equipo {
     padding-top: 11.8125rem;
 }
@@ -1626,12 +1556,9 @@ input[type="button"] {
     position: absolute;
     cursor: pointer;
     transition: transform .25s, top .5s, left .5s, width .5s;
-    /* se mece desde el gancho, como una foto colgada */
     transform-origin: 50% 8%;
 }
 
-/* la foto y su reverso son dos caras de la misma pieza, que gira sobre su eje vertical.
-   El 3D solo existe en la foto que gira: en reposo son imágenes normales y siempre se pintan. */
 .nosotros-polaroid.girando,
 .nosotros-polaroid.volteada { perspective: 1400px; }
 
@@ -1692,7 +1619,6 @@ input[type="button"] {
 .girando .nosotros-polaroid-reverso,
 .volteada .nosotros-polaroid-reverso { visibility: visible; }
 
-/* el gancho se conserva al voltear: es el recorte de la misma foto */
 .nosotros-polaroid-reverso::before {
     content: "";
     position: absolute;
@@ -1704,7 +1630,6 @@ input[type="button"] {
     pointer-events: none;
 }
 
-/* medidas en cqi: la tarjeta escala completa con el ancho de la foto */
 .nosotros-reverso-papel {
     position: absolute;
     inset: var(--papel);
@@ -1787,7 +1712,6 @@ input[type="button"] {
 .nosotros-reverso-volver:hover { background: var(--beige); }
 .nosotros-reverso-volver:focus-visible { outline: 2px solid var(--amarillo); }
 
-/* con "reducir movimiento" la foto se cambia por sus datos con un fundido, sin girar */
 @media (prefers-reduced-motion: reduce) {
     .nosotros-polaroid { transition: none; }
     .nosotros-polaroid.volteada .nosotros-polaroid-giro { transform: none; }
@@ -1840,13 +1764,10 @@ input[type="button"] {
     width: 31.675%;
 }
 
-
-/* Globo "Dele click a la foto" */
 .nosotros-nota {
     position: absolute;
     z-index: 2;
     top: 81.2%;
-    /* nunca se sale por el borde derecho de la pantalla */
     left: min(84.6%, calc(50% + 50vw - 19.9375rem));
     width: 18.6875rem;
     height: 9.6875rem;
@@ -1878,7 +1799,6 @@ input[type="button"] {
     height: 6.25rem;
 }
 
-/* ---------- Coudex y Generation ---------- */
 .nosotros-aliados {
     display: flex;
     flex-wrap: wrap;
@@ -1900,7 +1820,6 @@ input[type="button"] {
     width: min(31rem, 100%);
 }
 
-/* ---------- Página de Inicio (Home) ---------- */
 .inicio-hero {
     position: relative;
     background-color: var(--cafe);
@@ -2016,7 +1935,6 @@ input[type="button"] {
     object-fit: cover;
 }
 
-/* estilos del catalogo */
 .catalogo-busqueda-wrap {
     position: relative;
     z-index: 1;
@@ -2196,91 +2114,10 @@ input[type="button"] {
     text-shadow: 0 1px 3px #211003;
 }
 
-.catalogo-libros {
-    padding: 24px 0 56px;
-}
-
-.catalogo-seccion-encabezado {
-    margin-bottom: 22px;
-}
-
-.catalogo-seccion-encabezado p {
-    margin-bottom: 5px;
-    color: #8B6D47;
-    font-size: 0.9rem;
-    font-style: italic;
-}
-
-.catalogo-seccion-encabezado h2 {
-    margin: 0;
-    color: #211003;
-}
-
 .catalogo-libros-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 20px;
-}
-
-.catalogo-libro-card {
-    overflow: hidden;
-    border: 1px solid #8B6D47;
-    border-radius: 12px;
-    background: #FBF7F6;
-    box-shadow: 0 3px 10px rgba(33, 16, 3, 0.09);
-}
-
-.catalogo-libro-portada {
-    display: block;
-    width: 100%;
-    height: 180px;
-    object-fit: cover;
-}
-
-.catalogo-libro-portada-placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #FBB853;
-    color: #8B6D47;
-    font-size: 3rem;
-}
-
-.catalogo-libro-info {
-    display: flex;
-    min-height: 205px;
-    flex-direction: column;
-    padding: 16px;
-}
-
-.catalogo-libro-info > span {
-    margin-bottom: 8px;
-    color: #8B6D47;
-    font-size: 0.78rem;
-    font-weight: 700;
-    text-transform: uppercase;
-}
-
-.catalogo-libro-info h3 {
-    color: #5B371B;
-    font-size: 1.05rem;
-}
-
-.catalogo-libro-info p {
-    color: #51483f;
-    font-size: 0.88rem;
-}
-
-.catalogo-libro-info > div {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    margin-top: auto;
-    color: #5B371B;
-}
-
-.catalogo-libro-info small {
-    color: #8B6D47;
 }
 
 .catalogo-resultados-layout {
@@ -2483,27 +2320,6 @@ input[type="button"] {
     background: linear-gradient(#8B6D47, #5B371B);
 }
 
-.catalogo-producto-insignia {
-    position: absolute;
-    z-index: 1;
-    top: 0;
-    left: 6%;
-    width: 58px;
-    min-height: 54px;
-    padding: 9px 5px 14px;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
-    color: #fff;
-    font-size: 0.58rem;
-    font-weight: 700;
-    text-align: center;
-    text-transform: uppercase;
-}
-
-.insignia-popular { background: #8b0000; }
-.insignia-clasico { background: #5B371B; color: #FBB853; }
-.insignia-nuevo { background: #FBB853; color: #211003; }
-.insignia-edicion { background: #8B6D47; }
-
 .catalogo-producto-favorito {
     position: absolute;
     z-index: 1;
@@ -2678,7 +2494,6 @@ input[type="button"] {
     text-align: center;
 }
 
-/* presentacion del carrusel semanal de libros mas pedidos */
 .catalogo-mas-pedidos {
     scroll-margin-top: 96px;
     overflow: hidden;
@@ -2811,7 +2626,6 @@ input[type="button"] {
     background: var(--amarillo);
 }
 
-/* tarjeta de suscripcion con decoracion de mariposas */
 .catalogo-unirse {
     padding: 36px 0 48px;
     background: #FBF7F6;
@@ -2922,35 +2736,6 @@ input[type="button"] {
     font-size: 0.75rem;
 }
 
-.titulo-montana {
-    font-family: 'Libre Baskerville', serif;
-    font-weight: 700;
-    color: var(--cafe);
-    font-size: clamp(1.4rem, 3.8vw, 2.7rem);
-    letter-spacing: 0.02em;
-    line-height: 1.25;
-    word-break: break-word;
-}
-
-.subtitulo-pais {
-    font-family: 'Libre Baskerville', serif;
-    font-weight: 700;
-    color: #842D1C;
-    font-size: clamp(1.15rem, 3vw, 2.1rem);
-    letter-spacing: 0.02em;
-    line-height: 1.3;
-    word-break: break-word;
-}
-
-.texto-descripcion-inicio {
-    max-width: 580px;
-    margin: 1.8rem auto 2.5rem;
-    font-size: 0.95rem;
-    line-height: 1.65;
-    color: var(--cafe);
-}
-
-/* las portadas laterales ya vienen inclinadas en su imagen: solo se ubican como en Figma */
 .abanico-libros {
     position: relative;
     width: min(58.25rem, 92%);
@@ -2973,7 +2758,6 @@ input[type="button"] {
 .libro-centro { top: 0; left: 32.8%; z-index: 2; width: 34.2%; }
 .libro-der { top: 3.4%; right: 0; z-index: 1; width: 44.8%; }
 
-/* ---------- Pie de página ---------- */
 .sitio-footer {
     padding: 2rem 0 1.25rem;
     font-family: 'Inter', system-ui, sans-serif;
@@ -3002,7 +2786,6 @@ input[type="button"] {
     text-decoration: none;
 }
 
-/* el logo cuelga a la izquierda del nombre, fuera de la retícula, como en el diseño */
 .footer-marca img {
     position: absolute;
     top: -.25rem;
@@ -3119,9 +2902,6 @@ input[type="button"] {
     line-height: 1.4;
 }
 
-/* ==========================================================================
-   Página de Inicio: secciones inferiores
-   ========================================================================== */
 body:has(#main .inicio-hero) {
     background: #FBF7F6;
 }
@@ -3153,7 +2933,6 @@ body:has(#main .inicio-hero) {
 .inicio-mariposa-izq { top: 22%; left: 3%; width: 150px; }
 .inicio-mariposa-der { right: 1%; bottom: 6%; width: 174px; }
 
-/* ---------- Más populares ---------- */
 .inicio-populares {
     padding: 7rem 0 4rem;
     border-radius: 40px 40px 0 0;
@@ -3215,7 +2994,6 @@ body:has(#main .inicio-hero) {
     gap: clamp(18px, 2.9vw, 42px);
 }
 
-/* portadas escalonadas: la segunda y la cuarta bajan */
 .inicio-popular:nth-child(even) { margin-top: 5.375rem; }
 
 .inicio-popular { cursor: pointer; }
@@ -3261,7 +3039,6 @@ body:has(#main .inicio-hero) {
 .inicio-btn-carrito i { margin-right: .25rem; }
 .inicio-btn-carrito:hover { background: var(--amarillo); }
 
-/* ---------- Cita ---------- */
 .inicio-cita {
     display: flex;
     align-items: center;
@@ -3278,7 +3055,6 @@ body:has(#main .inicio-hero) {
     padding-left: clamp(3rem, 5.4vw, 4.875rem);
 }
 
-/* comilla y línea vertical a la izquierda de la frase */
 .inicio-cita-texto::before {
     content: "\201C";
     position: absolute;
@@ -3328,7 +3104,6 @@ body:has(#main .inicio-hero) {
     font: 700 1.25rem/1.4 var(--fuente-baskervville);
 }
 
-/* ---------- Categorías ---------- */
 .inicio-categorias {
     width: min(100% - 1.5rem, 1244px);
     padding-bottom: 12rem;
@@ -3404,7 +3179,6 @@ body:has(#main .inicio-hero) {
     outline-offset: 3px;
 }
 
-/* ---------- Beneficios ---------- */
 .inicio-beneficios {
     padding: 6rem 0;
     background: var(--cafe);
@@ -3436,7 +3210,6 @@ body:has(#main .inicio-hero) {
     font: 400 1.125rem/1.4375rem var(--fuente-baskervville);
 }
 
-/* ---------- Testimonios ---------- */
 .inicio-testimonios {
     max-width: 1291px;
     padding-top: 8.75rem;
@@ -3531,7 +3304,6 @@ body:has(#main .inicio-hero) {
 
 .inicio-testimonio-autor div { display: flex; flex-direction: column; font: 400 1.125rem/1.4375rem var(--fuente-baskervville); }
 
-/* ---------- Llamado final ---------- */
 .inicio-final {
     max-width: 1172px;
     padding-bottom: 9rem;
@@ -3592,7 +3364,6 @@ body:has(#main .inicio-hero) {
 
 .inicio-btn-cafe:hover { background: var(--cafe-claro); color: #fff; }
 
-/* ---------- inicio de sesión y registro ---------- */
 .auth-pagina {
     position: relative;
     padding: 2.25rem 1rem 0;
@@ -3712,7 +3483,6 @@ body:has(#main .inicio-hero) {
 .auth-pestanas a:nth-of-type(1) { grid-column: 1; }
 .auth-pestanas a:nth-of-type(2) { grid-column: 2; }
 
-/* fondo de la pestaña activa: es un elemento aparte para poder deslizarlo de una pestaña a la otra */
 .auth-pestanas-pastilla {
     grid-row: 1;
     grid-column: 1;
@@ -3727,7 +3497,6 @@ body:has(#main .inicio-hero) {
 
 .auth-pestanas-registro .auth-pestanas-pastilla { grid-column: 2; }
 
-/* transición entre iniciar sesión y registrarse (solo si el navegador la soporta) */
 .auth-tarjeta { view-transition-name: auth-tarjeta; }
 
 ::view-transition-group(auth-pastilla) {
@@ -3747,12 +3516,9 @@ body:has(#main .inicio-hero) {
     border-radius: 28px / 39px;
 }
 
-/* el cruce entre la tarjeta vieja y la nueva usa el fundido por defecto del navegador (sin huecos:
-   lo que es igual en las dos, como el título, se queda firme mientras el resto se intercambia) */
 ::view-transition-old(root),
 ::view-transition-new(root) { animation-duration: 200ms; }
 
-/* con "reducir movimiento" no se desliza nada: solo un fundido corto */
 @media (prefers-reduced-motion: reduce) {
     ::view-transition-group(*) { animation: none !important; }
     ::view-transition-old(*),
@@ -3766,7 +3532,6 @@ body:has(#main .inicio-hero) {
 
 .auth-formulario { margin-top: 3.1rem; }
 
-/* campos */
 .registro-campo,
 .login-campo {
     position: relative;
@@ -3822,7 +3587,6 @@ body:has(#main .inicio-hero) {
     gap: 0 1.25rem;
 }
 
-/* celular con prefijo */
 .registro-telefono {
     display: flex;
     height: 48px;
@@ -3869,7 +3633,6 @@ body:has(#main .inicio-hero) {
 
 .registro-campo .registro-telefono input:focus { border: 0; box-shadow: none; }
 
-/* botón principal */
 .auth-boton {
     display: flex;
     width: 100%;
@@ -3898,7 +3661,6 @@ body:has(#main .inicio-hero) {
 
 .auth-boton-flecha { flex: none; }
 
-/* separador y enlace final */
 .auth-separador {
     display: flex;
     align-items: center;
@@ -3928,7 +3690,6 @@ body:has(#main .inicio-hero) {
 
 .auth-enlace:hover { color: #5B371B; }
 
-/* mensajes de validación */
 .estado-validacion,
 .estado-ayuda {
     display: none;
@@ -3938,7 +3699,6 @@ body:has(#main .inicio-hero) {
 
 .estado-ayuda { display: block; color: #8B6D47; }
 
-/* mariposas decorativas */
 .auth-mariposas {
     position: absolute;
     display: none;
@@ -3948,7 +3708,6 @@ body:has(#main .inicio-hero) {
     user-select: none;
 }
 
-/* cita de Álvaro Mutis */
 .auth-cita {
     display: flex;
     align-items: center;
@@ -3994,7 +3753,6 @@ body:has(#main .inicio-hero) {
     font: 700 1.25rem/1.3 'Baskervville', 'Libre Baskerville', serif;
 }
 
-/* contraseñas: control de visibilidad propio en todos los navegadores */
 input[type="password"]::-ms-reveal { display: none; }
 
 .registro-campo input[type="password"],
@@ -4053,8 +3811,6 @@ input[type="password"]::-ms-reveal { display: none; }
     .registro-pagina .auth-mariposas-izquierda { top: 60.6rem; }
 }
 
-/* pantallas de poca altura (laptops): se aprietan solo los espacios decorativos
-   para que campos y botón queden a la vista; con más altura se ve el diseño original */
 @media (min-width: 601px) and (max-height: 920px) {
     .auth-pagina { padding-top: 3.2rem; }
     .auth-migas { margin-bottom: .6rem; }
@@ -4089,62 +3845,6 @@ input[type="password"]::-ms-reveal { display: none; }
     .auth-migas { display: none; }
 }
 
-/* Modales compartidos de autenticación y perfil. */
-.modal-auth .modal-content {
-    overflow: hidden;
-    border: 1px solid #dee2e6;
-    border-radius: 16px;
-    background: #fff;
-    color: #343a40;
-    box-shadow: 0 18px 50px rgb(33 37 41 / 18%);
-}
-
-.modal-auth .modal-header {
-    gap: 12px;
-    border-bottom-color: #e9ecef;
-}
-
-.modal-auth .modal-title {
-    margin-right: auto;
-    font-family: 'Libre Baskerville', Georgia, serif;
-    font-weight: 700;
-}
-
-.modal-auth-icono {
-    display: grid;
-    width: 38px;
-    height: 38px;
-    flex: 0 0 38px;
-    place-items: center;
-    border-radius: 50%;
-    background: #f1f3f5;
-    color: #495057;
-    font-size: 20px;
-}
-
-.modal-auth .modal-body {
-    line-height: 1.65;
-    color: #495057;
-}
-
-.modal-auth .modal-footer {
-    border-top-color: #e9ecef;
-}
-
-.btn-auth-primary {
-    border: 1px solid #8b0000;
-    background: #8b0000;
-    color: #fff;
-}
-
-.btn-auth-primary:hover,
-.btn-auth-primary:focus-visible {
-    border-color: #6f0000;
-    background: #6f0000;
-    color: #fff;
-}
-
-/* Panel de cliente: Mis pedidos, Mi perfil y Mis favoritos. Las tarjetas de favoritos reutilizan las clases del catálogo. */
 .panel {
     --panel-texto: #291C15;
     --panel-cafe: #5B371B;
@@ -4224,7 +3924,6 @@ input[type="password"]::-ms-reveal { display: none; }
     color: var(--panel-rojo);
 }
 
-/* Resumen de la cuenta: tres libros abiertos con la cifra adentro */
 .panel-resumen {
     position: relative;
     display: grid;
@@ -4299,7 +3998,6 @@ input[type="password"]::-ms-reveal { display: none; }
     mask: url('../img/perfil/libro-cifra.webp') center / contain no-repeat;
 }
 
-/* una parte de la cifra en cada página del libro */
 .panel-dato-numero {
     position: absolute;
     inset: 22% 12% 22%;
@@ -4337,7 +4035,6 @@ input[type="password"]::-ms-reveal { display: none; }
     line-height: 1.3;
 }
 
-/* Pestañas */
 .panel-barra {
     display: flex;
     align-items: flex-end;
@@ -4427,7 +4124,6 @@ input[type="password"]::-ms-reveal { display: none; }
     background: #830002;
 }
 
-/* Secciones */
 .panel-seccion {
     margin-top: 2rem;
 }
@@ -4471,7 +4167,6 @@ input[type="password"]::-ms-reveal { display: none; }
     border: 0;
 }
 
-/* Filtro por estado */
 .panel-filtro {
     position: relative;
     flex-shrink: 0;
@@ -4500,7 +4195,6 @@ input[type="password"]::-ms-reveal { display: none; }
     transform: translateY(-50%);
 }
 
-/* Tabla de pedidos */
 .panel-tabla {
     margin-top: 1.125rem;
     border: 2px solid var(--panel-cafe);
@@ -4641,7 +4335,6 @@ input[type="password"]::-ms-reveal { display: none; }
     text-decoration: underline;
 }
 
-/* Detalle desplegado de un pedido */
 .panel-detalle {
     display: grid;
     grid-template-columns: 620fr 600fr;
@@ -4775,7 +4468,6 @@ input[type="password"]::-ms-reveal { display: none; }
     margin: 0;
 }
 
-/* Botones */
 .panel-boton {
     display: inline-flex;
     align-items: center;
@@ -4825,7 +4517,6 @@ input[type="password"]::-ms-reveal { display: none; }
     min-width: 10.8125rem;
 }
 
-/* Formulario de Mi perfil */
 .panel-sobretitulo {
     margin: 1.45rem 0 0;
     color: var(--panel-rojo);
@@ -5031,7 +4722,6 @@ input[type="password"]::-ms-reveal { display: none; }
     color: #B3261E;
 }
 
-/* Tarjetas laterales */
 .panel-lateral {
     display: flex;
     flex-direction: column;
@@ -5124,7 +4814,6 @@ input[type="password"]::-ms-reveal { display: none; }
     text-decoration: underline;
 }
 
-/* Mis favoritos */
 .panel-conteo {
     margin: 1rem 0 0;
     color: var(--panel-suave);
@@ -5153,7 +4842,6 @@ input[type="password"]::-ms-reveal { display: none; }
     margin-top: .75rem;
 }
 
-/* Estados sin pedidos, sin favoritos y sin sesión */
 .panel-vacio,
 .panel-sin-sesion {
     display: flex;
@@ -5222,7 +4910,6 @@ input[type="password"]::-ms-reveal { display: none; }
     gap: .75rem;
 }
 
-/* Ayuda con un pedido */
 .panel-ayuda {
     display: flex;
     align-items: center;
@@ -5279,7 +4966,6 @@ input[type="password"]::-ms-reveal { display: none; }
 
 input[type="password"]::-ms-reveal { display: block; }
 
-/* validación: aparece al salir del campo (js/auth.js marca el estado en data-estado) */
 .registro-campo[data-estado="valido"] input,
 .login-campo[data-estado="valido"] input { border-color: #198754; }
 
@@ -5376,7 +5062,6 @@ input[type="password"]::-ms-reveal { display: block; }
     height: 420px;
 }
 
-/* repisa sobre la que se apoya el libro */
 .detalle-compra-repisa {
     position: absolute;
     right: 0;
@@ -5661,7 +5346,6 @@ input[type="password"]::-ms-reveal { display: block; }
 .detalle-compra-recomendados-grid .catalogo-producto-visual { height: clamp(190px, 21vw, 300px); }
 .detalle-compra-recomendados-grid .catalogo-producto-info h2 { min-height: 2.5em; }
 
-/* Cita de cierre */
 .detalle-compra-cita {
     position: relative;
     display: flex;
@@ -5723,7 +5407,6 @@ input[type="password"]::-ms-reveal { display: block; }
 .detalle-compra-cita-mariposa-izq { top: 10.25rem; left: -2rem; width: 3.75rem; }
 .detalle-compra-cita-mariposa-der { top: -3.25rem; right: -2.75rem; width: 4.625rem; }
 
-/* Botón de carrito sin unidades: se ve apagado y no responde */
 .catalogo-producto-compra button.agotado,
 .catalogo-mas-pedidos-carrito.agotado,
 .inicio-btn-carrito.agotado,
@@ -5735,10 +5418,8 @@ input[type="password"]::-ms-reveal { display: block; }
     pointer-events: none;
 }
 
-/* Footer: un enlace con el atributo hidden no debe mostrarse aunque otra regla fije su display */
 .sitio-footer [hidden] { display: none !important; }
 
-/* Páginas legales */
 .pagina-legal { padding: 48px 0 72px; background: #FBF7F6; color: #3b2615; }
 .pagina-legal-contenedor { max-width: 820px; }
 .pagina-legal-migas { display: flex; gap: 8px; font-size: 0.85rem; margin-bottom: 16px; }
@@ -5751,7 +5432,6 @@ input[type="password"]::-ms-reveal { display: block; }
 .pagina-legal-contacto { margin-top: 32px; padding-top: 16px; border-top: 1px solid #d9c9b8; }
 .pagina-legal a { color: #5B371B; text-decoration: underline; }
 
-/* Detalle del libro: miniaturas, resumen, panel de pestañas y estados */
 .detalle-compra-miniaturas {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -5831,7 +5511,6 @@ button.detalle-compra-pestana:focus-visible { outline: 3px solid #d4a017; outlin
 
 .detalle-compra-estado-acciones button { background: #5b371b; color: #fff; }
 
-/* ---------- Panel de cliente: estados del pedido, carga y error, cita final ---------- */
 .panel-estado-pendiente {
     background: #EFE7DA;
     color: #5B4A3A;
@@ -5919,7 +5598,6 @@ button.detalle-compra-pestana:focus-visible { outline: 3px solid #d4a017; outlin
 
 .panel-cita-cuerpo { min-width: 0; }
 
-/* comilla y línea vertical a la izquierda de la frase */
 .panel-cita-texto {
     position: relative;
     margin: 0;
@@ -6000,13 +5678,11 @@ button.detalle-compra-pestana:focus-visible { outline: 3px solid #d4a017; outlin
     outline-offset: 3px;
 }
 
-/* el título del catálogo empieza debajo de la cinta del logo */
 .catalogo-contenido .catalogo-parches { padding-top: 4rem; }
 
-/* ---------- Confirmación de compra ---------- */
-.modal-gracias .modal-dialog { max-width: 26.5rem; }
+.modal-raton .modal-dialog { max-width: 26.5rem; }
 
-.modal-gracias .modal-content {
+.modal-raton .modal-content {
     align-items: center;
     padding: 2rem 2.375rem 1.75rem;
     border: 2px solid #4A2A17;
@@ -6017,29 +5693,29 @@ button.detalle-compra-pestana:focus-visible { outline: 3px solid #d4a017; outlin
     text-align: center;
 }
 
-.modal-gracias h2 {
+.modal-raton h2 {
     margin: 1rem 0 0;
     color: #4A2A17;
     font: 700 1.5625rem/1.25 var(--fuente-baskervville);
 }
 
-.modal-gracias h2 span { color: #7C1230; }
+.modal-raton h2 span { color: #7C1230; }
 
-.modal-gracias p { margin: 0; }
+.modal-raton p { margin: 0; }
 
-.modal-gracias .modal-gracias-lema {
+.modal-raton .modal-raton-lema {
     margin-top: .5rem;
     color: #7A6253;
     font: 400 .9375rem/1.4 var(--fuente-baskervville);
 }
 
-.modal-gracias .modal-gracias-texto {
+.modal-raton .modal-raton-texto {
     margin-top: 1rem;
     font-size: .8125rem;
     line-height: 1.5;
 }
 
-.modal-gracias-datos {
+.modal-raton-datos {
     width: 100%;
     margin: 1rem 0 1.125rem;
     padding: .375rem 1rem;
@@ -6050,21 +5726,21 @@ button.detalle-compra-pestana:focus-visible { outline: 3px solid #d4a017; outlin
     text-align: left;
 }
 
-.modal-gracias-datos div {
+.modal-raton-datos div {
     display: grid;
     grid-template-columns: 4.75rem minmax(0, 1fr);
     padding: .5rem 0;
 }
 
-.modal-gracias-datos div[hidden] { display: none; }
-.modal-gracias-datos div + div { border-top: 1px dashed #DDCEBA; }
-.modal-gracias-datos dt { font-weight: 400; }
-.modal-gracias-datos dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.modal-raton-datos div[hidden] { display: none; }
+.modal-raton-datos div + div { border-top: 1px dashed #DDCEBA; }
+.modal-raton-datos dt { font-weight: 400; }
+.modal-raton-datos dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 
-.modal-gracias-boton {
+.modal-raton-boton {
     display: flex;
     width: 100%;
-    min-height: 2.5rem;
+    min-height: 2.75rem;
     align-items: center;
     justify-content: center;
     gap: .5rem;
@@ -6077,17 +5753,59 @@ button.detalle-compra-pestana:focus-visible { outline: 3px solid #d4a017; outlin
     font-weight: 600;
 }
 
-.modal-gracias-boton:hover { background: #F3EAE2; }
+.modal-raton-boton:hover { background: #F3EAE2; }
 
-.modal-gracias-boton-lleno {
+.modal-raton-boton-lleno {
     background: #4A2A17;
     color: #FAF6F2;
 }
 
-.modal-gracias-boton-lleno:hover { background: #6A4228; }
+.modal-raton-boton-lleno:hover { background: #6A4228; }
 
-.modal-gracias .modal-gracias-pie {
+.modal-raton .modal-raton-pie {
     margin-top: 1rem;
     color: #7A6253;
     font-size: .6875rem;
+}
+
+.modal-raton-boton:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; }
+.modal-raton-datos[hidden] { display: none; }
+.modal-raton .modal-raton-lema { text-wrap: balance; }
+
+.modal-raton p + .modal-raton-boton,
+.modal-raton-datos[hidden] + .modal-raton-boton { margin-top: 1.5rem; }
+
+.modal-raton-medallon {
+    position: relative;
+    display: grid;
+    width: 5.25rem;
+    height: 5.25rem;
+    margin: .5rem 0 .25rem;
+    place-items: center;
+    border: 2px solid #DDCEBA;
+    border-radius: 50%;
+    background: #F3EAE2;
+    color: #4A2A17;
+    font-size: 2.25rem;
+}
+
+.modal-raton-medallon i { line-height: 1; }
+
+.modal-raton-medallon::after {
+    content: "";
+    position: absolute;
+    top: -.875rem;
+    right: -1.125rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    background: url("../img/vistaCatalogo/Mariposa1.svg") center / contain no-repeat;
+}
+
+#modal-auth-mensaje[data-tipo="success"] .modal-raton-medallon,
+#modal-auth-mensaje:not([data-tipo="success"]) .modal-raton-imagen { display: none; }
+
+#modal-auth-mensaje[data-tipo="error"] .modal-raton-medallon {
+    border-color: #E3C3C3;
+    background: #F7E6E3;
+    color: #7C1230;
 }

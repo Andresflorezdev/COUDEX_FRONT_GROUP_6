@@ -1,16 +1,11 @@
 import { pedir, guardarToken, hayToken } from './api.js';
 
-// Perfil visible en la interfaz; las credenciales se validan en el backend.
 const CLAVE_SESION = 'ratonBiblioteca_sesion';
 const CLAVE_RETORNO = 'ratonBiblioteca_retorno';
 const VIGENCIA_RETORNO = 30 * 60 * 1000;
 let eventosGlobalesConectados = false;
-// correo escrito en login o registro, para no pedirlo de nuevo al cambiar de pestaña
 let correoTemporal = '';
 
-// ---------- volver al punto de compra ----------
-
-// anota en qué parte de la tienda estaba la persona cuando se le pidió iniciar sesión
 function guardarDestinoRetorno() {
     const parametros = new URLSearchParams(location.search);
     const page = parametros.get('page') || location.hash.replace('#', '') || 'inicio';
@@ -31,13 +26,12 @@ function guardarDestinoRetorno() {
     }
 }
 
-// devuelve el destino pendiente (si sigue vigente) y lo borra
 function tomarDestinoRetorno() {
-    let destino = null;
+    let destino;
     try {
         destino = JSON.parse(sessionStorage.getItem(CLAVE_RETORNO));
         sessionStorage.removeItem(CLAVE_RETORNO);
-    } catch (error) {
+    } catch {
         return null;
     }
 
@@ -47,14 +41,11 @@ function tomarDestinoRetorno() {
     return destino;
 }
 
-// al salir de login y registro se olvida el destino pendiente y el correo escrito
 export function limpiarEstadoAuth() {
     correoTemporal = '';
     try {
         sessionStorage.removeItem(CLAVE_RETORNO);
-    } catch (error) {
-        // sin sessionStorage no hay nada que limpiar
-    }
+    } catch { }
 }
 
 async function volverAlDestino(navegar, destino) {
@@ -70,7 +61,7 @@ async function volverAlDestino(navegar, destino) {
 
 export function obtenerSesion() {
     let sesion = null;
-    try { sesion = JSON.parse(localStorage.getItem(CLAVE_SESION)); } catch { /* sesión inválida */ }
+    try { sesion = JSON.parse(localStorage.getItem(CLAVE_SESION)); } catch { }
 
     if (sesion && typeof sesion === 'object') {
         return sesion;
@@ -84,22 +75,18 @@ export function esRolAdministrador(rol) {
     return ['admin', 'administrador', 'role_admin', 'role_administrador'].includes(valor);
 }
 
-export function esAdministrador() {
-    return esRolAdministrador(obtenerSesion()?.rol);
-}
-
 function normalizarCorreo(correo) {
     return String(correo || '').trim().toLocaleLowerCase('es');
 }
 
-export function registrarUsuario(datos) {
+function registrarUsuario(datos) {
     return pedir('/api/auth/registro', { metodo: 'POST', cuerpo: {
         nombres: datos.nombre, apellidos: datos.apellido, correo: normalizarCorreo(datos.correo),
         telefono: datos.celular, password: datos.contrasena
     } });
 }
 
-export async function iniciarSesion(correo, contrasena) {
+async function iniciarSesion(correo, contrasena) {
     const { token } = await pedir('/api/auth/login', { metodo: 'POST', cuerpo: {
         correo: normalizarCorreo(correo), password: contrasena
     } });
@@ -168,7 +155,7 @@ export function actualizarNavegacionAuth() {
     }
 }
 
-export function mostrarModalMensaje(titulo, mensaje, tipo = 'info', alCerrar) {
+export function mostrarModalMensaje(titulo, mensaje, tipo = 'info', alCerrar, opciones = {}) {
     const modalElemento = document.querySelector('#modal-auth-mensaje');
     const tituloElemento = document.querySelector('#modal-auth-titulo');
     const mensajeElemento = document.querySelector('#modal-auth-mensaje-texto');
@@ -178,9 +165,34 @@ export function mostrarModalMensaje(titulo, mensaje, tipo = 'info', alCerrar) {
         return;
     }
 
-    tituloElemento.textContent = titulo;
+    const { resaltar = '', boton = 'Entendido', datos = {} } = opciones;
+    const icono = opciones.icono || (tipo === 'error' ? 'bi-exclamation-lg' : 'bi-info-lg');
+
+    const inicio = resaltar ? titulo.lastIndexOf(resaltar) : -1;
+    if (inicio < 0) {
+        tituloElemento.textContent = titulo;
+    } else {
+        const destacado = document.createElement('span');
+        destacado.textContent = resaltar;
+        tituloElemento.replaceChildren(titulo.slice(0, inicio), destacado, titulo.slice(inicio + resaltar.length));
+    }
     mensajeElemento.textContent = mensaje;
     modalElemento.dataset.tipo = tipo;
+    modalElemento.querySelector('.modal-raton-medallon i').className = `bi ${icono}`;
+    modalElemento.querySelector('#modal-auth-mensaje-boton').textContent = boton;
+
+    const filas = Object.entries(datos).filter(([, valor]) => valor).map(([etiqueta, valor]) => {
+        const fila = document.createElement('div');
+        const dt = document.createElement('dt');
+        dt.textContent = `${etiqueta}:`;
+        const dd = document.createElement('dd');
+        dd.textContent = valor;
+        fila.append(dt, dd);
+        return fila;
+    });
+    const lista = modalElemento.querySelector('.modal-raton-datos');
+    lista.replaceChildren(...filas);
+    lista.hidden = filas.length === 0;
 
     if (alCerrar) {
         modalElemento.addEventListener('hidden.bs.modal', alCerrar, { once: true });
@@ -212,21 +224,6 @@ export function mostrarModalRequiereSesion(navegar) {
     };
 
     bootstrap.Modal.getOrCreateInstance(modalElemento).show();
-}
-function mostrarModalPerfil() {
-    const sesion = obtenerSesion();
-    if (!sesion) {
-        return;
-    }
-
-    document.querySelector('#perfil-auth-nombre').textContent = sesion.nombre || '—';
-    document.querySelector('#perfil-auth-apellido').textContent = sesion.apellido || '—';
-    document.querySelector('#perfil-auth-correo').textContent = sesion.correo || '—';
-    document.querySelector('#perfil-auth-celular').textContent = sesion.celular || '—';
-    const modalPerfil = document.querySelector('#modal-auth-perfil');
-    if (modalPerfil) {
-        bootstrap.Modal.getOrCreateInstance(modalPerfil).show();
-    }
 }
 
 function conectarControlesVisibilidad(formulario) {
@@ -280,7 +277,6 @@ function conectarControlesVisibilidad(formulario) {
     });
 }
 
-// los errores y aciertos se muestran al salir del campo (o al intentar enviar), no con la primera letra
 function conectarValidacionAlSalir(formulario) {
     const campos = [...formulario.querySelectorAll('.registro-campo, .login-campo')]
         .filter((campo) => campo.querySelector('.estado-correcto, .estado-error'));
@@ -301,22 +297,16 @@ function conectarValidacionAlSalir(formulario) {
 
     campos.forEach((campo) => {
         campo.addEventListener('focusout', (evento) => {
-            // cambiar de ventana también dispara focusout: no cuenta como salir del campo
             if (!document.hasFocus()) return;
-            // si va hacia un enlace o botón de fuera del formulario, el mensaje movería
-            // la página justo antes de soltar el clic y el clic se perdería
             const destino = evento.relatedTarget;
             if (destino && !formulario.contains(destino)) return;
-            // un campo vacío solo se señala al intentar enviar
             if (campo.querySelectorAll('input').length === 1 && !campo.querySelector('input').value) return;
             marcar(campo);
         });
     });
 
-    // mientras escribe, los campos ya revisados se actualizan al instante
     formulario.addEventListener('input', () => campos.forEach(actualizar));
 
-    // intento de envío con campos inválidos: el navegador lanza "invalid" en cada uno
     formulario.addEventListener('invalid', (evento) => {
         const campo = evento.target.closest('.registro-campo, .login-campo');
         if (campo && campos.includes(campo)) marcar(campo);
@@ -332,7 +322,6 @@ function conectarValidacionAlSalir(formulario) {
     });
 }
 
-// recuerda el correo entre login y registro y deja el cursor en el primer campo vacío
 function prepararCamposAuth(formulario) {
     const correo = formulario.elements.correo;
     if (correo && correoTemporal && !correo.value) {
@@ -345,7 +334,6 @@ function prepararCamposAuth(formulario) {
         }
     });
 
-    // en celulares el teclado taparía el formulario, por eso solo con mouse
     if (window.matchMedia('(pointer: fine)').matches) {
         const primero = [...formulario.querySelectorAll('input')].find((entrada) => !entrada.value);
         if (primero) primero.focus({ preventScroll: true });
@@ -397,17 +385,20 @@ function conectarFormularioRegistro(navegar) {
             contrasena: campoContrasena.value
         });
 
-        // el login se abre con el correo ya escrito
-        correoTemporal = formulario.elements.correo.value.trim();
+        const correo = formulario.elements.correo.value.trim();
+        correoTemporal = correo;
         formulario.reset();
         mostrarModalMensaje(
-            'Cuenta creada',
-            'Ahora inicia sesión con tu correo y contraseña.',
+            '¡Su cuenta ya está lista!',
+            'Ya hace parte del parche lector. Solo falta iniciar sesión.',
             'success',
-            () => navegar('login')
+            () => navegar('login'),
+            { resaltar: 'ya está lista!', boton: 'Iniciar sesión', datos: { Correo: correo } }
         );
         } catch (error) {
-            mostrarModalMensaje('No se pudo crear la cuenta', error.message, 'error');
+            mostrarModalMensaje('No pudimos crear su cuenta', error.message, 'error', null, {
+                resaltar: 'crear su cuenta', icono: 'bi-person-x', boton: 'Revisar mis datos'
+            });
         }
     });
 }
@@ -438,18 +429,21 @@ function conectarFormularioLogin(navegar) {
         actualizarNavegacionAuth();
         correoTemporal = '';
 
-        // si venía a comprar, vuelve a ese punto con el carrito abierto
         const destino = tomarDestinoRetorno();
         const esAdmin = esRolAdministrador(resultado.usuario.rol);
-        let mensaje = `¡Bienvenido/a, ${resultado.usuario.nombre}!`;
+        const nombre = resultado.usuario.nombre || 'de nuevo';
+        let mensaje = 'Su sesión ya está abierta. Hay historias nuevas por descubrir.';
+        let boton = 'Explorar la librería';
         if (esAdmin) {
-            mensaje += ' Le llevamos al panel de administración.';
+            mensaje = 'Su sesión ya está abierta. El panel de administración le espera.';
+            boton = 'Ir al panel';
         } else if (destino) {
-            mensaje += ' Te llevamos de vuelta a tu compra.';
+            mensaje = 'Su sesión ya está abierta y su carrito sigue intacto.';
+            boton = 'Volver a mi compra';
         }
 
         mostrarModalMensaje(
-            'Sesión iniciada',
+            `¡Qué alegría verle, ${nombre}!`,
             mensaje,
             'success',
             () => {
@@ -460,10 +454,17 @@ function conectarFormularioLogin(navegar) {
                 } else {
                     navegar('inicio');
                 }
+            },
+            {
+                resaltar: `${nombre}!`,
+                boton,
+                datos: esAdmin ? { Cuenta: resultado.usuario.correo, Acceso: 'Administración' } : {}
             }
         );
         } catch (error) {
-            mostrarModalMensaje('No se pudo iniciar sesión', error.message, 'error');
+            mostrarModalMensaje('No pudimos iniciar su sesión', error.message, 'error', null, {
+                resaltar: 'iniciar su sesión', icono: 'bi-lock', boton: 'Intentar de nuevo'
+            });
         }
     });
 }

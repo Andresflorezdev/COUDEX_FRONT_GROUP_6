@@ -20,46 +20,11 @@ function obtenerCategorias(producto) {
         .join(' · ');
 }
 
-function usarValorDisponible(valor, respaldo) {
-    const texto = String(valor ?? '').trim();
-    if (!texto || texto.toLowerCase() === 'por definir') return respaldo || '';
-    return texto;
-}
-
-function convertirTarjetaAProducto(tarjeta) {
-    const valoracion = tarjeta.querySelector('.catalogo-producto-valoracion small')?.textContent.trim() || '';
-    const cantidadResenas = valoracion.match(/\(([^)]+)\)/)?.[1]?.replace(/\D/g, '') || '';
-    return {
-        id: tarjeta.dataset.id,
-        nombre: tarjeta.dataset.nombre || '',
-        autor: tarjeta.dataset.autor || '',
-        categoria: (tarjeta.dataset.categorias || '').split(/\s+/)[0],
-        categorias: tarjeta.dataset.categorias || '',
-        region: tarjeta.dataset.region || '',
-        descripcion: tarjeta.dataset.descripcion || '',
-        precio: Number(tarjeta.dataset.precio) || 0,
-        stock: Number(tarjeta.dataset.stockUnidades ?? tarjeta.dataset.stock) || 0,
-        imagen: tarjeta.querySelector('.catalogo-producto-portada')?.getAttribute('src') || '',
-        insignia: tarjeta.querySelector('.catalogo-producto-insignia')?.textContent.trim() || '',
-        calificacion: valoracion.match(/[\d]+(?:[,.][\d]+)?/)?.[0] || '',
-        cantidadResenas,
-        editorial: tarjeta.dataset.editorial || '',
-        anio: tarjeta.dataset.anio || '',
-        formato: tarjeta.dataset.formato || '',
-        paginas: tarjeta.dataset.paginas || '',
-        idioma: tarjeta.dataset.idioma || ''
-    };
-}
-
 async function obtenerProductosDisponibles() {
     const libros = await obtenerLibrosApi();
     return libros.map((libro) => ({ ...libro, categoria: libro.categoria, categorias: libro.categorias }));
 }
 
-/**
- * Portada, contraportada e interior, como en el diseño. Si el libro no trae las dos últimas
- * se usan las ilustraciones genéricas de la librería.
- */
 function obtenerImagenesProducto(producto) {
     return [
         { etiqueta: 'Portada', url: producto.imagenUrl || producto.imagen },
@@ -68,7 +33,6 @@ function obtenerImagenesProducto(producto) {
     ].filter((imagen) => imagen.url);
 }
 
-/** Recorta un texto largo en el último espacio antes del límite. */
 function resumirTexto(texto, limite = 190) {
     const limpio = String(texto || '').trim();
     if (limpio.length <= limite) return limpio;
@@ -76,7 +40,6 @@ function resumirTexto(texto, limite = 190) {
     return `${corte.slice(0, corte.lastIndexOf(' ') > 80 ? corte.lastIndexOf(' ') : limite).trim()}…`;
 }
 
-/** Muestra un estado (error, libro inexistente, sin selección) con una salida clara. */
 function mostrarEstado(contenedor, mensaje, { reintentar = null } = {}) {
     const estado = document.createElement('div');
     estado.className = 'detalle-compra-estado';
@@ -313,7 +276,6 @@ function mostrarProducto(contenedor, producto, productosDisponibles) {
             vista.src = imagen.url;
             vista.alt = '';
             vista.loading = 'lazy';
-            // Si una imagen ya no existe en el almacenamiento, su miniatura se quita.
             vista.addEventListener('error', () => boton.remove());
             boton.appendChild(vista);
             boton.addEventListener('click', () => {
@@ -356,7 +318,6 @@ function mostrarProducto(contenedor, producto, productosDisponibles) {
             : '';
         valoracion.append(estrellas, puntuacion, resenas);
     } else {
-        // el catálogo todavía no guarda calificaciones: no se inventa una nota
         valoracion.innerHTML = '<span class="catalogo-estrellas" aria-hidden="true">☆☆☆☆☆</span>';
         valoracion.append(Object.assign(document.createElement('small'), { textContent: 'Aún sin reseñas' }));
     }
@@ -439,7 +400,6 @@ function mostrarProducto(contenedor, producto, productosDisponibles) {
             nombre: producto.nombre,
             autor: producto.autor || '',
             precio: Number(producto.precio) || 0,
-            stock: Number(producto.stock) || 0,
             categoria: producto.categoria || producto.categorias || '',
             region: producto.region || '',
             stock: producto.stock,
@@ -477,7 +437,6 @@ function mostrarProducto(contenedor, producto, productosDisponibles) {
     listaPestanas.setAttribute('role', 'tablist');
     listaPestanas.setAttribute('aria-label', 'Información del libro');
 
-    // Panel 1: sinopsis con el resumen de datos a un lado
     const tituloSinopsis = document.createElement('h2');
     tituloSinopsis.textContent = 'Una historia que vive para siempre';
     const textoSinopsis = document.createElement('p');
@@ -491,7 +450,6 @@ function mostrarProducto(contenedor, producto, productosDisponibles) {
     resumenDatos.classList.add('detalle-compra-datos-resumen');
     contenidoSinopsis.append(columnaSinopsis, resumenDatos);
 
-    // Panel 2: ficha completa con categoría, región y disponibilidad
     const tituloFicha = document.createElement('h2');
     tituloFicha.textContent = 'Ficha del libro';
     const fichaCompleta = datos.cloneNode(false);
@@ -510,7 +468,6 @@ function mostrarProducto(contenedor, producto, productosDisponibles) {
     const contenidoFicha = document.createElement('div');
     contenidoFicha.append(tituloFicha, fichaCompleta);
 
-    // Panel 3: reseñas (el backend aún no las ofrece)
     const contenidoResenas = document.createElement('div');
     contenidoResenas.append(
         Object.assign(document.createElement('h2'), { textContent: 'Lo que dicen los lectores' }),
