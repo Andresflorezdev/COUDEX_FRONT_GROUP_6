@@ -28,6 +28,26 @@ export function fechaLarga(fecha = new Date()) {
 }
 
 /** Texto claro para el administrador según lo que respondió el servidor. */
+const ETIQUETAS_CAMPO = {
+    titulo: 'Título', autor: 'Autor', descripcion: 'Descripción', editorial: 'Editorial', formato: 'Formato',
+    paginas: 'Páginas', idioma: 'Idioma', anio: 'Año', categoria: 'Categoría', region: 'Región', precio: 'Precio',
+    stock: 'Stock', imagen: 'Imagen frontal', imagenLateral: 'Imagen lateral', imagenAbierta: 'Imagen abierta',
+    idLibro: 'Código del libro', nombres: 'Nombres', apellidos: 'Apellidos', correo: 'Correo', telefono: 'Teléfono',
+    ciudad: 'Ciudad', password: 'Contraseña', rol: 'Rol'
+};
+
+/**
+ * El backend responde los errores de validación (400) como un mapa { campo: mensaje } sin "message".
+ * Devuelve "Campo: motivo · Campo: motivo" o '' si la respuesta no tiene ese formato.
+ */
+export function detalleDeValidacion(datos) {
+    if (!datos || typeof datos !== 'object' || Array.isArray(datos) || datos.message || datos.error) return '';
+    return Object.entries(datos)
+        .filter(([, valor]) => typeof valor === 'string' && valor.trim())
+        .map(([campo, valor]) => `${ETIQUETAS_CAMPO[campo] || campo}: ${valor}`)
+        .join(' · ');
+}
+
 export function mensajeDeError(error, accion = 'completar la acción') {
     const estado = Number(error?.status) || 0;
     if (estado === 0) return 'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.';
@@ -36,6 +56,10 @@ export function mensajeDeError(error, accion = 'completar la acción') {
     if (estado === 404) return 'No se encontró el registro. Puede que ya no exista; actualiza la lista.';
     if (estado === 409) return error.message || 'La acción entra en conflicto con el estado actual del registro.';
     if (estado === 413) return 'El archivo es demasiado pesado.';
+    if (estado === 400) {
+        const detalle = detalleDeValidacion(error?.data);
+        if (detalle) return `El servidor no aceptó los datos. ${detalle}`;
+    }
     if (estado >= 500) return 'El servidor tuvo un problema. Inténtalo de nuevo en unos minutos.';
     return error?.message || `No se pudo ${accion}.`;
 }
