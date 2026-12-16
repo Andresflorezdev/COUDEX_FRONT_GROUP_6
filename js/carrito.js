@@ -1,10 +1,11 @@
 import { obtenerSesion, mostrarModalMensaje, mostrarModalRequiereSesion } from './auth.js';
 import { pedir } from './api.js';
+import { normalizarEstado, numeroPedido } from './pedidosFormato.js';
 
     const CLAVE_CARRITO = 'carritoBiblioteca';
 
     // Texto único para todos los botones que agregan un libro al carrito.
-    export const TEXTO_BOTON_CARRITO = 'Échalo al carrito';
+    export const TEXTO_BOTON_CARRITO = 'Échelo al carrito';
     export const TEXTO_BOTON_AGOTADO = 'Agotado';
     let carrito = cargarCarrito();
     let manejadorBotonesCarritoConectado = false;
@@ -63,7 +64,7 @@ import { pedir } from './api.js';
     }
 
     /**
-     * Pinta un botón de compra: "Échalo al carrito" si hay unidades o "Agotado"
+     * Pinta un botón de compra: "Échelo al carrito" si hay unidades o "Agotado"
      * (deshabilitado) si no. Es la única función que decide ese texto.
      */
     export function pintarBotonCarrito(boton, stock) {
@@ -296,17 +297,13 @@ import { pedir } from './api.js';
             }
             comprar.disabled = true;
             try {
-                await pedir('/api/pedidos', { metodo: 'POST', cuerpo: {
+                const pedido = await pedir('/api/pedidos', { metodo: 'POST', cuerpo: {
                     productos: carrito.map((producto) => ({ id_libro: String(producto.id), cantidad: producto.cantidad }))
                 } });
                 vaciarCarrito();
                 const panelCarrito = document.getElementById('panelCarrito');
                 if (panelCarrito) bootstrap.Offcanvas.getInstance(panelCarrito)?.hide();
-                mostrarModalMensaje(
-                    'Pedido recibido',
-                    'Gracias por realizar tu compra. Nos pondremos en contacto contigo.',
-                    'success'
-                );
+                void mostrarModalGracias(pedido, sesion);
             } catch (error) {
                 mostrarModalMensaje('No se guardó el pedido', error.message, 'error');
             } finally {
@@ -315,6 +312,39 @@ import { pedir } from './api.js';
         });
         contenedorCompra.appendChild(comprar);
         lista.appendChild(contenedorCompra);
+    }
+
+    /** Confirmación de compra: resumen del pedido y accesos a "Mis pedidos" y al catálogo. */
+    async function mostrarModalGracias(pedido, sesion) {
+        const modal = document.getElementById('modal-gracias-compra');
+        if (!modal) return;
+        const fila = (clave, valor) => {
+            const dato = modal.querySelector(`[data-gracias="${clave}"]`);
+            dato.textContent = valor || '';
+            dato.closest('div').hidden = !valor;
+        };
+        const tieneId = (pedido?.idPedido ?? pedido?.id) !== undefined;
+        const destinatario = (ciudad) => [[sesion.nombre, sesion.apellido].filter(Boolean).join(' '), ciudad].filter(Boolean).join(' • ');
+        fila('pedido', tieneId ? numeroPedido(pedido) : '');
+        fila('estado', normalizarEstado(pedido?.estado).texto);
+        fila('envio', destinatario(sesion.ciudad));
+        bootstrap.Modal.getOrCreateInstance(modal).show();
+
+        // la sesión guardada no incluye la ciudad: se completa con los datos de la cuenta
+        try {
+            const cuenta = await pedir('/api/auth/me');
+            if (cuenta?.ciudad) fila('envio', destinatario(cuenta.ciudad));
+        } catch { /* sin la ciudad, el resumen sigue siendo válido */ }
+    }
+
+    function conectarModalGracias() {
+        const modal = document.getElementById('modal-gracias-compra');
+        modal?.addEventListener('click', (evento) => {
+            const boton = evento.target.closest('[data-gracias-ir]');
+            if (!boton) return;
+            modal.addEventListener('hidden.bs.modal', () => navegarA?.(boton.dataset.graciasIr), { once: true });
+            bootstrap.Modal.getOrCreateInstance(modal).hide();
+        });
     }
 
     export function initCarrito(navegar) {
@@ -348,6 +378,7 @@ import { pedir } from './api.js';
             });
             manejadorBotonesCarritoConectado = true;
         }
+        conectarModalGracias();
         const botonVaciar = document.getElementById("btn-vaciar");
         botonVaciar?.addEventListener("click", () => {
             if (carrito.length === 0) return;

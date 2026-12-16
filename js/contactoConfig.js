@@ -1,7 +1,7 @@
 /**
  * contactoConfig.js
- * Datos de contacto y redes del sitio. Un valor vacío ('') oculta ese enlace del pie de página,
- * así nunca se muestra un enlace inventado.
+ * Datos de contacto y redes del sitio. Con un valor vacío ('') Instagram y Facebook se ven como en el
+ * diseño pero sin enlace, y WhatsApp se oculta: así nunca se publica un enlace inventado.
  *
  * PENDIENTE (los debe entregar el negocio):
  *   - instagram: URL completa del perfil, ej. 'https://www.instagram.com/<usuario>/'
@@ -15,22 +15,21 @@ export const CONTACTO = {
     whatsapp: ''
 };
 
-/** Conecta el pie de página con CONTACTO. Se llama después de inyectar components/footer.html. */
-export function initFooter() {
+/** Conecta con CONTACTO las redes del pie de página y las de la vista Contáctanos. */
+export function pintarRedes() {
     const urls = {
         instagram: CONTACTO.instagram,
         facebook: CONTACTO.facebook,
         whatsapp: /^\d{8,15}$/.test(CONTACTO.whatsapp) ? `https://wa.me/${CONTACTO.whatsapp}` : ''
     };
-    document.querySelectorAll('footer [data-red]').forEach((enlace) => {
+    document.querySelectorAll('[data-red]').forEach((enlace) => {
         const url = urls[enlace.dataset.red];
-        if (url) {
-            enlace.href = url;
-            enlace.hidden = false;
-        } else {
-            enlace.hidden = true;
-            enlace.removeAttribute('href');
-        }
+        if (url) enlace.href = url;
+        else enlace.removeAttribute('href');
+        enlace.hidden = !url && enlace.dataset.red === 'whatsapp';
+        // el aviso de "otra pestaña" solo tiene sentido si hay enlace
+        const aviso = enlace.querySelector('.visually-hidden');
+        if (aviso) aviso.hidden = !url;
     });
     document.querySelectorAll('footer [data-correo]').forEach((enlace) => {
         enlace.href = `mailto:${CONTACTO.correo}`;

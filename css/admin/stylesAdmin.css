@@ -26,6 +26,13 @@ body {
     font-family: var(--admin-serif);
 }
 
+/* Regla del diseño: todos los botones y enlaces van en Inter */
+a,
+button,
+.btn {
+    font-family: var(--admin-sans);
+}
+
 /* ---------- cabecera ---------- */
 .admin-cabecera {
     position: relative;

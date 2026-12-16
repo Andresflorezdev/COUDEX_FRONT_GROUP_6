@@ -35,16 +35,10 @@
 <section class="nosotros-contenedor nosotros-suenos" aria-labelledby="nosotros-suenos-titulo">
     <h2 id="nosotros-suenos-titulo">Así soñamos a Colombia <span>leyendo...</span></h2>
     <div class="nosotros-tarjetas">
+        <!-- íconos como archivo: Live Server corta la página si hay más de un svg escrito en el HTML -->
         <article class="nosotros-tarjeta nosotros-tarjeta-mision">
             <div class="nosotros-tarjeta-encabezado">
-                <svg viewBox="0 0 72 72" width="72" height="72" fill="none" aria-hidden="true">
-                    <circle cx="36" cy="36" r="35" fill="#FBF7F6" stroke="#FBB853" stroke-width="2" />
-                    <g stroke="#5B371B" stroke-width="3">
-                        <ellipse cx="36" cy="36.25" rx="18" ry="19.25" />
-                        <ellipse cx="36" cy="36.25" rx="8" ry="8.55" />
-                    </g>
-                    <ellipse cx="36" cy="36.25" rx="2.5" ry="2.7" fill="#5B371B" />
-                </svg>
+                <img src="img/nosotros/mision.svg" alt="" width="72" height="72">
                 <h3>Misión</h3>
             </div>
             <p>Acercar la literatura colombiana a los lectores, facilitando <br class="nosotros-salto">
@@ -55,12 +49,7 @@
         </article>
         <article class="nosotros-tarjeta nosotros-tarjeta-vision">
             <div class="nosotros-tarjeta-encabezado">
-                <svg viewBox="0 0 72 72" width="72" height="72" fill="none" aria-hidden="true">
-                    <circle cx="36" cy="36" r="35" stroke="#5B371B" stroke-width="2" />
-                    <path d="M12 38.7C22 19.5 50 19.5 60 38.7C50 58 22 58 12 38.7Z" stroke="#5B371B"
-                        stroke-width="3" stroke-linejoin="round" />
-                    <ellipse cx="36" cy="38.7" rx="7" ry="7.5" fill="#5B371B" />
-                </svg>
+                <img src="img/nosotros/vision.svg" alt="" width="72" height="72">
                 <h3>Visión</h3>
             </div>
             <p>Ser la plataforma de referencia para descubrir literatura <br class="nosotros-salto">
@@ -216,28 +205,87 @@
     </div>
     <div class="nosotros-collage">
         <div class="nosotros-fotos">
-            <img class="nosotros-cuerdas" src="img/nosotros/equipo-cuerdas.webp" alt="" width="764" height="835"
-                loading="lazy" decoding="async">
-            <button type="button" class="nosotros-polaroid nosotros-polaroid-ortiz" popovertarget="ficha-ortiz"
-                aria-label="Conocer a Felipe Ortiz">
-                <img src="img/nosotros/equipo-ortiz.webp" alt="Foto de Felipe Ortiz" width="245" height="399" loading="lazy"
-                    decoding="async">
-            </button>
-            <button type="button" class="nosotros-polaroid nosotros-polaroid-florez" popovertarget="ficha-florez"
-                aria-label="Conocer a Felipe Flórez">
-                <img src="img/nosotros/equipo-florez.webp" alt="Foto de Felipe Flórez" width="247" height="399" loading="lazy"
-                    decoding="async">
-            </button>
-            <button type="button" class="nosotros-polaroid nosotros-polaroid-santiago" popovertarget="ficha-santiago"
-                aria-label="Conocer a Santiago López">
-                <img src="img/nosotros/equipo-santiago.webp" alt="Foto de Santiago López" width="238" height="390" loading="lazy"
-                    decoding="async">
-            </button>
-            <button type="button" class="nosotros-polaroid nosotros-polaroid-jenssen" popovertarget="ficha-jenssen"
-                aria-label="Conocer a Jenssen Quintero">
-                <img src="img/nosotros/equipo-jenssen.webp" alt="Foto de Jenssen Quintero" width="242" height="392" loading="lazy"
-                    decoding="async">
-            </button>
+            <img class="nosotros-cuerdas" src="img/nosotros/equipo-cuerdas.webp" alt="" width="764" height="835">
+            <div class="nosotros-polaroid nosotros-polaroid-ortiz">
+                <div class="nosotros-polaroid-giro">
+                    <button type="button" class="nosotros-polaroid-frente" aria-expanded="false" aria-controls="reverso-ortiz"
+                        aria-label="Voltear la foto de Felipe Ortiz Gamboa">
+                        <img src="img/nosotros/equipo-ortiz.webp" alt="Foto de Felipe Ortiz Gamboa" width="245" height="399">
+                    </button>
+                    <div id="reverso-ortiz" class="nosotros-polaroid-reverso" role="group" aria-labelledby="reverso-ortiz-nombre" inert>
+                        <div class="nosotros-reverso-papel">
+                            <h3 id="reverso-ortiz-nombre">Felipe Ortiz Gamboa</h3>
+                            <p class="nosotros-reverso-rol">Desarrollador Full Stack</p>
+                            <p class="nosotros-reverso-bio">Ojo clínico pa' los detalles y la experiencia de usuario. Le mete toda la ficha pa' que navegar en esta librería se sienta tan bacano como abrir un libro nuevo.</p>
+                            <ul class="nosotros-reverso-enlaces">
+                                <li><i class="bi bi-github" aria-hidden="true"></i><a href="https://github.com/FelipeOrtizGamboa" target="_blank" rel="noopener noreferrer">https://github.com/FelipeOrtizGamboa</a></li>
+                                <li><i class="bi bi-linkedin" aria-hidden="true"></i><a href="https://www.linkedin.com/in/felipe-ortiz-gamboa-desarrollador-fullstack" target="_blank" rel="noopener noreferrer">https://www.linkedin.com/in/felipe-ortiz-gamboa-desarrollador-fullstack</a></li>
+                            </ul>
+                            <button type="button" class="nosotros-reverso-volver" aria-label="Volver a la foto de Felipe Ortiz Gamboa"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="nosotros-polaroid nosotros-polaroid-florez">
+                <div class="nosotros-polaroid-giro">
+                    <button type="button" class="nosotros-polaroid-frente" aria-expanded="false" aria-controls="reverso-florez"
+                        aria-label="Voltear la foto de Andrés Felipe Flórez Paternina">
+                        <img src="img/nosotros/equipo-florez.webp" alt="Foto de Andrés Felipe Flórez Paternina" width="247" height="399">
+                    </button>
+                    <div id="reverso-florez" class="nosotros-polaroid-reverso" role="group" aria-labelledby="reverso-florez-nombre" inert>
+                        <div class="nosotros-reverso-papel">
+                            <h3 id="reverso-florez-nombre">Andrés Felipe Flórez Paternina</h3>
+                            <p class="nosotros-reverso-rol">Desarrollador Full Stack</p>
+                            <p class="nosotros-reverso-bio">De los que le meten berraquera a cada línea de código. Siempre listo pa' conectar bases de datos, pulir funcionalidades y hacer que la página vuele.</p>
+                            <ul class="nosotros-reverso-enlaces">
+                                <li><i class="bi bi-github" aria-hidden="true"></i><a href="https://github.com/Andresflorezdev" target="_blank" rel="noopener noreferrer">https://github.com/Andresflorezdev</a></li>
+                                <li><i class="bi bi-linkedin" aria-hidden="true"></i><a href="https://www.linkedin.com/in/andres-felipe-florez-paternina/" target="_blank" rel="noopener noreferrer">https://www.linkedin.com/in/andres-felipe-florez-paternina/</a></li>
+                            </ul>
+                            <button type="button" class="nosotros-reverso-volver" aria-label="Volver a la foto de Andrés Felipe Flórez Paternina"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="nosotros-polaroid nosotros-polaroid-santiago">
+                <div class="nosotros-polaroid-giro">
+                    <button type="button" class="nosotros-polaroid-frente" aria-expanded="false" aria-controls="reverso-santiago"
+                        aria-label="Voltear la foto de Santiago Steven López Sanabria">
+                        <img src="img/nosotros/equipo-santiago.webp" alt="Foto de Santiago Steven López Sanabria" width="238" height="390">
+                    </button>
+                    <div id="reverso-santiago" class="nosotros-polaroid-reverso" role="group" aria-labelledby="reverso-santiago-nombre" inert>
+                        <div class="nosotros-reverso-papel">
+                            <h3 id="reverso-santiago-nombre">Santiago Steven López Sanabria</h3>
+                            <p class="nosotros-reverso-rol">Desarrollador Full Stack</p>
+                            <p class="nosotros-reverso-bio">El que mantiene el barco a flote y el código echando candela. Entre tinto y tinto, arma la arquitectura en Java y React, y cuadra al parche pa' que todo salga al pelo.</p>
+                            <ul class="nosotros-reverso-enlaces">
+                                <li><i class="bi bi-github" aria-hidden="true"></i><a href="https://github.com/SantiagoLopez630" target="_blank" rel="noopener noreferrer">https://github.com/SantiagoLopez630</a></li>
+                                <li><i class="bi bi-linkedin" aria-hidden="true"></i><a href="https://www.linkedin.com/in/santiago-steven-lopez-sanabria-software-developer" target="_blank" rel="noopener noreferrer">https://www.linkedin.com/in/santiago-steven-lopez-sanabria-software-developer</a></li>
+                            </ul>
+                            <button type="button" class="nosotros-reverso-volver" aria-label="Volver a la foto de Santiago Steven López Sanabria"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="nosotros-polaroid nosotros-polaroid-jenssen">
+                <div class="nosotros-polaroid-giro">
+                    <button type="button" class="nosotros-polaroid-frente" aria-expanded="false" aria-controls="reverso-jenssen"
+                        aria-label="Voltear la foto de Jenssen David Quintero Benavides">
+                        <img src="img/nosotros/equipo-jenssen.webp" alt="Foto de Jenssen David Quintero Benavides" width="242" height="392">
+                    </button>
+                    <div id="reverso-jenssen" class="nosotros-polaroid-reverso" role="group" aria-labelledby="reverso-jenssen-nombre" inert>
+                        <div class="nosotros-reverso-papel">
+                            <h3 id="reverso-jenssen-nombre">Jenssen David Quintero Benavides</h3>
+                            <p class="nosotros-reverso-rol">Desarrollador Full Stack</p>
+                            <p class="nosotros-reverso-bio">Duro pa' resolver chicharrones lógicos y dejar el backend como un relojito. Si algo se tranca en la plataforma, Jenssen le mete cabeza hasta que quede melo.</p>
+                            <ul class="nosotros-reverso-enlaces">
+                                <li><i class="bi bi-github" aria-hidden="true"></i><!-- pendiente: enlace de GitHub de Jenssen --></li>
+                                <li><i class="bi bi-linkedin" aria-hidden="true"></i><a href="https://www.linkedin.com/in/jenssen-david-quintero-benavides-dev" target="_blank" rel="noopener noreferrer">https://www.linkedin.com/in/jenssen-david-quintero-benavides-dev</a></li>
+                            </ul>
+                            <button type="button" class="nosotros-reverso-volver" aria-label="Volver a la foto de Jenssen David Quintero Benavides"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
         <div class="nosotros-nota">
             <img src="img/nosotros/mano-click.webp" alt="" width="100" height="100" loading="lazy">
@@ -253,45 +301,5 @@
     <img class="nosotros-logo-generation" src="img/nosotros/logo-generation.webp" alt="Generation" width="496"
         height="194" loading="lazy" decoding="async">
 </section>
-
-<!-- Fichas del equipo: se abren al hacer clic en cada foto -->
-<div class="nosotros-fichas">
-    <div id="ficha-ortiz" class="nosotros-ficha" popover role="dialog" aria-labelledby="ficha-ortiz-nombre">
-        <button type="button" class="btn-close nosotros-ficha-cerrar" popovertarget="ficha-ortiz"
-            popovertargetaction="hide" aria-label="Cerrar"></button>
-        <img class="nosotros-ficha-foto" src="img/FelipeOrtiz.optimized.jpg" alt="" width="384" height="512" loading="lazy"
-            decoding="async">
-        <h3 id="ficha-ortiz-nombre">Felipe Ortiz</h3>
-        <p class="nosotros-ficha-rol">Equipo Backend</p>
-        <p>Arquitectura del servidor y desarrollo de servicios REST con Java y Spring Boot.</p>
-    </div>
-    <div id="ficha-florez" class="nosotros-ficha" popover role="dialog" aria-labelledby="ficha-florez-nombre">
-        <button type="button" class="btn-close nosotros-ficha-cerrar" popovertarget="ficha-florez"
-            popovertargetaction="hide" aria-label="Cerrar"></button>
-        <img class="nosotros-ficha-foto" src="img/FelipeFlorez.optimized.jpg" alt="" width="384" height="512" loading="lazy"
-            decoding="async">
-        <h3 id="ficha-florez-nombre">Felipe Flórez</h3>
-        <p class="nosotros-ficha-rol">Equipo Backend</p>
-        <p>Lógica de negocio, gestión de controladores y conexión con la base de datos en Spring Boot.</p>
-    </div>
-    <div id="ficha-santiago" class="nosotros-ficha" popover role="dialog" aria-labelledby="ficha-santiago-nombre">
-        <button type="button" class="btn-close nosotros-ficha-cerrar" popovertarget="ficha-santiago"
-            popovertargetaction="hide" aria-label="Cerrar"></button>
-        <img class="nosotros-ficha-foto" src="img/SantiagoLópez.optimized.jpg" alt="" width="384" height="512" loading="lazy"
-            decoding="async">
-        <h3 id="ficha-santiago-nombre">Santiago López</h3>
-        <p class="nosotros-ficha-rol">Equipo Frontend</p>
-        <p>Diseño de interfaces, maquetación responsiva con Bootstrap y estructura general.</p>
-    </div>
-    <div id="ficha-jenssen" class="nosotros-ficha" popover role="dialog" aria-labelledby="ficha-jenssen-nombre">
-        <button type="button" class="btn-close nosotros-ficha-cerrar" popovertarget="ficha-jenssen"
-            popovertargetaction="hide" aria-label="Cerrar"></button>
-        <img class="nosotros-ficha-foto" src="img/JennsenQuintero.optimized.jpg" alt="" width="384" height="512" loading="lazy"
-            decoding="async">
-        <h3 id="ficha-jenssen-nombre">Jenssen Quintero</h3>
-        <p class="nosotros-ficha-rol">Equipo Frontend</p>
-        <p>Integración de componentes interactivos y optimización de la experiencia de usuario (UX/UI).</p>
-    </div>
-</div>
 
 </div>

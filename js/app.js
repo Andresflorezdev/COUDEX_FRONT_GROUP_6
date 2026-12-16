@@ -16,7 +16,7 @@
   import { initInfoCompra } from './infoCompra.js';
   import { initPerfilApi } from './perfilApi.js';
   import { inicializarAuth, obtenerSesion, limpiarEstadoAuth } from './auth.js';
-  import { initFooter } from './contactoConfig.js';
+  import { pintarRedes } from './contactoConfig.js';
   import { mostrarModal,
     actualizarVistaCarrito,initCarrito} from './carrito.js';
 
@@ -57,24 +57,45 @@
     // la pestaña nueva es otro elemento: se devuelve el foco ahí para quien navega con teclado
     document.querySelector('.auth-pestanas a.active')?.focus({ preventScroll: true });
   }
-  let eventosFichasEquipoConectados = false;
+  let eventosFotosEquipoConectados = false;
 
-  function initFichasEquipo() {
-    if (eventosFichasEquipoConectados) return;
-    eventosFichasEquipoConectados = true;
+  /** Muestra el reverso (datos) o el frente (foto) de una polaroid del equipo. */
+  const girosEnCurso = new WeakMap();
+  function voltearFoto(foto, voltear, { enfocar = true } = {}) {
+    const frente = foto.querySelector('.nosotros-polaroid-frente');
+    const reverso = foto.querySelector('.nosotros-polaroid-reverso');
+    // el 3D se enciende solo mientras dura el giro (0,8 s en el CSS)
+    foto.classList.add('girando');
+    clearTimeout(girosEnCurso.get(foto));
+    girosEnCurso.set(foto, setTimeout(() => foto.classList.remove('girando'), 900));
+    foto.classList.toggle('volteada', voltear);
+    frente.setAttribute('aria-expanded', String(voltear));
+    // la cara que no se ve queda fuera del teclado y de los lectores de pantalla
+    frente.inert = voltear;
+    reverso.inert = !voltear;
+    if (!enfocar) return;
+    const destino = voltear ? reverso.querySelector('.nosotros-reverso-volver') : frente;
+    destino.focus({ preventScroll: true });
+  }
+
+  /** En "Equipo de desarrollo" cada foto gira al hacer clic y muestra los datos de la persona. */
+  function initFotosEquipo() {
+    if (eventosFotosEquipoConectados) return;
+    eventosFotosEquipoConectados = true;
+    const abierta = () => document.querySelector('.nosotros-polaroid.volteada');
+
     document.addEventListener('click', (evento) => {
-      const control = evento.target.closest('[popovertarget]');
-      if (!control) return;
-      const ficha = document.getElementById(control.getAttribute('popovertarget'));
-      if (!ficha) return;
+      const foto = evento.target.closest('.nosotros-polaroid');
+      const anterior = abierta();
+      if (anterior && anterior !== foto) voltearFoto(anterior, false, { enfocar: false });
+      // los enlaces del reverso se abren sin devolver la foto
+      if (!foto || evento.target.closest('a')) return;
+      voltearFoto(foto, !foto.classList.contains('volteada'));
+    });
 
-      evento.preventDefault();
-      const accion = control.getAttribute('popovertargetaction');
-      if (accion === 'hide') {
-        if (ficha.matches(':popover-open')) ficha.hidePopover();
-      } else if (!ficha.matches(':popover-open')) {
-        ficha.showPopover();
-      }
+    document.addEventListener('keydown', (evento) => {
+      const foto = abierta();
+      if (evento.key === 'Escape' && foto) voltearFoto(foto, false);
     });
   }
 
@@ -146,6 +167,7 @@
   function initPageFeatures() {
     inicializarAuth(navigateTo);
     initFormContacto();
+    pintarRedes();
     initCatalogo();
     initInicio();
     initInfoCompra();
@@ -211,7 +233,7 @@
       loadFragment('components/modalesAuth.html', '#modales-auth'),
 
     ]);
-    initFooter();
+    pintarRedes();
 
     // 2. Cargar la página inicial
     let startPage = getRequestedPage();
@@ -228,7 +250,7 @@
     initNavLinks();
     initProductNavigation();
     initNavCollapseOnClick();
-    initFichasEquipo();
+    initFotosEquipo();
     initPageFeatures();
     mostrarModal();
     initCarrito(navigateTo);
